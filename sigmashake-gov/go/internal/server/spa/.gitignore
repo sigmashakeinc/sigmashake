@@ -1,0 +1,11 @@
+# Real Vite build output staged by scripts/embed-spa.sh.
+# The committed index.html sentinel and assets/placeholder.txt ensure
+# `go build` succeeds even when the SPA has not been built yet.
+# The real build artifacts are excluded from version control.
+assets/app.js
+assets/app.css
+assets/*.js
+assets/*.css
+# Route chunks (chunk-<name>-<hash>.js) are NOT ignored. A later rule
+# re-includes them, so they can be committed with the embed.
+!assets/chunk-*.js

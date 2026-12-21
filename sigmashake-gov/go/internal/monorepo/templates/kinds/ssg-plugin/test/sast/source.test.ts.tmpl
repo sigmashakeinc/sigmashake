@@ -1,0 +1,72 @@
+import {afterEach, expect, test} from 'bun:test';
+import {readdirSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {loadPage, resetPage} from '../support/page.ts';
+
+afterEach(resetPage);
+
+const PROJECT = join(import.meta.dir, '..', '..');
+
+function files(dir: string, extensions: string[]): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(join(PROJECT, dir), {withFileTypes: true})) {
+    const rel = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (rel !== join('test', 'sast')) {
+        out.push(...files(rel, extensions));
+      }
+    } else if (extensions.some((ext) => entry.name.endsWith(ext))) {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
+const PAGE = files('src', ['.js', '.html']);
+const TOOLS = files('tools', ['.ts']);
+const ALL = [...PAGE, ...TOOLS, ...files('test', ['.ts'])];
+
+function hits(list: string[], pattern: RegExp): string[] {
+  return list.filter((file) => pattern.test(readFileSync(join(PROJECT, file), 'utf8')));
+}
+
+test('the scan finds the page and the script', () => {
+  expect(PAGE.map((file) => file.replaceAll('\\', '/'))).toContain('src/app.js');
+  expect(TOOLS.length).toBeGreaterThan(1);
+});
+
+test('the page runs no dynamic code', () => {
+  expect(hits(PAGE, /\beval\s*\(|new Function\s*\(/)).toEqual([]);
+});
+
+test('the page writes text with textContent, never as HTML', () => {
+  expect(hits(PAGE, /\.innerHTML|\.outerHTML|insertAdjacentHTML|document\.write/)).toEqual([]);
+});
+
+test('a hostile answer from the daemon becomes text and never HTML', async () => {
+  const hostile = '<img src=x onerror=alert(1)>';
+  const config = {origin: 'http://127.0.0.1:7777', token: 'tkn-for-tests'};
+  const page = await loadPage(config, () => Promise.resolve({json: () => Promise.resolve({note: hostile})}));
+  const nodes = [...page.nodes.values()];
+  expect(nodes.some((node) => node.textContent.includes(hostile))).toBe(true);
+  expect(nodes.filter((node) => node.wroteHtml())).toEqual([]);
+});
+
+test('the page loads no script or style from another site', () => {
+  expect(hits(PAGE, /(?:src|href)=["']https?:\/\//)).toEqual([]);
+});
+
+test('the tools start no process and run no dynamic code', () => {
+  expect(hits(TOOLS, /child_process|Bun\.spawn|Bun\.\$|\beval\s*\(|new Function\s*\(/)).toEqual([]);
+});
+
+test('no file holds a string that looks like a secret', () => {
+  const secret = /(api[_-]?key|secret|token|password)\s*[:=]\s*["'][A-Za-z0-9_-]{16,}/i;
+  expect(hits(ALL, secret)).toEqual([]);
+});
+
+test('no file turns off the type checker', () => {
+  const off = new RegExp(['@ts-', '(ignore|expect-error|nocheck)'].join(''));
+  expect(hits(ALL, off)).toEqual([]);
+  expect(hits(ALL, new RegExp(`${['as', 'any'].join(' ')}\\b`))).toEqual([]);
+});

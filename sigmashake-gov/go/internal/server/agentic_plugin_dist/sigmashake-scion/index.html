@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scion</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+<header class="top">
+<h1>Scion</h1>
+<p id="host" class="muted">Host: unknown</p>
+</header>
+<section class="card" aria-labelledby="h-status">
+<h2 id="h-status" class="sr-only">Health</h2>
+<div class="row">
+<span id="health" class="badge state">Checking</span>
+<span id="daemon" class="muted">Daemon: unknown</span>
+<span id="updated" class="muted"></span>
+</div>
+<ul id="reasons" class="reasons" hidden></ul>
+<p id="notice" class="notice" hidden></p>
+</section>
+<section class="card" aria-labelledby="h-active">
+<h2 id="h-active">Landing now</h2>
+<div id="active" aria-live="polite"><p class="muted">Checking.</p></div>
+</section>
+<section class="card" aria-labelledby="h-queue">
+<h2 id="h-queue">Queue</h2>
+<dl class="pairs">
+<dt>Depth</dt><dd id="q-depth">-</dd>
+<dt>Oldest wait</dt><dd id="q-oldest">-</dd>
+</dl>
+</section>
+<section class="card" aria-labelledby="h-window">
+<h2 id="h-window">Last 24 h</h2>
+<ul class="tiles">
+<li class="tile"><span class="tile-label">Landed</span><span id="w-landed" class="tile-value">-</span></li>
+<li class="tile"><span class="tile-label">Failed</span><span id="w-failed" class="tile-value">-</span></li>
+<li class="tile"><span class="tile-label">Conflict</span><span id="w-conflict" class="tile-value">-</span></li>
+<li class="tile"><span class="tile-label">Deferred</span><span id="w-deferred" class="tile-value">-</span></li>
+</ul>
+<p class="muted">p50 <span id="w-p50">-</span> &middot; p95 <span id="w-p95">-</span></p>
+</section>
+<section id="failure-card" class="card callout" aria-labelledby="h-failure" hidden>
+<h2 id="h-failure">Last failure</h2>
+<dl id="failure" class="pairs"></dl>
+</section>
+<section class="card" aria-labelledby="h-recent">
+<h2 id="h-recent">Recent lands</h2>
+<div class="scroll" role="region" tabindex="0" aria-labelledby="h-recent">
+<table>
+<caption class="sr-only">Recent lands, newest first</caption>
+<thead>
+<tr><th scope="col">Result</th><th scope="col">Change</th><th scope="col">Duration</th><th scope="col">Ended</th><th scope="col">Error</th></tr>
+</thead>
+<tbody id="recent"></tbody>
+</table>
+</div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+rule deny-rm-root-or-home {
+  enabled true
+  priority 100
+  severity error
+  CATEGORY destructive-ops
+  DENY execution
+  IF command REGEX "(^|[ |&;])rm\s+-[A-Za-z]+\s+(/|~|\$HOME)(\s|$)"
+  OR command REGEX "(^|[ |&;])rm\s+-[A-Za-z]+\s+/\*"
+  MESSAGE "Deleting the root or home directory is blocked. Name the exact path to delete."
+}
+
+rule deny-disk-wipe {
+  enabled true
+  priority 100
+  severity error
+  CATEGORY destructive-ops
+  DENY execution
+  IF command REGEX "(^|[ |&;])mkfs[.a-z0-9]*\s"
+  OR command REGEX "(^|[ |&;])dd\s+[^|;&\n]*of=/dev/"
+  OR command REGEX "(^|[ |&;])shred\s+[^|;&\n]*/dev/"
+  OR command CONTAINS "cipher /w:"
+  OR command STARTS_WITH "format "
+  MESSAGE "A disk wipe or format command is blocked. It destroys every file on the target device."
+}
+
+rule ask-bulk-delete {
+  enabled true
+  priority 85
+  severity warning
+  ASK execution
+  IF command REGEX "(^|[ |&;])find\s+[^|;&\n]*\s-delete(\s|$)"
+  OR command REGEX "(^|[ |&;])find\s+[^|;&\n]*-exec\s+rm\s"
+  OR command REGEX "(^|[ |&;])xargs\s+[^|;&\n]*\brm\b"
+  MESSAGE "A bulk delete was detected. RISK: a wrong pattern deletes more files than you expect. FIX: run the find command without -delete first and check the list."
+  PROMPT "Which files does this delete? Did you list them first?"
+}

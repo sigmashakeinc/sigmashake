@@ -1,0 +1,1 @@
+var e={glb:`/assets/ae86-trueno.glb`,smoke:`/assets/ae86-smoke.webp`,rampSound:`/assets/ae86-ramp.mp3`};export{e as AE86_ASSET_URLS};

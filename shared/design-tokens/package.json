@@ -1,0 +1,20 @@
+{
+  "name": "@sigmashake/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Single source of truth for SigmaShake's cross-surface design language (brand color, decision palette, radii, type) and product vocabulary (profiles, modes, decisions). Consumed by sigmashake-web, sigmashake-gov (dashboard SPA), and sigmashake-electrobun (desktop shell) via relative import.",
+  "exports": {
+    ".": "./tokens.ts",
+    "./tokens.css": "./tokens.css",
+    "./shell.css": "./shell.css",
+    "./console-tokens.css": "./console-tokens.css",
+    "./console-shell.css": "./console-shell.css",
+    "./console-tokens": "./console-tokens.ts",
+    "./views.css": "./views.css",
+    "./asciinema-theme.css": "./asciinema-theme.css",
+    "./decision-model": "./decision-model.ts",
+    "./vocabulary": "./vocabulary.ts"
+  },
+  "sideEffects": ["./tokens.css"]
+}

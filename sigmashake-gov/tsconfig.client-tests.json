@@ -1,0 +1,13 @@
+{
+	"extends": "./tsconfig.client.json",
+	"compilerOptions": {
+		"types": ["bun-types", "node"],
+		"incremental": false
+	},
+	"include": [
+		"src/client/**/*.d.ts",
+		"src/client/**/*.test.ts",
+		"src/client/**/*.test.tsx"
+	],
+	"exclude": []
+}

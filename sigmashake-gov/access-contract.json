@@ -1,0 +1,689 @@
+{
+  "version": 1,
+  "doc": "Who may reach which route of the ssg dashboard serve, in each access config. One row is one request. Read by go/internal/server/access_contract_test.go (in-process, real router, real HTTP and WebSocket client) and later by the live probe (scripts/lib/live-probes.ts). A status of null means the combination does not exist (for example no owner token with the gate off) and the row is skipped there.",
+  "configs": {
+    "gate_off": "default loopback serve: no dashboard token",
+    "gate_on": "dashboard auth enabled: an owner token exists, browsers sign in with a code and hold a session cookie",
+    "after_reexec": "the same two serves after an in-place reexec. The credentials that the clients got before the exec are replayed against the successor. Keyed by the gate of the serve that exec'd."
+  },
+  "principals": {
+    "anonymous": "no credential",
+    "owner_token": "X-SigmaShake-Token with the owner token (CLI, SigmaShake Desktop). Gate on only",
+    "browser_session": "ssg_session cookie from the real sign-in (POST /api/session/code, then GET /session/exchange). Gate on only",
+    "exchange_code": "holds a single-use sign-in code that the owner token minted. Gate on only",
+    "plugin_credential": "scoped credential that the SS Terminal shell carried (minted by GET /plugins/terminal/), sent from Origin null: header on HTTP, ?token= on the WebSocket",
+    "dashboard_page": "the same-origin dashboard page that embeds the plugin frame: no credential with the gate off, the session cookie with the gate on"
+  },
+  "rows": [
+    {
+      "id": "shell-anonymous",
+      "method": "GET",
+      "path": "/",
+      "principal": "anonymous",
+      "configs": {
+        "gate_off": 200,
+        "gate_on": 401,
+        "after_reexec": {
+          "gate_off": 200,
+          "gate_on": 401
+        }
+      }
+    },
+    {
+      "id": "shell-session",
+      "method": "GET",
+      "path": "/",
+      "principal": "browser_session",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 200,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 200
+        }
+      }
+    },
+    {
+      "id": "session-code-mint",
+      "method": "POST",
+      "path": "/api/session/code",
+      "principal": "owner_token",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 200,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 200
+        }
+      }
+    },
+    {
+      "id": "session-exchange",
+      "method": "GET",
+      "path": "/session/exchange?code={code}&next=/",
+      "principal": "exchange_code",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 303,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 303
+        }
+      }
+    },
+    {
+      "id": "whoami-anonymous",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "anonymous",
+      "configs": {
+        "gate_off": 200,
+        "gate_on": 401,
+        "after_reexec": {
+          "gate_off": 200,
+          "gate_on": 401
+        }
+      }
+    },
+    {
+      "id": "whoami-owner-token",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "owner_token",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 200,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 200
+        }
+      }
+    },
+    {
+      "id": "whoami-session",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "browser_session",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 200,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 200
+        }
+      }
+    },
+    {
+      "id": "whoami-plugin-credential",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "plugin_credential",
+      "origin": "null",
+      "configs": {
+        "gate_off": 200,
+        "gate_on": 200,
+        "after_reexec": {
+          "gate_off": 200,
+          "gate_on": 200
+        }
+      }
+    },
+    {
+      "id": "whoami-null-origin-no-credential",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "anonymous",
+      "origin": "null",
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 403,
+        "after_reexec": {
+          "gate_off": 403,
+          "gate_on": 403
+        }
+      }
+    },
+    {
+      "id": "json-anonymous",
+      "method": "GET",
+      "path": "/api/json/wizard-state",
+      "principal": "anonymous",
+      "configs": {
+        "gate_off": 200,
+        "gate_on": 401,
+        "after_reexec": {
+          "gate_off": 200,
+          "gate_on": 401
+        }
+      }
+    },
+    {
+      "id": "json-owner-token",
+      "method": "GET",
+      "path": "/api/json/wizard-state",
+      "principal": "owner_token",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 200,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 200
+        }
+      }
+    },
+    {
+      "id": "json-session",
+      "method": "GET",
+      "path": "/api/json/wizard-state",
+      "principal": "browser_session",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 200,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 200
+        }
+      }
+    },
+    {
+      "id": "plugin-shell-mint",
+      "method": "GET",
+      "path": "/plugins/terminal/",
+      "principal": "dashboard_page",
+      "yields": "plugin_credential",
+      "configs": {
+        "gate_off": 200,
+        "gate_on": 200,
+        "after_reexec": {
+          "gate_off": 200,
+          "gate_on": 200
+        }
+      }
+    },
+    {
+      "id": "terminal-ws-plugin-credential",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "transport": "websocket",
+      "principal": "plugin_credential",
+      "origin": "null",
+      "configs": {
+        "gate_off": 101,
+        "gate_on": 101,
+        "after_reexec": {
+          "gate_off": 101,
+          "gate_on": 101
+        }
+      }
+    },
+    {
+      "id": "terminal-ws-owner-token",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "transport": "websocket",
+      "principal": "owner_token",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 101,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 101
+        }
+      }
+    },
+    {
+      "id": "terminal-ws-no-origin",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "transport": "websocket",
+      "principal": "anonymous",
+      "configs": {
+        "gate_off": 101,
+        "gate_on": 401,
+        "after_reexec": {
+          "gate_off": 101,
+          "gate_on": 401
+        }
+      }
+    },
+    {
+      "id": "terminal-ws-session-cookie-only",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "transport": "websocket",
+      "principal": "browser_session",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 403,
+        "after_reexec": {
+          "gate_off": null,
+          "gate_on": 403
+        }
+      }
+    },
+    {
+      "id": "terminal-ws-null-origin-no-credential",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "transport": "websocket",
+      "principal": "anonymous",
+      "origin": "null",
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 403,
+        "after_reexec": {
+          "gate_off": 403,
+          "gate_on": 403
+        }
+      }
+    },
+    {
+      "id": "terminal-ws-foreign-origin",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "principal": "anonymous",
+      "origin": "https://evil.example",
+      "transport": "websocket",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": {
+          "gate_off": 403,
+          "gate_on": 401
+        }
+      }
+    },
+    {
+      "id": "terminal-ws-foreign-origin-with-plugin-credential",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "principal": "plugin_credential",
+      "origin": "https://evil.example",
+      "transport": "websocket",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 403,
+        "after_reexec": {
+          "gate_off": 403,
+          "gate_on": 403
+        }
+      }
+    },
+    {
+      "id": "json-foreign-origin",
+      "method": "GET",
+      "path": "/api/json/wizard-state",
+      "principal": "anonymous",
+      "origin": "https://evil.example",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": {
+          "gate_off": 403,
+          "gate_on": 401
+        }
+      }
+    },
+    {
+      "id": "whoami-foreign-origin",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "anonymous",
+      "origin": "https://evil.example",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": {
+          "gate_off": 403,
+          "gate_on": 401
+        }
+      }
+    },
+    {
+      "id": "json-session-foreign-origin",
+      "method": "GET",
+      "path": "/api/json/wizard-state",
+      "principal": "browser_session",
+      "origin": "https://evil.example",
+      "no_acao": true,
+      "configs": {
+        "gate_off": null,
+        "gate_on": 403,
+        "after_reexec": { "gate_off": null, "gate_on": 403 }
+      }
+    },
+    {
+      "id": "terminal-ws-session-foreign-origin",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "principal": "browser_session",
+      "origin": "https://evil.example",
+      "transport": "websocket",
+      "no_acao": true,
+      "refusal": "Origin not allowed",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 403,
+        "after_reexec": { "gate_off": null, "gate_on": 403 }
+      }
+    },
+    {
+      "id": "whoami-otherport-origin",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "anonymous",
+      "origin": "http://127.0.0.1:1",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": { "gate_off": 403, "gate_on": 401 }
+      }
+    },
+    {
+      "id": "json-otherport-origin",
+      "method": "GET",
+      "path": "/api/json/wizard-state",
+      "principal": "anonymous",
+      "origin": "http://127.0.0.1:1",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": { "gate_off": 403, "gate_on": 401 }
+      }
+    },
+    {
+      "id": "json-session-otherport-origin",
+      "method": "GET",
+      "path": "/api/json/wizard-state",
+      "principal": "browser_session",
+      "origin": "http://127.0.0.1:1",
+      "no_acao": true,
+      "configs": {
+        "gate_off": null,
+        "gate_on": 403,
+        "after_reexec": { "gate_off": null, "gate_on": 403 }
+      }
+    },
+    {
+      "id": "terminal-ws-otherport-origin",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "principal": "anonymous",
+      "origin": "http://127.0.0.1:1",
+      "transport": "websocket",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": { "gate_off": 403, "gate_on": 401 }
+      }
+    },
+    {
+      "id": "terminal-ws-otherport-origin-with-plugin-credential",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "principal": "plugin_credential",
+      "origin": "http://127.0.0.1:1",
+      "transport": "websocket",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 403,
+        "after_reexec": { "gate_off": 403, "gate_on": 403 }
+      }
+    },
+    {
+      "id": "terminal-ws-session-otherport-origin",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "principal": "browser_session",
+      "origin": "http://127.0.0.1:1",
+      "transport": "websocket",
+      "no_acao": true,
+      "refusal": "Origin not allowed",
+      "configs": {
+        "gate_off": null,
+        "gate_on": 403,
+        "after_reexec": { "gate_off": null, "gate_on": 403 }
+      }
+    },
+    {
+      "id": "whoami-cross-site-no-origin",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "anonymous",
+      "sec_fetch_site": "cross-site",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": { "gate_off": 403, "gate_on": 401 }
+      }
+    },
+    {
+      "id": "whoami-same-site-no-origin",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "anonymous",
+      "sec_fetch_site": "same-site",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": { "gate_off": 403, "gate_on": 401 }
+      }
+    },
+    {
+      "id": "whoami-session-cross-site-no-origin",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "browser_session",
+      "sec_fetch_site": "cross-site",
+      "no_acao": true,
+      "configs": {
+        "gate_off": null,
+        "gate_on": 403,
+        "after_reexec": { "gate_off": null, "gate_on": 403 }
+      }
+    },
+    {
+      "id": "whoami-session-same-site-no-origin",
+      "method": "GET",
+      "path": "/api/json/whoami",
+      "principal": "browser_session",
+      "sec_fetch_site": "same-site",
+      "no_acao": true,
+      "configs": {
+        "gate_off": null,
+        "gate_on": 403,
+        "after_reexec": { "gate_off": null, "gate_on": 403 }
+      }
+    },
+    {
+      "id": "terminal-ws-cross-site-no-origin",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "principal": "anonymous",
+      "transport": "websocket",
+      "sec_fetch_site": "cross-site",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": { "gate_off": 403, "gate_on": 401 }
+      }
+    },
+    {
+      "id": "terminal-ws-same-site-no-origin",
+      "method": "GET",
+      "path": "/api/terminal/connect?id={terminal_session}",
+      "principal": "anonymous",
+      "transport": "websocket",
+      "sec_fetch_site": "same-site",
+      "no_acao": true,
+      "configs": {
+        "gate_off": 403,
+        "gate_on": 401,
+        "after_reexec": { "gate_off": 403, "gate_on": 401 }
+      }
+    }
+  ],
+  "rotation": {
+    "doc": "Rotation of the owner token on a gate_on serve (POST /api/dashboard/rotate). A rotation must end the old credentials and must not strand a client: SS Terminal and the web UI read the new token from the token file of the data home and sign in again. One row is one request, sent in order after the rotation row. 'credential' is 'old' for the credentials that the clients held before the rotation (for an exchange_code row, a code that was minted before it and is redeemed after it) and 'new' for the credentials that the clients got after it, from the real bootstrap (token file, POST /api/session/code, GET /session/exchange, GET /plugins/terminal/). The in-process readers (internal/server/access_contract_test.go) ignore this key: they build a router with a fixed token and no rotator. Driven by the real-binary test only (go/internal/accessbin/access_rotate_test.go).",
+    "driver": "real_binary",
+    "config": "gate_on",
+    "rows": [
+      {
+        "id": "rotate-owner-token",
+        "method": "POST",
+        "path": "/api/dashboard/rotate",
+        "principal": "owner_token",
+        "credential": "old",
+        "expect": 200
+      },
+      {
+        "id": "rotate-old-owner-token-json",
+        "method": "GET",
+        "path": "/api/json/wizard-state",
+        "principal": "owner_token",
+        "credential": "old",
+        "expect": 401
+      },
+      {
+        "id": "rotate-new-owner-token-json",
+        "method": "GET",
+        "path": "/api/json/wizard-state",
+        "principal": "owner_token",
+        "credential": "new",
+        "expect": 200
+      },
+      {
+        "id": "rotate-old-session-json",
+        "method": "GET",
+        "path": "/api/json/wizard-state",
+        "principal": "browser_session",
+        "credential": "old",
+        "expect": 401
+      },
+      {
+        "id": "rotate-old-session-reauth",
+        "method": "GET",
+        "path": "/session/reauth?next=/",
+        "principal": "browser_session",
+        "credential": "old",
+        "expect": 401
+      },
+      {
+        "id": "rotate-old-code-exchange",
+        "method": "GET",
+        "path": "/session/exchange?code={code}&next=/",
+        "principal": "exchange_code",
+        "credential": "old",
+        "expect": 401
+      },
+      {
+        "id": "rotate-new-code-mint",
+        "method": "POST",
+        "path": "/api/session/code",
+        "principal": "owner_token",
+        "credential": "new",
+        "expect": 200
+      },
+      {
+        "id": "rotate-new-session-exchange",
+        "method": "GET",
+        "path": "/session/exchange?code={code}&next=/",
+        "principal": "exchange_code",
+        "credential": "new",
+        "expect": 303
+      },
+      {
+        "id": "rotate-new-session-json",
+        "method": "GET",
+        "path": "/api/json/wizard-state",
+        "principal": "browser_session",
+        "credential": "new",
+        "expect": 200
+      },
+      {
+        "id": "rotate-new-session-reauth",
+        "method": "GET",
+        "path": "/session/reauth?next=/",
+        "principal": "browser_session",
+        "credential": "new",
+        "expect": 303
+      },
+      {
+        "id": "rotate-old-plugin-credential-whoami",
+        "method": "GET",
+        "path": "/api/json/whoami",
+        "principal": "plugin_credential",
+        "origin": "null",
+        "credential": "old",
+        "expect": 403
+      },
+      {
+        "id": "rotate-new-plugin-shell",
+        "method": "GET",
+        "path": "/plugins/terminal/",
+        "principal": "dashboard_page",
+        "credential": "new",
+        "yields": "plugin_credential",
+        "expect": 200
+      },
+      {
+        "id": "rotate-new-plugin-credential-whoami",
+        "method": "GET",
+        "path": "/api/json/whoami",
+        "principal": "plugin_credential",
+        "origin": "null",
+        "credential": "new",
+        "expect": 200
+      },
+      {
+        "id": "rotate-old-owner-token-terminal-ws",
+        "method": "GET",
+        "path": "/api/terminal/connect?id={terminal_session}",
+        "transport": "websocket",
+        "principal": "owner_token",
+        "credential": "old",
+        "expect": 401
+      },
+      {
+        "id": "rotate-old-plugin-credential-terminal-ws",
+        "method": "GET",
+        "path": "/api/terminal/connect?id={terminal_session}",
+        "transport": "websocket",
+        "principal": "plugin_credential",
+        "origin": "null",
+        "credential": "old",
+        "expect": 403
+      },
+      {
+        "id": "rotate-new-owner-token-terminal-ws",
+        "method": "GET",
+        "path": "/api/terminal/connect?id={terminal_session}",
+        "transport": "websocket",
+        "principal": "owner_token",
+        "credential": "new",
+        "expect": 101
+      },
+      {
+        "id": "rotate-new-plugin-credential-terminal-ws",
+        "method": "GET",
+        "path": "/api/terminal/connect?id={terminal_session}",
+        "transport": "websocket",
+        "principal": "plugin_credential",
+        "origin": "null",
+        "credential": "new",
+        "expect": 101
+      }
+    ]
+  }
+}

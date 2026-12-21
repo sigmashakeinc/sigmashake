@@ -1,0 +1,18 @@
+# {{.Project.Slug}} data retention policy
+
+## Starting state
+
+The project keeps no personal data and no durable data of its own. There is nothing to expire.
+
+| Data | Where | Retention |
+| --- | --- | --- |
+| Source code and docs | Git history | Kept as long as the repo exists. |
+| Build output | `dist/` | Rebuilt at any time. Git ignores it. |
+| Check results | `.last-*-result` files | Replaced by each run of `bun run verify`. Git ignores them. |
+
+## When you add storage
+
+1. Add the store to `docs/privacy/pii-inventory.toml`.
+2. Add a row to the table above with a time limit.
+3. Add a job that deletes expired rows. Add a test for the job.
+4. Update `docs/privacy/dsar-runbook.md` so that it can find and delete the new data.

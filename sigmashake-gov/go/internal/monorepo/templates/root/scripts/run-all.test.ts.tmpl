@@ -1,0 +1,75 @@
+import { describe, expect, test } from "bun:test";
+import { findTargets, resolveJobs, runPool, summarize } from "./run-all.ts";
+
+describe("findTargets", () => {
+  test("keeps only <slug>:<action> scripts", () => {
+    const scripts = {
+      "api:test": "x",
+      "api:build": "x",
+      "web-app:test": "x",
+      "gate:test": "x",
+      "test:all": "x",
+      test: "x",
+    };
+    expect(findTargets(scripts, "test")).toEqual(["api:test", "web-app:test"]);
+    expect(findTargets(scripts, "build")).toEqual(["api:build"]);
+  });
+
+  test("returns an empty list when no project matches", () => {
+    expect(findTargets({ "gate:test": "x" }, "test")).toEqual([]);
+  });
+});
+
+describe("resolveJobs", () => {
+  test("uses a quarter of the cpus, at least 1", () => {
+    expect(resolveJobs({}, 16)).toBe(4);
+    expect(resolveJobs({}, 2)).toBe(1);
+  });
+
+  test("MONO_JOBS overrides the default", () => {
+    expect(resolveJobs({ MONO_JOBS: "3" }, 64)).toBe(3);
+  });
+
+  test("an invalid MONO_JOBS falls back to the default", () => {
+    expect(resolveJobs({ MONO_JOBS: "zero" }, 8)).toBe(2);
+    expect(resolveJobs({ MONO_JOBS: "0" }, 8)).toBe(2);
+  });
+});
+
+describe("runPool", () => {
+  test("never exceeds the job limit", async () => {
+    let active = 0;
+    let peak = 0;
+    const names = ["a:test", "b:test", "c:test", "d:test", "e:test"];
+    const results = await runPool(names, 2, async () => {
+      active++;
+      peak = Math.max(peak, active);
+      await Bun.sleep(5);
+      active--;
+      return 0;
+    });
+    expect(peak).toBeLessThanOrEqual(2);
+    expect(results.map((r) => r.name)).toEqual(names);
+  });
+
+  test("records a failed run and a thrown run as failures", async () => {
+    const results = await runPool(["a:test", "b:test", "c:test"], 1, async (n) => {
+      if (n === "b:test") return 3;
+      if (n === "c:test") throw new Error("boom");
+      return 0;
+    });
+    expect(results.map((r) => r.code)).toEqual([0, 3, 1]);
+  });
+});
+
+describe("summarize", () => {
+  test("lists each result and the totals", () => {
+    const text = summarize([
+      { name: "a:test", code: 0 },
+      { name: "b:test", code: 2 },
+    ]);
+    expect(text).toContain("PASS a:test");
+    expect(text).toContain("FAIL b:test (exit 2)");
+    expect(text).toContain("1 passed, 1 failed");
+  });
+});

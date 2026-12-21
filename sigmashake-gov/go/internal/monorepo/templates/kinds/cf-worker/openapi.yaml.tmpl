@@ -1,0 +1,33 @@
+openapi: 3.1.0
+info:
+  title: {{.Project.Slug}}
+  version: 0.1.0
+  description: {{.Project.Title}}. It has one route that reports its health.
+servers:
+{{- if eq .Project.Kind "bun-service"}}
+  - url: http://127.0.0.1:{{.Project.Port}}
+    description: Local server. The port comes from {{.Project.EnvPrefix}}_PORT.
+{{- else}}
+  - url: http://127.0.0.1:8787
+    description: Local server of `wrangler dev`. The deployed URL depends on your account.
+{{- end}}
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Report that the service is up.
+      responses:
+        "200":
+          description: The service is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, service]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  service:
+                    type: string
+                    const: {{.Project.Slug}}

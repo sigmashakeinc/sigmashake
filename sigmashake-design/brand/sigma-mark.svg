@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1254" height="1254" viewBox="0 0 1000 1000"
+     shape-rendering="geometricPrecision">
+  <rect width="1000" height="1000" fill="#000000"/>
+
+  <!-- Perfectly concentric badge -->
+  <circle cx="500" cy="500" r="470" fill="#FF0000"/>
+  <circle cx="500" cy="500" r="382" fill="#FFFFFF"
+          stroke="#000000" stroke-width="14"/>
+
+  <!--
+    Sigma geometry is mathematically mirrored across y=500.
+    The same path is layered to create crisp black / white / red borders.
+  -->
+  <defs>
+    <path id="sigma" d="
+      M 205 220
+      L 795 220
+      L 715 380
+      L 620 380
+      L 645 330
+      L 405 330
+      L 525 500
+      L 405 670
+      L 645 670
+      L 620 620
+      L 715 620
+      L 795 780
+      L 205 780
+      L 395 500
+      Z"/>
+  </defs>
+
+  <use href="#sigma"
+       fill="#FF0000"
+       stroke="#000000"
+       stroke-width="44"
+       stroke-linejoin="miter"
+       stroke-miterlimit="10"/>
+
+  <use href="#sigma"
+       fill="#FF0000"
+       stroke="#FFFFFF"
+       stroke-width="16"
+       stroke-linejoin="miter"
+       stroke-miterlimit="10"/>
+
+  <use href="#sigma" fill="#FF0000"/>
+</svg>

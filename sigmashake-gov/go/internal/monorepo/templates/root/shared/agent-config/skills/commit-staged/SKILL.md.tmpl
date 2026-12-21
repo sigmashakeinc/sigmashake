@@ -1,0 +1,28 @@
+---
+name: commit-staged
+description: "Stage named files, write a clear commit message, and commit. Never stages the whole tree."
+user_invocable: true
+argument-hint: "<paths...>"
+allowed-tools: Bash(git *), Read, Glob, Grep
+---
+
+# /commit-staged
+
+Commit only the files that this task changed.
+
+## Steps
+
+1. Run `git status`. Read every changed path.
+2. Pick the paths that belong to this task. Skip files from other tasks.
+3. Stop if a path is a secret, a build output, or a compiled binary. Do not stage it.
+4. Stage each path by name: `git add <path> <path>`.
+5. Run `git diff --staged --stat`. Check that the list is what you expect.
+6. Commit. The first line says what changed, in 72 characters or less. The body says why.
+7. Run `git status` again. Report any file that is left over.
+
+## Rules
+
+- Never stage the whole tree. Name every path.
+- Never commit secrets, `.env` files, or binaries.
+- Never skip a hook. If a hook fails, fix the cause and commit again.
+- Never amend or rewrite a commit that is already pushed.

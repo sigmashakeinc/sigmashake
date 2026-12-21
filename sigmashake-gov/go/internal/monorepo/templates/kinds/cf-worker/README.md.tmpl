@@ -1,0 +1,21 @@
+# {{.Project.Name}}
+
+A Cloudflare Worker. It is part of the {{.Repo.Name}} monorepo.
+
+## Run
+
+```sh
+bun run {{.Project.Slug}}:dev
+```
+
+## Test
+
+```sh
+bun run {{.Project.Slug}}:test
+```
+
+## Deploy
+
+```sh
+cd {{.Project.Slug}} && bunx wrangler deploy
+```

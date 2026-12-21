@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>SigmaShake Desktop</string>
+    <key>CFBundleDisplayName</key>
+    <string>SigmaShake Desktop</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.sigmashake.desktop</string>
+    <key>CFBundleExecutable</key>
+    <string>SigmaShakeDesktop</string>
+    <key>SSGUnregisterLoginItemArg</key>
+    <string>--unregister-login-item</string>
+    <key>SSGSigningTeamID</key>
+    <string>__TEAM_ID__</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>__SHORT_VERSION__</string>
+    <key>CFBundleVersion</key>
+    <string>__BUNDLE_VERSION__</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>LSUIElement</key>
+    <false/>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.developer-tools</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>SigmaShake</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>SigmaShake Desktop uses your microphone for voice prompts to the Navi assistant. Audio is processed locally and through your configured AI provider; it is not stored unless you enable transcripts.</string>
+    <key>SUFeedURL</key>
+    <string>https://github.com/sigmashakeinc/sigmashake/releases/download/updates/desktop-mac-appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>fbjDhzmilUFR2BfIIKTU7mO0XX0Rdthy2EsMBR/7Jdg=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.sigmashake.desktop.url</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>sigmashake</string>
+            </array>
+        </dict>
+    </array>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>SSG Rule</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>rules</string>
+            </array>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.sigmashake.rules</string>
+            </array>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>com.sigmashake.rules</string>
+            <key>UTTypeDescription</key>
+            <string>SSG Rule</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.source-code</string>
+                <string>public.plain-text</string>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>rules</string>
+                </array>
+            </dict>
+        </dict>
+    </array>
+</dict>
+</plist>

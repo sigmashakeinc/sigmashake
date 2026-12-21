@@ -1,0 +1,23 @@
+{
+  "name": "sigmashake-design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Design-requirement scaffold for every SigmaShake project. TypeScript and Go serve one JSON document. Tokens stay in @sigmashake/design-tokens.",
+  "main": "src/index.ts",
+  "bin": { "design-cli": "tools/design-cli.ts" },
+  "scripts": {
+    "mcp": "bun tools/design-mcp.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "GOMAXPROCS=8 go build -o /dev/null .",
+    "test": "bun test test/",
+    "test:coverage": "bun test --coverage test/",
+    "tokens:sync": "cp ../shared/design-tokens/tokens.css tokens.css && cp ../shared/design-tokens/shell.css shell.css && cp ../shared/design-tokens/views.css views.css && cp ../shared/design-tokens/console-tokens.css console-tokens.css && cp ../shared/design-tokens/console-shell.css console-shell.css && cp ../shared/design-tokens/text-fit.css text-fit.css"
+  },
+  "devDependencies": {
+    "@types/node": "25.5.2",
+    "ogl": "1.0.11",
+    "react": "19.2.8",
+    "typescript": "6.0.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "{{.Project.Slug}}",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "go run ./cmd/{{.Project.Slug}}",
+    "build": "go build -o dist/ ./cmd/{{.Project.Slug}}",
+    "test": "go test ./... && bun test",
+    "typecheck": "go vet ./...",
+    "format": "gofmt -w . && biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "coverage": "go test -coverpkg=./... -coverprofile=coverage.out ./... && go tool cover -func=coverage.out && bun test",
+    "test:chaos": "go test ./test/chaos/..."
+  }
+}

@@ -1,0 +1,63 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { syncAgents } from "./sync-agents.ts";
+
+let root: string;
+
+function skill(base: string, name: string, text: string): void {
+  mkdirSync(join(base, name), { recursive: true });
+  writeFileSync(join(base, name, "SKILL.md"), text);
+}
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "sync-agents-"));
+});
+
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+describe("syncAgents", () => {
+  test("copies each canonical skill to both mirrors", () => {
+    skill(join(root, "shared/agent-config/skills"), "mono", "one");
+    const r = syncAgents(root);
+    expect(r.copied).toHaveLength(2);
+    for (const m of [".claude/skills", ".agents/skills"]) {
+      expect(readFileSync(join(root, m, "mono/SKILL.md"), "utf8")).toBe("one");
+      expect(lstatSync(join(root, m, "mono")).isSymbolicLink()).toBe(false);
+    }
+  });
+
+  test("overwrites an edited mirror copy", () => {
+    skill(join(root, "shared/agent-config/skills"), "mono", "new");
+    skill(join(root, ".claude/skills"), "mono", "old");
+    syncAgents(root);
+    expect(readFileSync(join(root, ".claude/skills/mono/SKILL.md"), "utf8")).toBe("new");
+  });
+
+  test("removes mirror skills that are not canonical", () => {
+    skill(join(root, "shared/agent-config/skills"), "mono", "x");
+    skill(join(root, ".claude/skills"), "gone", "x");
+    skill(join(root, ".agents/skills"), "gone", "x");
+    const r = syncAgents(root);
+    expect(r.removed).toHaveLength(2);
+    expect(existsSync(join(root, ".claude/skills/gone"))).toBe(false);
+    expect(existsSync(join(root, ".agents/skills/gone"))).toBe(false);
+    expect(existsSync(join(root, ".claude/skills/mono"))).toBe(true);
+  });
+
+  test("works when there is no canonical dir", () => {
+    const r = syncAgents(root);
+    expect(r).toEqual({ copied: [], removed: [] });
+  });
+});

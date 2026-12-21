@@ -1,0 +1,94 @@
+export interface Config {
+  origin: string;
+  token: string;
+}
+
+export interface Call {
+  url: string;
+  headers: Record<string, string>;
+}
+
+export class FakeNode {
+  textContent = '';
+  innerHTML = '';
+  outerHTML = '';
+  htmlWrites: string[] = [];
+  private handlers = new Map<string, () => unknown>();
+
+  addEventListener(type: string, handler: () => unknown): void {
+    this.handlers.set(type, handler);
+  }
+
+  insertAdjacentHTML(_where: string, html: string): void {
+    this.htmlWrites.push(html);
+  }
+
+  fire(type: string): void {
+    this.handlers.get(type)?.();
+  }
+
+  wroteHtml(): boolean {
+    return this.innerHTML !== '' || this.outerHTML !== '' || this.htmlWrites.length > 0;
+  }
+}
+
+export interface Page {
+  nodes: Map<string, FakeNode>;
+  calls: Call[];
+  rejections: () => number;
+  click: (id: string) => Promise<void>;
+}
+
+const realFetch = globalThis.fetch;
+let loads = 0;
+let rejected = 0;
+const countRejection = () => {
+  rejected++;
+};
+
+const settle = () => Bun.sleep(20);
+
+export function resetPage(): void {
+  process.off('unhandledRejection', countRejection);
+  globalThis.fetch = realFetch;
+  Reflect.deleteProperty(globalThis, 'window');
+  Reflect.deleteProperty(globalThis, 'document');
+}
+
+export async function loadPage(
+  config: Config | undefined,
+  reply: (call: Call) => Promise<unknown>,
+  script = 'app.js'
+): Promise<Page> {
+  const nodes = new Map<string, FakeNode>();
+  const calls: Call[] = [];
+  const document = {
+    getElementById: (id: string): FakeNode => {
+      const node = nodes.get(id) ?? new FakeNode();
+      nodes.set(id, node);
+      return node;
+    },
+  };
+  const fakeFetch = (url: string, init?: {headers?: Record<string, string>}): Promise<unknown> => {
+    const call = {url: String(url), headers: init?.headers ?? {}};
+    calls.push(call);
+    return reply(call);
+  };
+  const window = config ? {__SSG_PLUGIN_CONFIG__: config} : {};
+  Object.assign(globalThis, {window, document, fetch: fakeFetch});
+  rejected = 0;
+  process.off('unhandledRejection', countRejection);
+  process.on('unhandledRejection', countRejection);
+  loads++;
+  await import(`../../src/${script}?load=${loads}`);
+  await settle();
+  return {
+    nodes,
+    calls,
+    rejections: () => rejected,
+    click: async (id) => {
+      nodes.get(id)?.fire('click');
+      await settle();
+    },
+  };
+}

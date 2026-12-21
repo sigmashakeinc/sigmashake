@@ -1,0 +1,6 @@
+export {};
+
+const proc = Bun.spawn(["bun", "run", "test:all"], {
+  stdio: ["inherit", "inherit", "inherit"],
+});
+process.exit(await proc.exited);

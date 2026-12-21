@@ -1,0 +1,16 @@
+import {expect, test} from 'bun:test';
+import {handle} from '../src/server.ts';
+
+test('GET /healthz returns ok', async () => {
+  const res = handle(new Request('http://localhost/healthz'));
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ok: true, service: '{{.Project.Slug}}'});
+});
+
+test('unknown path returns 404', () => {
+  expect(handle(new Request('http://localhost/nope')).status).toBe(404);
+});
+
+test('POST /healthz returns 404', () => {
+  expect(handle(new Request('http://localhost/healthz', {method: 'POST'})).status).toBe(404);
+});

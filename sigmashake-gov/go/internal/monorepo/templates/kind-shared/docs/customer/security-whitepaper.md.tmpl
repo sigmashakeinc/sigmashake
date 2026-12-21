@@ -1,0 +1,37 @@
+{{- $http := or (eq .Project.Kind "bun-service") (eq .Project.Kind "cf-worker") -}}
+# {{.Project.Slug}} security summary
+
+This summary is for a customer or a reviewer. It tells what the project does with data and how it stays safe.
+It describes the starting state. The owner must update it when the project changes.
+
+## What the project is
+
+{{.Project.Title}}. It is part of the {{.Repo.Name}} monorepo.
+
+## Data
+
+- The project stores no personal data. See `docs/privacy/pii-inventory.toml`.
+- The project calls no other service.{{if eq .Project.Kind "ssg-plugin"}} The page reads the status of the local ssg daemon only.{{end}}
+- The project holds no secret. Secrets are never committed.
+
+## Access
+
+{{if $http -}}
+- The route `GET /healthz` is open. It returns the project name and `ok`. It returns no other data.
+{{- else if eq .Project.Kind "go-cli" -}}
+- The program runs with the rights of the user who starts it. It opens no network port and reads no file.
+{{- else -}}
+- The page runs inside the dashboard. It uses the token that the dashboard gives it. It has the rights of that token.
+{{- end}}
+
+## How the project stays safe
+
+- Every change goes through tests. The tests include static checks for dangerous code and for secrets.
+- Dependencies are pinned and audited. See `docs/cve-response-sla.md` for the time limits.
+- The threat model is in `docs/security/threat-model.md`.
+- The control list is in `.security.toml`. Each control points to the code or the test that supports it.
+
+## What this summary does not claim
+
+- No outside audit has happened.
+- No person has signed the control list yet.

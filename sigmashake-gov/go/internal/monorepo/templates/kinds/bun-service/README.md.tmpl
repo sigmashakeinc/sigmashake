@@ -1,0 +1,18 @@
+# {{.Project.Name}}
+
+A Bun HTTP service. It is part of the {{.Repo.Name}} monorepo.
+
+## Run
+
+```sh
+bun run {{.Project.Slug}}:dev
+curl http://127.0.0.1:{{.Project.Port}}/healthz
+```
+
+Set `{{.Project.EnvPrefix}}_PORT` to change the port.
+
+## Test
+
+```sh
+bun run {{.Project.Slug}}:test
+```

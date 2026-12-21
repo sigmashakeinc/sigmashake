@@ -1,0 +1,60 @@
+package integration
+
+import (
+	"bytes"
+	"errors"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"testing"
+)
+
+func build(t *testing.T) string {
+	t.Helper()
+	bin := filepath.Join(t.TempDir(), "{{.Project.Slug}}")
+	if runtime.GOOS == "windows" {
+		bin += ".exe"
+	}
+	cmd := exec.Command("go", "build", "-o", bin, "./cmd/{{.Project.Slug}}")
+	cmd.Dir = "../.."
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("go build failed: %v\n%s", err, out)
+	}
+	return bin
+}
+
+func run(t *testing.T, bin string, args ...string) (int, string, string) {
+	t.Helper()
+	var out, errb bytes.Buffer
+	cmd := exec.Command(bin, args...)
+	cmd.Stdout, cmd.Stderr = &out, &errb
+	err := cmd.Run()
+	code := 0
+	var exit *exec.ExitError
+	if errors.As(err, &exit) {
+		code = exit.ExitCode()
+	} else if err != nil {
+		t.Fatal(err)
+	}
+	return code, out.String(), errb.String()
+}
+
+func TestBinaryPrintsItsVersion(t *testing.T) {
+	code, out, _ := run(t, build(t), "--version")
+	if code != 0 || out != "{{.Project.Slug}} 0.1.0\n" {
+		t.Fatalf("exit %d, stdout %q", code, out)
+	}
+}
+
+func TestBinaryExitCodesReachTheShell(t *testing.T) {
+	bin := build(t)
+	if code, out, _ := run(t, bin, "hello", "shell"); code != 0 || out != "hello, shell\n" {
+		t.Errorf("hello: exit %d, stdout %q", code, out)
+	}
+	if code, _, errText := run(t, bin, "nope"); code != 2 || errText != "unknown command: nope\n" {
+		t.Errorf("unknown: exit %d, stderr %q", code, errText)
+	}
+	if code, _, _ := run(t, bin); code != 2 {
+		t.Errorf("no arguments: exit %d, want 2", code)
+	}
+}

@@ -1,0 +1,56 @@
+rule deny-git-add-all {
+  enabled true
+  priority 90
+  severity error
+  CATEGORY version-control
+  DENY execution
+  IF command CONTAINS "git add -A"
+  OR command CONTAINS "git add --all"
+  OR command REGEX "git add \.$"
+  OR command CONTAINS "git add . "
+  MESSAGE "Stage specific files only. Do not use git add -A or git add . — list each file by path."
+}
+
+rule deny-push-no-verify {
+  enabled true
+  priority 95
+  severity error
+  CATEGORY version-control
+  DENY execution
+  IF command CONTAINS "git push" AND command CONTAINS "--no-verify"
+  OR command CONTAINS "git commit" AND command CONTAINS "--no-verify"
+  MESSAGE "Skipping git hooks is blocked. Fix the failing check at its source, then push again."
+}
+
+rule deny-force-push-main {
+  enabled true
+  priority 100
+  severity error
+  CATEGORY version-control
+  DENY execution
+  IF command REGEX "\bgit\s+push\b[^|;&\n]*\s(-f|--force)(\s|$)[^|;&\n]*\b(main|master)\b"
+  OR command REGEX "\bgit\s+push\b[^|;&\n]*\b(main|master)\b[^|;&\n]*\s(-f|--force)(\s|$)"
+  OR command REGEX "\bgit\s+push\b[^|;&\n]*\s\+(main|master)\b"
+  MESSAGE "A force push to main or master is blocked. It rewrites shared history. Use a new commit or a branch."
+}
+
+rule ask-force-push {
+  enabled true
+  priority 85
+  severity warning
+  CATEGORY version-control
+  ASK execution
+  IF command REGEX "\bgit\s+push\b[^|;&\n]*\s(-f|--force|--force-with-lease)(\s|$)"
+  MESSAGE "A force push was detected. RISK: it rewrites the remote history of this branch. FIX: use --force-with-lease and push only your own branch."
+  PROMPT "Which branch is force pushed? Does anyone else use it?"
+}
+
+rule deny-stage-binaries {
+  enabled true
+  priority 90
+  severity error
+  CATEGORY version-control
+  DENY execution
+  IF command REGEX "\bgit\s+add\b[^|;&\n]*\.(exe|dll|so|dylib|a|o|class|jar)(\s|$)"
+  MESSAGE "Do not stage compiled binaries. Commit source files only."
+}

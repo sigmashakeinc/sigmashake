@@ -1,0 +1,16 @@
+@scope ([data-rb="FlyingPosters"]) {
+.posters-container {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+.posters-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+}

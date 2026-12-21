@@ -1,0 +1,54 @@
+package api
+
+import (
+	"bytes"
+	"regexp"
+	"testing"
+
+	"{{.Project.Module}}/internal/app"
+)
+
+func run(args ...string) (code int, stdout, stderr string) {
+	var out, errb bytes.Buffer
+	code = app.Run(args, &out, &errb)
+	return code, out.String(), errb.String()
+}
+
+func TestVersionPrintsNameAndSemver(t *testing.T) {
+	code, out, errText := run("--version")
+	if code != 0 || errText != "" {
+		t.Fatalf("exit %d, stderr %q", code, errText)
+	}
+	if !regexp.MustCompile(`^{{.Project.Slug}} \d+\.\d+\.\d+\n$`).MatchString(out) {
+		t.Fatalf("version output %q does not match the contract", out)
+	}
+}
+
+func TestHelloWritesToStdoutOnly(t *testing.T) {
+	code, out, errText := run("hello", "api")
+	if code != 0 || out != "hello, api\n" || errText != "" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, errText)
+	}
+}
+
+func TestUsageErrorsExitWithTwoAndWriteToStderrOnly(t *testing.T) {
+	for _, args := range [][]string{nil, {"nope"}, {"--help"}} {
+		code, out, errText := run(args...)
+		if code != 2 {
+			t.Errorf("args %v: exit %d, want 2", args, code)
+		}
+		if out != "" {
+			t.Errorf("args %v: stdout %q, want empty", args, out)
+		}
+		if errText == "" {
+			t.Errorf("args %v: stderr is empty, want a message", args)
+		}
+	}
+}
+
+func TestExtraArgumentsAfterACommandAreIgnored(t *testing.T) {
+	code, out, _ := run("hello", "a", "b", "c")
+	if code != 0 || out != "hello, a\n" {
+		t.Fatalf("exit %d, stdout %q", code, out)
+	}
+}

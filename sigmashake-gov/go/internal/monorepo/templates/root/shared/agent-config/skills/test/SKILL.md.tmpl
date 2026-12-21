@@ -1,0 +1,44 @@
+---
+name: test
+description: "Run the monorepo tests through the gate. Zero failures are required before a commit."
+user_invocable: true
+argument-hint: "[project-slug]"
+allowed-tools: Bash(bun *), Read, Glob, Grep
+---
+
+# /test
+
+Run tests through the gate. Never run a heavy test command raw.
+
+## All projects
+
+```
+bun run gate:test bun run test:all
+```
+
+## One project
+
+```
+bun run gate:test bun run <slug>:test
+```
+
+## One file
+
+```
+bun run gate:test bun test <path>
+```
+
+## Type check
+
+```
+bun run gate bun run typecheck:all
+```
+
+## Rules
+
+1. Run the tests from the repo root.
+2. Zero failures are required before a commit.
+3. Read the first failure. Later failures are often caused by it.
+4. Do not skip or weaken a test to get green. Fix the cause.
+5. A test that fails in code that you did not change is a foreign failure. Check the base branch. Report it.
+6. Report the command and its exit code.

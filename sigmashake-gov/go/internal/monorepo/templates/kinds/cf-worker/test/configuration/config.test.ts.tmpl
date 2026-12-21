@@ -1,0 +1,64 @@
+import {expect, test} from 'bun:test';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const PROJECT = join(import.meta.dir, '..', '..');
+const read = (rel: string): string => readFileSync(join(PROJECT, rel), 'utf8');
+
+interface Worker {
+  fetch: (req: Request) => Promise<Response>;
+}
+
+async function loadWorker(main: string): Promise<Worker> {
+  const mod = (await import(pathToFileURL(join(PROJECT, main)).href)) as {default: Worker};
+  return mod.default;
+}
+
+test('the Worker that "main" of wrangler.jsonc names answers with the name of the worker', async () => {
+  const config = JSON.parse(read('wrangler.jsonc')) as {name: string; main: string};
+  const res = await (await loadWorker(config.main)).fetch(new Request('http://127.0.0.1/healthz'));
+  expect(res.status).toBe(200);
+  expect(((await res.json()) as {service: string}).service).toBe(config.name);
+});
+
+test('package.json has the four scripts that the root scripts call', () => {
+  const scripts = JSON.parse(read('package.json')).scripts as Record<string, string>;
+  for (const name of ['test', 'build', 'dev', 'typecheck']) {
+    expect(scripts[name]).toBeString();
+  }
+});
+
+test('the root tsconfig turns strict mode on and this project extends it', () => {
+  expect(JSON.parse(read('tsconfig.json')).extends).toBe('../tsconfig.json');
+  const root = JSON.parse(readFileSync(join(PROJECT, '..', 'tsconfig.json'), 'utf8'));
+  expect(root.compilerOptions.strict).toBe(true);
+});
+
+test('wrangler.jsonc names the worker like the project and points to a file that exists', () => {
+  const config = JSON.parse(read('wrangler.jsonc'));
+  expect(config.name).toBe('{{.Project.Slug}}');
+  expect(read(config.main)).toContain('export default');
+});
+
+test('the compatibility date is a past date in the form YYYY-MM-DD', () => {
+  const date = JSON.parse(read('wrangler.jsonc')).compatibility_date as string;
+  expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(Date.parse(date)).toBeLessThanOrEqual(Date.now());
+});
+
+test('the wrangler config holds no secret and no account id', () => {
+  const text = read('wrangler.jsonc');
+  expect(text).not.toMatch(/account_id|api[_-]?token|secret/i);
+});
+
+test('the build script is a dry run, so it never deploys', () => {
+  const build = JSON.parse(read('package.json')).scripts.build as string;
+  expect(build).toContain('--dry-run');
+});
+
+test('biome.json turns the linter and the formatter on', () => {
+  const biome = JSON.parse(read('biome.json'));
+  expect(biome.linter.enabled).toBe(true);
+  expect(biome.formatter.enabled).toBe(true);
+});

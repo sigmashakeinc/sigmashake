@@ -1,0 +1,16 @@
+# {{.Project.Name}}
+
+A Go command-line program. It is part of the {{.Repo.Name}} monorepo.
+
+## Run
+
+```sh
+bun run {{.Project.Slug}}:dev -- hello
+go build -C {{.Project.Slug}} -o bin/{{.Project.Slug}} ./cmd/{{.Project.Slug}}
+```
+
+## Test
+
+```sh
+bun run {{.Project.Slug}}:test
+```

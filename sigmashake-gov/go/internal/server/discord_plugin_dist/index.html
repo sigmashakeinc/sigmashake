@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ssg chat bridge</title>
+<style>
+:root{--bg:#121212;--panel:#1F1F1F;--edge:#404040;--text:#F5F5F5;--muted:#BDBDBD;--brand:#FF0000;--ok:#30d158;--bad:#ff453a;--warn:#ff9f0a;--info:#64d2ff;--mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans)}
+header,main{max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:1.6rem}
+h2{margin:0 0 8px;font-size:1.1rem}
+p{margin:0 0 8px}
+.muted{color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:16px;margin:0 0 16px}
+ol.steps{margin:8px 0 0;padding-left:20px}
+ol.steps li{margin:2px 0}
+button,a.btn{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--edge);border-radius:6px;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,a.btn:hover{border-color:var(--text)}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--edge);border-radius:999px;padding:4px 12px;background:var(--bg)}
+.pill .st{font-weight:600}
+.pill.connected .st{color:var(--ok)}
+.pill.degraded .st{color:var(--warn)}
+.pill.disconnected .st{color:var(--bad)}
+#banner{border:2px dashed var(--warn);color:var(--warn);background:var(--bg);border-radius:8px;padding:8px 12px;margin:0 0 16px;font-weight:700}
+#errbox,#atWarn{color:var(--bad)}
+[hidden]{display:none!important}
+svg{width:100%;height:auto;display:block}
+svg text{font:13px var(--sans);fill:var(--text)}
+svg .sub{fill:var(--muted);font-size:11px}
+.node{fill:var(--bg);stroke:var(--edge);stroke-width:2}
+.node.bridge{stroke:var(--brand)}
+.edge{fill:none;stroke:var(--edge);stroke-width:2;stroke-dasharray:5 4}
+.edge.flash{stroke:var(--info);stroke-width:4}
+.pkt{fill:var(--info)}
+.pkt.denied{fill:var(--bad)}
+#deniedMark{fill:var(--bad);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{border:1px solid var(--edge);border-radius:8px;padding:12px;background:var(--bg)}
+.card.fresh{border-color:var(--info)}
+.card.ended{opacity:.75;border-style:dashed}
+.card dl{margin:8px 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.card dt{color:var(--muted)}
+.card dd{margin:0;overflow-wrap:anywhere}
+.tag{font:12px var(--mono);border:1px solid var(--edge);border-radius:4px;padding:0 6px;color:var(--muted)}
+.tag.wait{border-color:var(--warn);color:var(--warn);font-weight:700;margin-left:6px}
+#tl{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;font:13px var(--mono)}
+#tl li{display:grid;grid-template-columns:70px 130px 110px 1fr;gap:8px;padding:3px 0;border-bottom:1px solid var(--edge)}
+#tl li.bad .k{color:var(--bad)}
+#tl li.good .k{color:var(--ok)}
+#tl .t,#tl .u{color:var(--muted)}
+#tl .x{overflow-wrap:anywhere}
+pre{background:var(--bg);border:1px solid var(--edge);border-radius:6px;padding:12px;overflow:auto;font:13px var(--mono);margin:8px 0}
+code{font-family:var(--mono);font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:640px){#tl li{grid-template-columns:60px 1fr}#tl .k,#tl .u{grid-column:2}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ssg chat bridge</h1>
+  <p class="muted">A chat message starts and drives an agent terminal in ssg.</p>
+  <ol class="steps">
+    <li>Type in Discord or Slack.</li>
+    <li>ssg checks who you are and starts the agent in a governed terminal.</li>
+    <li>The agent replies in your thread.</li>
+  </ol>
+</header>
+<main>
+  <div id="banner" role="status" hidden>SIMULATION — no bot is connected. This is an example flow.</div>
+  <p id="errbox" role="status"></p>
+
+  <section aria-labelledby="h-flow">
+    <h2 id="h-flow">Live flow</h2>
+    <div class="bar">
+      <button type="button" id="pauseBtn" aria-pressed="false">Pause animation</button>
+      <button type="button" id="simBtn" aria-pressed="false">Start simulation</button>
+      <span id="conn" class="bar" aria-label="Connector status"></span>
+    </div>
+    <svg viewBox="0 0 900 300" role="img" aria-label="Flow: Discord and Slack to the ssg bridge, to governed terminal sessions, to agents">
+      <path id="e-in-discord" class="edge" d="M150,70 L260,130"/>
+      <path id="e-in-slack" class="edge" d="M150,230 L260,170"/>
+      <path id="e-input" class="edge" d="M440,150 L540,150"/>
+      <path id="e-agent" class="edge" d="M680,150 L760,150"/>
+      <path id="e-out-discord" class="edge" d="M610,100 C610,10 85,10 85,40"/>
+      <path id="e-out-slack" class="edge" d="M610,200 C610,295 85,295 85,260"/>
+      <rect class="node" x="20" y="40" width="130" height="60" rx="8"/>
+      <text x="85" y="74" text-anchor="middle">Discord</text>
+      <rect class="node" x="20" y="200" width="130" height="60" rx="8"/>
+      <text x="85" y="234" text-anchor="middle">Slack</text>
+      <rect class="node bridge" x="260" y="100" width="180" height="100" rx="8"/>
+      <text x="350" y="130" text-anchor="middle">ssg bridge</text>
+      <text class="sub" x="350" y="152" text-anchor="middle">allowlist</text>
+      <text class="sub" x="350" y="168" text-anchor="middle">governance</text>
+      <rect class="node" x="540" y="100" width="140" height="100" rx="8"/>
+      <text x="610" y="130" text-anchor="middle">Governed</text>
+      <text x="610" y="148" text-anchor="middle">terminal sessions</text>
+      <text class="sub" id="sessCount" x="610" y="176" text-anchor="middle">0 active</text>
+      <rect class="node" x="760" y="60" width="130" height="180" rx="8"/>
+      <text x="825" y="82" text-anchor="middle">Agents</text>
+      <text class="sub" x="825" y="100" text-anchor="middle">Claude Code, Codex</text>
+      <text class="sub" id="agentList" x="825" y="124" text-anchor="middle"></text>
+      <text id="deniedMark" x="350" y="224" text-anchor="middle"></text>
+      <g id="pkts"></g>
+    </svg>
+  </section>
+
+  <section aria-labelledby="h-sess">
+    <h2 id="h-sess">Sessions</h2>
+    <p id="noSess" class="muted">No sessions yet.</p>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section aria-labelledby="h-tl">
+    <h2 id="h-tl">Event timeline</h2>
+    <ol id="tl" aria-live="polite"></ol>
+  </section>
+
+  <section aria-labelledby="h-at">
+    <h2 id="h-at">Agent threads</h2>
+    <p id="atWarn" role="alert" hidden></p>
+    <p id="atState" class="muted">Off. Add an <code>agent_threads</code> object to config.json to mirror each agent, swarm, host and account into its own Discord thread.</p>
+  </section>
+
+  <section id="setup" aria-labelledby="h-setup" hidden>
+    <h2 id="h-setup">Set up a connector</h2>
+    <p>No connector is configured. Create <code>~/.sigmashake/chatbridge/config.json</code>:</p>
+    <pre id="cfgEx">{
+  "enabled": true,
+  "discord": { "bot_token": "YOUR_DISCORD_BOT_TOKEN", "channel_ids": ["123456789012345678"] },
+  "slack": { "app_token": "YOUR-SLACK-APP-TOKEN", "bot_token": "YOUR-SLACK-BOT-TOKEN", "channel_ids": ["C0123456789"] },
+  "allowed_users": { "discord": ["YOUR_DISCORD_USER_ID"], "slack": ["YOUR_SLACK_USER_ID"] },
+  "projects": { "myproject": "/path/to/myproject" },
+  "default_agent": "claude",
+  "default_project": "myproject"
+}</pre>
+    <button type="button" id="copyBtn">Copy example config</button>
+    <span id="copyMsg" class="muted" role="status"></span>
+    <p>Instead of tokens in the file, set these env vars: <code>SSG_CHAT_DISCORD_TOKEN</code>, <code>SSG_CHAT_SLACK_APP_TOKEN</code>, <code>SSG_CHAT_SLACK_BOT_TOKEN</code>.</p>
+    <p>In the Discord Developer Portal, enable the Message Content intent. Or @mention the bot.</p>
+    <h3>Mirror every terminal and many hosts (Discord)</h3>
+    <p>These fields go in the <code>discord</code> object and at the top level. All are optional.</p>
+    <pre>"discord": {
+  "mirror": false,
+  "mirror_channel_id": "",
+  "commands": "all",
+  "mirror_min_post_sec": 15
+},
+"host": ""</pre>
+    <ul>
+      <li><code>mirror</code> (default <code>false</code>): when <code>true</code>, each live terminal session of this host gets its own thread. The thread name is <code>&lt;host&gt; · &lt;title&gt;</code>. The thread shows the agent output and takes your input. An ended session archives its thread. A restored session reuses it. Mirror threads need no <code>!ssg spawn</code>.</li>
+      <li><code>mirror_channel_id</code> (default: the first <code>channel_ids</code> entry): the channel for mirror threads. To type into a mirror thread, list this channel in <code>channel_ids</code> too.</li>
+      <li><code>host</code> (default: the short host name): the label of this host in thread names and in <code>!ssg list</code>. Use it when more than one host shares one bot token.</li>
+      <li><code>commands</code> (default <code>all</code>): <code>all</code> handles each top-level command. <code>addressed</code> handles a command only when it has <code>@&lt;host&gt;</code>. <code>off</code> handles no top-level command. A command with <code>@other</code> is always ignored by this host. Example: <code>!ssg spawn claude proj @peer-a</code>. An unknown value works as <code>off</code>.</li>
+      <li><code>mirror_min_post_sec</code> (default <code>15</code>, minimum <code>5</code>): the time between two screen posts into one mirror thread. The bridge keeps the output and posts it later. A host with 250 terminals also stays under 4 Discord calls each second and 1 new thread each 2 seconds. A post that has to wait too long is dropped. <code>mirror_dropped</code> in <code>/api/chatbridge/state</code> counts them.</li>
+    </ul>
+    <p><strong>Safety.</strong> The mirror posts terminal screens. Before it posts, it checks that <code>@everyone</code> cannot view the channel. If the channel is public, or the check fails, the mirror posts nothing, log one warning, and check again every 30 minutes (2 minutes after a failed check). <code>mirror_blocked_reason</code> in <code>/api/chatbridge/state</code> shows the reason. The bot needs the permission to read the roles of the server.</p>
+    <p>A mirror thread does not let chat stop the terminal: <code>!stop</code> there only gives a hint. Close the terminal in SS Terminal. The bridge hides secrets (API keys, tokens, passwords, private keys) in all text that it sends.</p>
+    <p><strong>Turn the mirror on without a file edit.</strong> Run <code>ssg chatbridge mirror on --host mac --commands addressed</code> on each host. Use <code>off</code> to turn it off and <code>status</code> to see it. The command stores the fields in the config file and restarts the bridge. No <code>ssg serve</code> restart is needed. The REST route is <code>POST /api/chatbridge/mirror</code> with <code>{"enabled", "channel_id", "host", "commands"}</code>.</p>
+    <h3>Commands</h3>
+    <pre>!ssg spawn claude &lt;project&gt; [account]
+!ssg list
+!ssg stop
+!ssg screen</pre>
+    <p>In a thread: plain text goes to the agent. <code>!screen</code> shows the screen. <code>!stop</code> stops the session.</p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var tok = (window.__SSG_PLUGIN_CONFIG__ || {}).token || "";
+  var hdr = tok ? { "X-SigmaShake-Token": tok } : {};
+  var NS = "http://www.w3.org/2000/svg";
+  var $ = function (id) { return document.getElementById(id); };
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function after(ms, fn) {
+    var live = true;
+    AbortSignal.timeout(ms).addEventListener("abort", function () { if (live) fn(); });
+    return function () { live = false; };
+  }
+  var paused = false, simOn = false, simTimer = 0, simIdx = 0, es = null;
+  var sessions = new Map(), simSeq = 0, packets = [], conns = {};
+  var quiet = false, loaded = false, seen = {}, seenCount = 0;
+  var KINDS_BAD = { "authz.denied": 1, "error": 1, "ratelimit": 1 };
+
+  function prov(p) { return String(p || "").toLowerCase() === "slack" ? "slack" : "discord"; }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function hhmm(at) {
+    var d = at ? new Date(at) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    return d.toTimeString().slice(0, 8);
+  }
+
+  function flash(edgeId) {
+    var p = $(edgeId);
+    p.classList.add("flash");
+    after(700, function () { p.classList.remove("flash"); });
+  }
+  function packet(edgeId, stopAt, denied) {
+    if (quiet) return;
+    if (paused || reduced) { flash(edgeId); return; }
+    var path = $(edgeId), c = document.createElementNS(NS, "circle");
+    c.setAttribute("r", "6");
+    c.setAttribute("class", denied ? "pkt denied" : "pkt");
+    $("pkts").appendChild(c);
+    packets.push({ path: path, c: c, len: path.getTotalLength(), t0: 0, stop: stopAt || 1 });
+    if (packets.length === 1) requestAnimationFrame(tick);
+  }
+  function tick(ts) {
+    var keep = [];
+    packets.forEach(function (k) {
+      if (!k.t0) k.t0 = ts;
+      var f = Math.min(1, (ts - k.t0) / 900);
+      var pt = k.path.getPointAtLength(f * k.stop * k.len);
+      k.c.setAttribute("cx", pt.x);
+      k.c.setAttribute("cy", pt.y);
+      if (f < 1) keep.push(k); else after(k.stop < 1 ? 600 : 0, function () { k.c.remove(); });
+    });
+    packets = keep;
+    if (packets.length) requestAnimationFrame(tick);
+  }
+  var deniedTimer = 0;
+  function showDenied(reason) {
+    if (quiet) return;
+    var m = $("deniedMark");
+    m.textContent = "✖ denied: " + String(reason || "not allowed").slice(0, 60);
+    if (deniedTimer) deniedTimer();
+    deniedTimer = after(4000, function () { m.textContent = ""; });
+  }
+
+  function setConn(name, state, detail) {
+    conns[name] = { state: state, detail: detail };
+    var box = $("conn");
+    box.textContent = "";
+    ["discord", "slack"].forEach(function (n) {
+      var c = conns[n] || { state: "disconnected", detail: "" };
+      var st = c.state === "connected" || c.state === "degraded" ? c.state : "disconnected";
+      var icon = st === "connected" ? "●" : st === "degraded" ? "◐" : "○";
+      var pill = el("span", "pill " + st);
+      pill.appendChild(el("span", "", n));
+      pill.appendChild(el("span", "st", icon + " " + st));
+      if (c.detail) pill.appendChild(el("span", "muted", c.detail));
+      box.appendChild(pill);
+    });
+  }
+  function anyConnected() {
+    return ["discord", "slack"].some(function (n) { return conns[n] && conns[n].state === "connected"; });
+  }
+
+  var KEEP_ENDED = 20, touchTick = 0, polling = false;
+  function isEnded(s) {
+    return s.state === "ended" || s.state === "exited" || s.state === "stopped";
+  }
+  function merge(s) {
+    var o = sessions.get(s.id) || {};
+    Object.keys(s).forEach(function (k) { if (s[k] != null && s[k] !== "") o[k] = s[k]; });
+    o.id = s.id;
+    o.touched = ++touchTick;
+    sessions.set(s.id, o);
+  }
+  function pruneSessions() {
+    var ended = [];
+    sessions.forEach(function (s, id) {
+      if (s.sim || !isEnded(s)) return;
+      if (!s.endedAt) s.endedAt = Date.now();
+      ended.push({ id: id, touched: Math.max(s.endedAt, Date.parse(s.created_at) || 0) });
+    });
+    if (ended.length <= KEEP_ENDED) return;
+    ended.sort(function (a, b) { return a.touched - b.touched; });
+    ended.slice(0, ended.length - KEEP_ENDED).forEach(function (x) { sessions.delete(x.id); });
+  }
+  function upsert(s) {
+    merge(s);
+    pruneSessions();
+    renderCards();
+  }
+  function renderCards() {
+    var box = $("cards"), active = 0, agents = {};
+    box.textContent = "";
+    sessions.forEach(function (s) {
+      var ended = isEnded(s);
+      if (!ended) { active++; agents[(s.agent || "agent") + (s.account ? " · " + s.account : "")] = 1; }
+      var card = el("article", "card" + (ended ? " ended" : ""));
+      var h = el("h3", "", (s.agent || "agent") + " · " + (s.project || "project"));
+      h.style.margin = "0";
+      h.style.fontSize = "1rem";
+      card.appendChild(h);
+      if (s.sim) card.appendChild(el("span", "tag", "example"));
+      if (s.prompt && !ended) card.appendChild(el("span", "tag wait", "prompt waiting"));
+      var dl = el("dl");
+      [["Chat", prov(s.provider)], ["Agent", s.agent || "-"], ["Project", s.project || "-"],
+       ["Account", s.account || "-"], ["State", s.state || "running"]]
+        .concat(s.title ? [["Title", s.title]] : []).forEach(function (r) {
+        dl.appendChild(el("dt", "", r[0]));
+        dl.appendChild(el("dd", "", r[1]));
+      });
+      card.appendChild(dl);
+      if (s.sim) {
+        card.appendChild(el("span", "muted", "No real session"));
+      } else {
+        var a = el("a", "btn", "Open in ssg terminal");
+        a.href = "/terminal?session=" + encodeURIComponent(s.id);
+        card.appendChild(a);
+      }
+      box.appendChild(card);
+    });
+    $("noSess").hidden = sessions.size > 0;
+    $("sessCount").textContent = active + " active";
+    var list = Object.keys(agents).slice(0, 4);
+    var t = $("agentList");
+    t.textContent = "";
+    list.forEach(function (name, i) {
+      var ts = document.createElementNS(NS, "tspan");
+      ts.setAttribute("x", "825");
+      ts.setAttribute("dy", i ? "16" : "0");
+      ts.textContent = name.slice(0, 18);
+      t.appendChild(ts);
+    });
+  }
+
+  function isNew(e) {
+    if (e.seq == null || e.seq <= 0) return true;
+    var key = e.seq + "@" + e.at;
+    if (seen[key]) return false;
+    if (++seenCount > 500) { seen = {}; seenCount = 1; }
+    seen[key] = 1;
+    return true;
+  }
+  function handle(e) {
+    if (!isNew(e)) return;
+    addTimeline(e);
+    var p = prov(e.provider);
+    var known = sessions.get(e.session_id);
+    if (known && !e.provider) p = prov(known.provider);
+    switch (e.kind) {
+      case "connector.status":
+        if (e.provider) setConn(prov(e.provider), e.state || "disconnected", e.text || "");
+        break;
+      case "chat.inbound": packet("e-in-" + p); break;
+      case "authz.denied": packet("e-in-" + p, 0.85, true); showDenied(e.text); break;
+      case "session.spawn":
+        packet("e-input");
+        upsert({ id: e.session_id, provider: p, agent: e.agent, project: e.project, account: e.account, title: e.text, state: "running", sim: !!e.sim });
+        break;
+      case "session.title":
+        if (e.session_id && e.state === "applied") upsert({ id: e.session_id, title: e.text });
+        break;
+      case "session.prompt":
+        if (e.session_id) upsert({ id: e.session_id, prompt: e.state === "waiting" });
+        break;
+      case "session.input": packet("e-input"); packet("e-agent"); break;
+      case "session.output":
+      case "chat.reply": packet("e-out-" + p); break;
+      case "session.exit":
+        if (e.session_id) {
+          var prevS = sessions.get(e.session_id);
+          upsert({ id: e.session_id, state: "ended", prompt: false, endedAt: prevS && prevS.endedAt ? prevS.endedAt : Date.now() });
+        }
+        break;
+    }
+  }
+  function addTimeline(e) {
+    var tl = $("tl");
+    var li = el("li", KINDS_BAD[e.kind] ? "bad" : e.kind === "session.spawn" ? "good" : "");
+    li.appendChild(el("span", "t", hhmm(e.at)));
+    li.appendChild(el("span", "k", e.kind + ((e.kind === "session.title" || e.kind === "session.prompt") && e.state ? " (" + e.state + ")" : "") + (e.sim ? " [sim]" : "")));
+    li.appendChild(el("span", "u", e.user || ""));
+    li.appendChild(el("span", "x", String(e.text == null ? "" : e.text).slice(0, 300)));
+    tl.insertBefore(li, tl.firstChild);
+    while (tl.children.length > 100) tl.removeChild(tl.lastChild);
+  }
+
+  var SCRIPT = [
+    [0, { kind: "chat.inbound", provider: "discord", user: "alex", text: "!ssg spawn claude webapp work" }],
+    [900, { kind: "session.spawn", provider: "discord", user: "alex", session_id: "sim-1", agent: "claude", project: "webapp", account: "work", text: "claude · webapp" }],
+    [1400, { kind: "session.input", provider: "discord", user: "alex", session_id: "sim-1", text: "fix the failing login test" }],
+    [2400, { kind: "session.output", provider: "discord", session_id: "sim-1", text: "Reading tests/login.test.ts ..." }],
+    [2800, { kind: "session.prompt", provider: "discord", session_id: "sim-1", state: "waiting", text: "Do you want to proceed?" }],
+    [3200, { kind: "chat.reply", provider: "discord", session_id: "sim-1", text: "Fixed. The test now passes." }],
+    [3800, { kind: "session.title", provider: "discord", session_id: "sim-1", state: "applied", text: "claude · webapp: fix login test" }],
+    [4400, { kind: "chat.inbound", provider: "slack", user: "mallory", text: "!ssg spawn claude webapp" }],
+    [5000, { kind: "authz.denied", provider: "slack", user: "mallory", text: "user not on the allowlist" }],
+    [6400, { kind: "chat.inbound", provider: "discord", user: "alex", text: "!stop" }],
+    [7000, { kind: "session.exit", provider: "discord", session_id: "sim-1", text: "session ended" }]
+  ];
+  function simStep() {
+    if (!simOn) return;
+    var step = SCRIPT[simIdx];
+    var e = {}; Object.keys(step[1]).forEach(function (k) { e[k] = step[1][k]; });
+    e.sim = true; e.seq = --simSeq; e.at = new Date().toISOString();
+    handle(e);
+    simIdx++;
+    if (simIdx >= SCRIPT.length) { simIdx = 0; simTimer = after(3500, simStep); return; }
+    simTimer = after(Math.max(300, SCRIPT[simIdx][0] - step[0]), simStep);
+  }
+  function startSim() {
+    if (simOn) return;
+    simOn = true; simIdx = 0;
+    $("banner").hidden = false;
+    $("simBtn").textContent = "Stop simulation";
+    $("simBtn").setAttribute("aria-pressed", "true");
+    simStep();
+  }
+  function stopSim() {
+    if (!simOn) return;
+    simOn = false;
+    if (simTimer) simTimer();
+    $("banner").hidden = true;
+    $("simBtn").textContent = "Start simulation";
+    $("simBtn").setAttribute("aria-pressed", "false");
+    sessions.forEach(function (s, id) { if (s.sim) sessions.delete(id); });
+    renderCards();
+  }
+
+  function applyState(s) {
+    $("errbox").textContent = s.error ? "Bridge error: " + s.error : "";
+    if (!loaded) {
+      loaded = true;
+      quiet = true;
+      try { (s.events || []).forEach(handle); } finally { quiet = false; }
+    }
+    (s.connectors || []).forEach(function (c) { setConn(c.name, c.state, c.detail); });
+    (s.bindings || []).slice().sort(function (a, b) {
+      return (a.state === "ended" ? 0 : 1) - (b.state === "ended" ? 0 : 1);
+    }).forEach(function (b) {
+      merge({ id: b.session_id, provider: b.provider, agent: b.agent, project: b.project, account: b.account, title: b.title, state: b.state || "running" });
+    });
+    pruneSessions();
+    renderCards();
+    renderThreads(s.agent_threads);
+    renderWarnings(s.control_warnings);
+    var cfg = s.config || {}, d = cfg.discord || {}, sl = cfg.slack || {};
+    $("setup").hidden = !!(d.bot_token || sl.app_token || sl.bot_token);
+    if (anyConnected()) stopSim(); else if (!simOn && !manualOff) startSim();
+  }
+  function renderWarnings(list) {
+    var el = $("atWarn");
+    el.textContent = (list || []).join(" · ");
+    el.hidden = !el.textContent;
+  }
+  function renderThreads(a) {
+    var el = $("atState");
+    if (!a || !a.enabled) return;
+    var parts = [a.dry_run ? "Dry run (nothing is sent)" : (a.running ? "Running" : "Not running")];
+    if (a.channel_state) parts.push("#" + a.channel_name + ": " + a.channel_state);
+    parts.push(a.threads + " threads", a.queued + " queued");
+    if (a.reason) parts.push(a.reason);
+    if (a.note) parts.push(a.note);
+    el.textContent = parts.join(" · ");
+  }
+  var manualOff = false;
+  function openEvents() {
+    if (es) return;
+    es = new EventSource("/api/chatbridge/events" + (tok ? "?token=" + encodeURIComponent(tok) : ""));
+    es.onmessage = function (m) {
+      var e; try { e = JSON.parse(m.data); } catch (x) { return; }
+      handle(e);
+    };
+  }
+  function resetPolling() { polling = false; }
+  function poll() {
+    if (polling) return;
+    polling = true;
+    var signal = typeof AbortSignal === "function" && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined;
+    fetch("/api/chatbridge/state", { credentials: "same-origin", headers: hdr, signal: signal }).then(function (r) {
+      if (r.status === 409) {
+        $("errbox").textContent = "The Discord plugin is disabled. Enable it in Hub, Plugins.";
+        return;
+      }
+      if (!r.ok) throw new Error("state " + r.status);
+      return r.json().then(function (s) {
+        applyState(s);
+        openEvents();
+      });
+    }).catch(function (x) {
+      $("errbox").textContent = "State unavailable: " + x.message;
+    }).then(resetPolling, resetPolling);
+  }
+
+  $("pauseBtn").addEventListener("click", function () {
+    paused = !paused;
+    this.textContent = paused ? "Resume animation" : "Pause animation";
+    this.setAttribute("aria-pressed", String(paused));
+  });
+  $("simBtn").addEventListener("click", function () {
+    if (simOn) { manualOff = true; stopSim(); } else { manualOff = false; startSim(); }
+  });
+  $("copyBtn").addEventListener("click", function () {
+    var txt = $("cfgEx").textContent;
+    var done = function (ok) { $("copyMsg").textContent = ok ? " Copied." : " Select the text and copy it."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+
+  setConn("discord", "disconnected", "");
+  setConn("slack", "disconnected", "");
+  renderCards();
+  poll();
+  setInterval(poll, 5000);
+})();
+</script>
+</body>
+</html>

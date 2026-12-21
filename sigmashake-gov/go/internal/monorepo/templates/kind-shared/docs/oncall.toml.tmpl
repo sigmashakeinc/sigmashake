@@ -1,0 +1,14 @@
+[rotation]
+name = "{{.Project.Slug}}"
+members = []
+handoff = "weekly"
+
+[[escalation]]
+tier = 1
+role = "primary on-call"
+respond_within_minutes = 15
+
+[[escalation]]
+tier = 2
+role = "project owner"
+respond_within_minutes = 60

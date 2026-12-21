@@ -1,0 +1,30 @@
+# ADR 0001: Platform choice
+
+Status: accepted
+
+## Context
+
+`{{.Project.Slug}}` is a new project of the {{.Repo.Name}} monorepo. The project needs a runtime, a language, and a build tool.
+The monorepo keeps one toolchain for each kind of project, so that an agent can work on any of them.
+
+## Decision
+
+{{if eq .Project.Kind "bun-service" -}}
+Write the service in TypeScript. Run it on Bun. Use `Bun.serve` for HTTP. Use `bun test` for tests.
+Bind the server to 127.0.0.1. Put a reverse proxy in front of it when the service goes public.
+{{- else if eq .Project.Kind "cf-worker" -}}
+Write the service in TypeScript. Run it as a Cloudflare Worker. Use `wrangler` to bundle it and to run it locally.
+Use `bun test` for the tests. The tests call the worker `fetch` function directly, without a network.
+{{- else if eq .Project.Kind "go-cli" -}}
+Write the program in Go with the standard library only. Keep the command logic in `internal/app`.
+Use `go test` for tests. Use the TypeScript helpers in `tools/` only for agents. They are not part of the program.
+{{- else -}}
+Write the plugin in plain HTML, CSS, and JavaScript. Build it with `ssg plugins build`. The dashboard of ssg loads it.
+Use TypeScript only for the agent helpers in `tools/` and for the tests.
+{{- end}}
+
+## Consequences
+
+- The project follows the layout and the scripts of its kind. The four scripts `test`, `build`, `dev`, and `typecheck` always exist.
+- A change of platform needs a new ADR that replaces this one.
+- The checks in `scripts/verify.ts` match this platform.

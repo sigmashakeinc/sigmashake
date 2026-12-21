@@ -1,0 +1,93 @@
+#!/usr/bin/env bun
+import {existsSync, readFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+export const SLUG = '{{.Project.Slug}}';
+export const KIND = '{{.Project.Kind}}';
+export const TITLE = '{{.Project.Title}}';
+
+export const PROJECT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+export function readProjectFile(rel: string): string | null {
+  const path = join(PROJECT_DIR, rel);
+  return existsSync(path) ? readFileSync(path, 'utf8') : null;
+}
+
+export function listScripts(): Record<string, string> {
+  const raw = readProjectFile('package.json');
+  if (raw === null) {
+    return {};
+  }
+  const pkg = JSON.parse(raw) as {scripts?: Record<string, string>};
+  return pkg.scripts ?? {};
+}
+
+export interface ProjectInfo {
+  slug: string;
+  kind: string;
+  title: string;
+  scripts: Record<string, string>;
+  docs: string[];
+}
+
+export function info(): ProjectInfo {
+  const docs = ['CLAUDE.md', 'README.md'].filter((name) => readProjectFile(name) !== null);
+  return {slug: SLUG, kind: KIND, title: TITLE, scripts: listScripts(), docs};
+}
+
+const HELP = [
+  `usage: bun tools/${SLUG}-cli.ts <command> [--json]`,
+  '',
+  'commands:',
+  '  info     print the slug, the kind, the scripts, and the docs',
+  '  scripts  print the package.json scripts',
+  '  doc      print CLAUDE.md',
+  '  help     print this text',
+].join('\n');
+
+export function run(argv: string[], write: (text: string) => void): number {
+  const json = argv.includes('--json');
+  const command = argv.find((arg) => !arg.startsWith('--')) ?? 'help';
+  switch (command) {
+    case 'info': {
+      const facts = info();
+      write(
+        json
+          ? JSON.stringify(facts, null, 2)
+          : `${facts.slug} (${facts.kind}): ${facts.title}\ndocs: ${facts.docs.join(', ')}`
+      );
+      return 0;
+    }
+    case 'scripts': {
+      const scripts = listScripts();
+      write(
+        json
+          ? JSON.stringify(scripts, null, 2)
+          : Object.entries(scripts)
+              .map(([name, cmd]) => `${name}: ${cmd}`)
+              .join('\n')
+      );
+      return 0;
+    }
+    case 'doc': {
+      const text = readProjectFile('CLAUDE.md');
+      if (text === null) {
+        write('CLAUDE.md not found');
+        return 1;
+      }
+      write(text);
+      return 0;
+    }
+    case 'help':
+      write(HELP);
+      return 0;
+    default:
+      write(`unknown command: ${command}\n${HELP}`);
+      return 2;
+  }
+}
+
+if (import.meta.main) {
+  process.exit(run(process.argv.slice(2), console.log));
+}

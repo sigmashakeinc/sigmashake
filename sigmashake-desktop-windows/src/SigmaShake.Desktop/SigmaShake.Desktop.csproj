@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>SigmaShake.Desktop</RootNamespace>
+    <AssemblyName>SigmaShakeDesktop</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Platforms>x64</Platforms>
+
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>assets\icon.ico</ApplicationIcon>
+
+    <Version>1.0.23</Version>
+    <Company>SigmaShake</Company>
+    <Product>SigmaShake Desktop</Product>
+    <Authors>SigmaShake</Authors>
+    <Description>SigmaShake Desktop — AI agent governance dashboard (native Windows edition).</Description>
+    <Copyright>SigmaShake</Copyright>
+
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\sigmashake-framework\generated\csharp\Ssfw.Contract.cs" Link="Ssfw\Ssfw.Contract.cs" />
+    <Compile Include="..\..\..\sigmashake-framework\generated\csharp\Ssfw.Live.cs" Link="Ssfw\Ssfw.Live.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SigmaShake.Desktop.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="views\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" LinkBase="views">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </None>
+    <None Include="assets\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" LinkBase="assets">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </None>
+    <None Include="binaries\**\*" CopyToPublishDirectory="PreserveNewest" LinkBase="binaries">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </None>
+  </ItemGroup>
+
+  <Import Project="Obfuscar.targets" />
+
+</Project>

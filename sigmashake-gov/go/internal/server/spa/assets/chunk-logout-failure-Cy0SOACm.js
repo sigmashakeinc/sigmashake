@@ -1,0 +1,1 @@
+var e=`Sign out failed. The daemon did not answer. Credentials were not cleared.`;async function t(e){let t=await e.json().catch(()=>null),n=typeof t?.error==`string`?t.error.trim():``;return n===``?`Sign out failed (HTTP ${e.status}). Credentials were not cleared.`:`Sign out failed. ${n}`}export{t as n,e as t};

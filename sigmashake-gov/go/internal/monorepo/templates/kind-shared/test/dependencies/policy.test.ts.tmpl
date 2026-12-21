@@ -1,0 +1,39 @@
+import {expect, test} from 'bun:test';
+import {existsSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+
+const PROJECT = join(import.meta.dir, '..', '..');
+const ROOT = join(PROJECT, '..');
+const FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
+const EXACT = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+function loose(pkgPath: string): string[] {
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as Record<string, Record<string, string> | undefined>;
+  const out: string[] = [];
+  for (const field of FIELDS) {
+    for (const [name, version] of Object.entries(pkg[field] ?? {})) {
+      if (!EXACT.test(version)) {
+        out.push(`${name}@${version}`);
+      }
+    }
+  }
+  return out;
+}
+
+test('the project pins every dependency to an exact version', () => {
+  expect(loose(join(PROJECT, 'package.json'))).toEqual([]);
+});
+
+test('the repo root pins every dependency to an exact version', () => {
+  expect(loose(join(ROOT, 'package.json'))).toEqual([]);
+});
+
+test('the repo has a bun lockfile and no npm lockfile', () => {
+  expect(existsSync(join(ROOT, 'bun.lock')) || existsSync(join(ROOT, 'bun.lockb'))).toBe(true);
+  expect(existsSync(join(ROOT, 'package-lock.json'))).toBe(false);
+  expect(existsSync(join(PROJECT, 'package-lock.json'))).toBe(false);
+});
+
+test('the package is private, so nobody publishes it by mistake', () => {
+  expect(JSON.parse(readFileSync(join(PROJECT, 'package.json'), 'utf8')).private).toBe(true);
+});

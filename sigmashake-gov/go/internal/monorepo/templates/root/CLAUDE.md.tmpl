@@ -1,0 +1,32 @@
+# {{.Repo.Name}} — Agent Guide
+
+Agents must read this file first. Each project folder has its own `CLAUDE.md`. Read it before you edit that project.
+
+## Guardrails
+
+- Stage files by explicit path. Never run `git add -A` or `git add .`.
+- Never commit compiled binaries or build output.
+- Run heavy builds and tests through the gate: `bun run gate <cmd>` or `bun run gate:test <cmd>`.
+- Use one worktree for each task: `wt switch -c <branch>`. Do not run raw `git worktree` commands.
+- Before you edit, claim the paths: `messageboard claim <paths> -m "<what>"`. After you finish, run `messageboard done <id>`.
+- Use `stk` and `headroom` to keep noisy command output short.
+- Before a broad code read, ask `graphify query "<question>"` and `agent-os context`.
+- Rules live in `.sigmashake/rules/` and run through `ssg`. Do not bypass them.
+- Never bypass the pre-push hook. Fix the failing check instead.
+- Run `bun run verify` to check every project. It writes the `.last-*-result` files that `ssg mono check` reads. Never write these files by hand.
+- `bun run verify` also writes a root `sbom.spdx.json` and a root license audit for the dev tools in the root `package.json`.
+- Commit your work before you run `ssg mono check`. A dirty git tree lowers the source score.
+
+## Structure
+
+See [STRUCTURE.md](STRUCTURE.md) for the project map.
+
+## Workflow
+
+Run `/mono` for any task that is larger than one small edit. The skill scopes the work, asks one batched question, dispatches the project engineers, tests, and lands the change.
+
+The team registry is `shared/agent-config/team-registry.json`. The lead agent is `monorepo-team-lead`.
+
+## Skills
+
+Canonical skills live in `shared/agent-config/skills/`. Run `bun run sync:agents` after an edit. Do not edit the mirrors in `.claude/skills/` or `.agents/skills/`.

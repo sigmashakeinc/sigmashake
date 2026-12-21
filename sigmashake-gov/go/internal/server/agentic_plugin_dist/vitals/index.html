@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitals — SigmaShake</title>
+  <!-- Sets data-theme before the first paint. It is a file, not an inline script, because of the plugin CSP. -->
+  <script src="./theme-init.js"></script>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./shell.css" />
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <!-- Icon sprite. Inline SVG, no file. -->
+  <svg class="ss-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-pulse" viewBox="0 0 24 24"><polyline points="3 12 8 12 10 5 14 19 16 12 21 12"/></symbol>
+    <symbol id="i-gate" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="1.5"/><circle cx="12" cy="16" r="1.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></symbol>
+  </svg>
+
+  <div class="ss-app" id="app">
+    <!-- Search bar. Ctrl+K or Cmd+K opens the quick switcher. -->
+    <div class="ss-searchbar">
+      <button type="button" id="search-open" class="ss-searchbar-box" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Search panels and sessions (Ctrl+K)">
+        <svg class="ss-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <span class="ss-searchbar-text">Search panels and sessions</span>
+        <kbd class="ss-kbd">Ctrl K</kbd>
+      </button>
+    </div>
+
+    <nav class="ss-rail" aria-label="Products">
+      <a class="ss-rail-item" href="./" aria-current="page" title="Vitals: host observability">
+        <span class="ss-rail-icon"><svg class="ss-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span>
+        <span class="ss-rail-label">Vitals</span>
+      </a>
+      <span class="ss-rail-sep" aria-hidden="true"></span>
+      <a class="ss-rail-item" id="rail-traffic" href="/plugins/traffic/" title="Build Gate dashboard">
+        <span class="ss-rail-icon"><svg class="ss-icon" aria-hidden="true"><use href="#i-gate"/></svg></span>
+        <span class="ss-rail-label">Build Gate</span>
+      </a>
+    </nav>
+
+    <aside class="ss-sidebar" aria-label="Sections">
+      <div class="ss-sidebar-header">Vitals</div>
+      <div class="ss-sidebar-body">
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="true">Host</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="#cpu-panel" data-jump-id="cpu-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">CPU</span></a>
+            <a class="ss-channel" href="#mem-panel" data-jump-id="mem-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Memory &amp; swap</span></a>
+            <a class="ss-channel" href="#gpu-panel" data-jump-id="gpu-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">GPU</span></a>
+            <a class="ss-channel" href="#load-panel" data-jump-id="load-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Load &amp; PSI</span></a>
+          </div>
+        </div>
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="true">Risk</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="#pressure-strip" data-jump-id="pressure-strip"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Pressure drivers</span></a>
+            <a class="ss-channel" href="#sessions-panel" data-jump-id="sessions-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Session risk</span></a>
+          </div>
+        </div>
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="true">Gates</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="#gate-build-panel" data-jump-id="gate-build-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Build</span></a>
+            <a class="ss-channel" href="#gate-test-panel" data-jump-id="gate-test-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Test</span></a>
+            <a class="ss-channel" href="#gate-push-panel" data-jump-id="gate-push-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Push</span></a>
+            <a class="ss-channel" href="#gate-light-panel" data-jump-id="gate-light-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Light</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="ss-userpanel">
+        <span class="ss-presence ss-presence--online" role="img" aria-label="Local daemon"></span>
+        <span class="ss-userpanel-text">
+          <span class="ss-userpanel-name">sigmashake-vitals</span>
+          <span class="ss-userpanel-status">127.0.0.1:7914</span>
+        </span>
+      </div>
+    </aside>
+
+    <div class="ss-main">
+      <div class="ss-header">
+        <button id="drawer-toggle" class="ss-iconbtn ss-drawer-toggle" type="button" aria-label="Open navigation" aria-expanded="false" title="Open navigation"><svg class="ss-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <h1 class="ss-header-title">Host Vitals</h1>
+        <p class="ss-header-topic">Host CPU, memory, PSI and session risk</p>
+        <div class="ss-header-actions">
+          <span id="status-label" class="status-label" role="status">connecting…</span>
+          <span id="enforce-badge" class="enforce-badge" hidden></span>
+          <button id="theme-toggle" class="ss-iconbtn" type="button" aria-label="Switch theme: dark" title="Switch theme: dark"><svg class="ss-icon" aria-hidden="true"><use href="#i-theme"/></svg></button>
+          <button id="detail-toggle" class="ss-iconbtn" type="button" aria-pressed="false" aria-controls="detail" aria-label="Show build gates" title="Show build gates"><svg class="ss-icon" aria-hidden="true"><use href="#i-panel"/></svg></button>
+          <a id="ext-traffic" href="/plugins/traffic/" class="ext-link" title="Build Gate dashboard">Build Gate →</a>
+        </div>
+      </div>
+
+      <!-- Offline state. Shown when the daemon does not answer. -->
+      <div id="offline-state" class="offline-state" role="status" aria-live="polite" hidden>
+        <strong id="offline-message"></strong>
+        <span>From a source checkout: install it as a service with <code class="mono">sigmashake-vitals install-service</code>.
+        To start it once by hand, run <code class="mono">sigmashake-vitals daemon</code>.
+        The page looks for it at <span id="offline-where" class="mono">127.0.0.1:7914</span>.</span>
+      </div>
+
+      <!-- Refused state. Shown when the daemon refuses the plugin token. -->
+      <div id="refused-state" class="offline-state" role="alert" hidden>
+        <strong>The Vitals daemon refused the plugin token.</strong>
+        <span>Reload this page. If it stays, check that ssg serve and the Vitals daemon read the
+        same dashboard.token (SIGMASHAKE_HOME).
+        The page tries again by itself.</span>
+      </div>
+
+      <!-- Alert banner (hidden when no alerts) -->
+      <div id="alert-banner" class="alert-banner" hidden role="alert" aria-live="polite">
+        <span id="alert-icon" class="alert-icon">!</span>
+        <div id="alert-content" class="alert-content"></div>
+      </div>
+
+      <div class="ss-content">
+        <div class="dash">
+          <!-- ── Row 1: CPU + Memory/Swap + GPU + Load/PSI (3+3+3+3 cols) ── -->
+
+          <!-- CPU panel -->
+          <section class="panel bento-cell" id="cpu-panel" aria-labelledby="cpu-h">
+            <h2 id="cpu-h">CPU</h2>
+            <div class="cpu-body">
+              <div class="big-num-row">
+                <span id="cpu-total" class="big-num">—</span>
+                <span class="big-num-unit">%</span>
+                <span id="cpu-load-badge" class="band-pill band-ok" hidden></span>
+              </div>
+              <div id="per-core-bars" class="per-core-bars" title="Per-core CPU %"></div>
+              <div id="cpu-sparkline" class="sparkline-box"></div>
+            </div>
+          </section>
+
+          <!-- Memory + Swap panel -->
+          <section class="panel bento-cell" id="mem-panel" aria-labelledby="mem-h">
+            <h2 id="mem-h">Memory &amp; Swap</h2>
+            <div class="mem-body">
+              <div class="usage-row">
+                <span class="usage-label">RAM</span>
+                <div class="usage-bar-wrap">
+                  <div id="mem-bar" class="usage-bar"></div>
+                </div>
+                <span id="mem-text" class="usage-text">—</span>
+              </div>
+              <div class="usage-row">
+                <span class="usage-label">Swap</span>
+                <div class="usage-bar-wrap">
+                  <div id="swap-bar" class="usage-bar swap-bar"></div>
+                </div>
+                <span id="swap-text" class="usage-text">—</span>
+              </div>
+              <div id="mem-sparkline" class="sparkline-box sparkline-gap-6"></div>
+              <div id="vm-status" class="vm-status vm-unknown">Windows VM: —</div>
+            </div>
+          </section>
+
+          <!-- GPU panel -->
+          <section class="panel bento-cell" id="gpu-panel" aria-labelledby="gpu-h">
+            <h2 id="gpu-h">GPU</h2>
+            <div class="gpu-body">
+              <div class="gpu-name-row">
+                <span id="gpu-name" class="gpu-name">—</span>
+                <span id="gpu-count" class="gpu-count"></span>
+              </div>
+              <span id="gpu-status" class="gpu-status">unavailable</span>
+              <div class="usage-row gpu-row">
+                <span class="usage-label">UTIL</span>
+                <div class="usage-bar-wrap"><div id="gpu-util-bar" class="usage-bar gpu-util-bar"></div></div>
+                <span id="gpu-util-text" class="usage-text">—</span>
+              </div>
+              <div class="usage-row gpu-row">
+                <span class="usage-label">VRAM</span>
+                <div class="usage-bar-wrap"><div id="gpu-mem-bar" class="usage-bar gpu-mem-bar"></div></div>
+                <span id="gpu-mem-text" class="usage-text">—</span>
+              </div>
+              <div class="gpu-stat-row">
+                <span id="gpu-power" class="mono">power —</span>
+                <span id="gpu-temp" class="mono">temp —</span>
+              </div>
+              <div class="gpu-detail-row">
+                <span id="gpu-meta" class="mono">p-state —</span>
+              </div>
+              <div class="gpu-detail-row">
+                <span id="gpu-clocks" class="mono">clocks —</span>
+              </div>
+              <div class="gpu-detail-row">
+                <span id="gpu-media" class="mono">fan/media —</span>
+                <span id="gpu-pcie" class="mono">pcie —</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Load + PSI panel -->
+          <section class="panel bento-cell" id="load-panel" aria-labelledby="load-h">
+            <h2 id="load-h">Load &amp; PSI</h2>
+            <div class="load-body">
+              <div class="load-row">
+                <span class="stat-label">load</span>
+                <span id="load-vals" class="stat-val mono">—</span>
+                <span id="load-ncpu" class="stat-sub"></span>
+              </div>
+              <div class="psi-grid">
+                <div class="psi-row"><span class="stat-label">cpu some10</span><span id="psi-cpu-some10" class="stat-val mono">—</span></div>
+                <div class="psi-row"><span class="stat-label">mem some10</span><span id="psi-mem-some10" class="stat-val mono">—</span></div>
+                <div class="psi-row"><span class="stat-label">mem full10</span><span id="psi-mem-full10" class="stat-val mono">—</span></div>
+                <div class="psi-row"><span class="stat-label">io  some10</span><span id="psi-io-some10"  class="stat-val mono">—</span></div>
+              </div>
+              <div id="psi-sparkline" class="sparkline-box sparkline-gap-4"></div>
+            </div>
+          </section>
+
+          <!-- ── Pressure drivers: host conditions that raise session risk ── -->
+          <section class="pressure-strip bento-cell" id="pressure-strip" aria-label="Pressure drivers">
+            <span class="pressure-title">Pressure drivers</span>
+            <div id="pressure-chips" class="pressure-chips"><span class="empty-msg">waiting for host data…</span></div>
+          </section>
+
+          <!-- ── Row 2: Session-risk table (full width) ── -->
+          <section class="panel bento-cell" id="sessions-panel" aria-labelledby="sessions-h">
+            <div class="sessions-header">
+              <h2 id="sessions-h">Session Risk</h2>
+              <span id="sessions-count" class="sessions-count"></span>
+              <button id="sort-btn" class="sort-btn" type="button" aria-label="Toggle sort direction">risk ↓</button>
+            </div>
+            <div id="sessions-table-wrap">
+              <table id="sessions-table">
+                <thead>
+                  <tr>
+                    <th>Project / cwd</th>
+                    <th>Last active</th>
+                    <th>PIDs</th>
+                    <th title="CPU %">CPU%</th>
+                    <th title="Resident set size (MB)">RSS MB</th>
+                    <th>Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="sessions-body">
+                  <tr><td colspan="6" class="empty-msg">No sessions detected.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <footer>
+          <span id="daemon-health" class="footer-health"></span>
+          &nbsp;·&nbsp;
+          <span id="generated-at"></span>
+          &nbsp;·&nbsp;
+          <a href="/api/health" data-api="/api/health" target="_blank" rel="noopener">/api/health</a>
+          &nbsp;·&nbsp;
+          <a href="/api/vitals" data-api="/api/vitals" target="_blank" rel="noopener">/api/vitals</a>
+          &nbsp;·&nbsp;
+          <a href="/api/sessions" data-api="/api/sessions" target="_blank" rel="noopener">/api/sessions</a>
+          &nbsp;·&nbsp;
+          <a href="/api/gate" data-api="/api/gate" target="_blank" rel="noopener">/api/gate</a>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Detail pane: the build, test, push and light gates. -->
+    <aside class="ss-detail" id="detail" aria-label="Build gates">
+      <div class="ss-detail-header">
+        <span>Build gates</span>
+        <button id="detail-close" class="ss-iconbtn" type="button" aria-label="Close build gates" title="Close build gates"><svg class="ss-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="ss-detail-body gates-body">
+        <p id="gate-note" class="gate-note" role="note" hidden></p>
+        <section class="traffic-light-section" id="gate-build-panel" aria-label="Build gate">
+          <div class="gate-label-row">
+            <span class="gate-caption">Build Gate</span>
+            <span id="gate-build-badges" class="gate-caption-sub"></span>
+          </div>
+          <div class="tl-body">
+            <div id="tl-build" class="traffic-light idle">
+              <div class="light red"></div>
+              <div class="light green active"></div>
+            </div>
+            <div class="light-legend">
+              <span id="tl-build-text" class="light-text">Idle</span>
+              <span id="tl-build-slots" class="slots-text"></span>
+            </div>
+          </div>
+          <div id="gate-build-slots" class="slot-list"></div>
+        </section>
+
+        <section class="traffic-light-section" id="gate-test-panel" aria-label="Test gate">
+          <div class="gate-label-row">
+            <span class="gate-caption">Test Gate</span>
+            <span id="gate-test-badges" class="gate-caption-sub"></span>
+          </div>
+          <div class="tl-body">
+            <div id="tl-test" class="traffic-light idle">
+              <div class="light red"></div>
+              <div class="light green active"></div>
+            </div>
+            <div class="light-legend">
+              <span id="tl-test-text" class="light-text">Idle</span>
+              <span id="tl-test-slots" class="slots-text"></span>
+            </div>
+          </div>
+          <div id="gate-test-slots" class="slot-list"></div>
+        </section>
+
+        <section class="traffic-light-section" id="gate-push-panel" aria-label="Push gate">
+          <div class="gate-label-row">
+            <span class="gate-caption">Push Gate</span>
+            <span id="gate-push-badges" class="gate-caption-sub"></span>
+          </div>
+          <div class="tl-body">
+            <div id="tl-push" class="traffic-light idle">
+              <div class="light red"></div>
+              <div class="light green active"></div>
+            </div>
+            <div class="light-legend">
+              <span id="tl-push-text" class="light-text">Idle</span>
+              <span id="tl-push-slots" class="slots-text"></span>
+            </div>
+          </div>
+          <div id="gate-push-slots" class="slot-list"></div>
+        </section>
+
+        <!-- Light lane: one slot for short jobs (build-gate.sh light lane). -->
+        <section class="traffic-light-section" id="gate-light-panel" aria-label="Light gate">
+          <div class="gate-label-row">
+            <span class="gate-caption">Light Gate</span>
+            <span id="gate-light-badges" class="gate-caption-sub"></span>
+          </div>
+          <div class="tl-body">
+            <div id="tl-light" class="traffic-light idle">
+              <div class="light red"></div>
+              <div class="light green active"></div>
+            </div>
+            <div class="light-legend">
+              <span id="tl-light-text" class="light-text">Idle</span>
+              <span id="tl-light-slots" class="slots-text"></span>
+            </div>
+          </div>
+          <div id="gate-light-slots" class="slot-list"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Quick switcher. Ctrl+K or Cmd+K opens it. -->
+  <div class="ss-backdrop" id="quick" data-align="top" hidden>
+    <div class="ss-quickswitch" role="dialog" aria-modal="true" aria-label="Quick switcher">
+      <input class="ss-quickswitch-input" id="quick-input" type="text" autocomplete="off" aria-label="Jump to a panel or session" placeholder="Jump to a panel or session" />
+      <div class="ss-quickswitch-list" id="quick-list" role="listbox" aria-label="Results"></div>
+      <div class="ss-quickswitch-foot"><span><kbd class="ss-kbd">Enter</kbd> Open</span><span><kbd class="ss-kbd">Esc</kbd> Close</span></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

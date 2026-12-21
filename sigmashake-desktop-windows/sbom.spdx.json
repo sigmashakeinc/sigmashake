@@ -1,0 +1,115 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "sigmashake-desktop-windows",
+  "documentNamespace": "https://github.com/sigmashakeinc/sigmashake/spdx/desktop-windows/2026-08-19",
+  "creationInfo": {
+    "created": "2026-08-19T07:26:32.000Z",
+    "creators": [
+      "Tool: scaffold-cert-gold",
+      "Organization: SigmaShake"
+    ],
+    "comment": "SBOM for sigmashake-desktop-windows (C# / .NET 8 WinForms + WebView2). Package list derived from src/SigmaShake.Desktop/SigmaShake.Desktop.csproj plus the runtime components bundled by build/release.sh. Version 1.0.23. Supplier: SigmaShake. Version-bearing fields are restamped by build/release.sh on every publish."
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-sigmashake-desktop-windows",
+      "name": "sigmashake-desktop-windows",
+      "versionInfo": "1.0.23",
+      "downloadLocation": "https://github.com/sigmashakeinc/sigmashake/releases",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0",
+      "supplier": "Organization: SigmaShake",
+      "comment": "Native Windows desktop wrapper — C# / .NET 8 WinForms + WebView2. WinExe targeting net8.0-windows10.0.19041.0 (TargetPlatformMinVersion 10.0.17763.0), win-x64."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-ssg",
+      "name": "ssg (sigmashake-gov Go runtime, GUI and console win32-x64 builds)",
+      "versionInfo": "1.1.6",
+      "downloadLocation": "https://github.com/sigmashakeinc/sigmashake/releases",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0",
+      "supplier": "Organization: SigmaShake",
+      "comment": "Bundled governance engine twins: GUI-subsystem binaries/ssg-hookw.exe for Desktop internals and console-subsystem binaries/ssg.exe for terminals, inside every release zip, NSIS installer, and MSIX. Restaged from both win32-x64 artifacts under sigmashake-gov/dist by build/release.sh on every publish (the publish hard-fails without either); versionInfo is restamped from sigmashake-gov/package.json at the same time."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-dotnet-runtime",
+      "name": "Microsoft .NET Runtime (Windows Desktop)",
+      "versionInfo": "8.0.x",
+      "downloadLocation": "https://dotnet.microsoft.com/download/dotnet/8.0",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "supplier": "Organization: Microsoft",
+      "comment": "Bundled only in the self-contained single-file flavor (dotnet publish --self-contained, ReadyToRun) that feeds the NSIS installer and the MSIX payload. The framework-dependent zip uses the machine-serviced .NET 8 Desktop Runtime instead; CVE servicing for the bundled copy is covered by docs/cve-response-sla.md."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-Microsoft-Web-WebView2",
+      "name": "Microsoft.Web.WebView2",
+      "versionInfo": "1.0.2792.45",
+      "downloadLocation": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2792.45",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Microsoft-WebView2-SDK",
+      "licenseDeclared": "NOASSERTION",
+      "supplier": "Organization: Microsoft",
+      "comment": "WebView2 SDK NuGet package (loader + .NET bindings only; the browser engine itself is the system-serviced Evergreen runtime, intentionally NOT bundled). Evergreen is preinstalled on Windows 11; the winget manifest declares Microsoft.EdgeWebView2Runtime as a package dependency, and on systems without the runtime the app detects absence at startup and surfaces the Evergreen install link (Core/WebView2Runtime.cs) instead of a blank window."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-System-Management",
+      "name": "System.Management",
+      "versionInfo": "8.0.0",
+      "downloadLocation": "https://www.nuget.org/packages/System.Management/8.0.0",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "supplier": "Organization: Microsoft",
+      "comment": "WMI (Win32_Process) bindings used by Daemon/ProcQuery.cs for CommandLine + CreationDate reads that survive cross-elevation boundaries."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-System-CodeDom",
+      "name": "System.CodeDom",
+      "versionInfo": "8.0.0",
+      "downloadLocation": "https://www.nuget.org/packages/System.CodeDom/8.0.0",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "supplier": "Organization: Microsoft",
+      "comment": "Indirect dependency of System.Management 8.0.0 (listed in the resolved graph, obj/project.assets.json). scripts/sbom-check.ts fails the publish when a resolved package is missing from this file."
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-sigmashake-desktop-windows"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-sigmashake-desktop-windows",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-Package-ssg"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-sigmashake-desktop-windows",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-Package-dotnet-runtime"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-sigmashake-desktop-windows",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-Microsoft-Web-WebView2"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-sigmashake-desktop-windows",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-System-Management"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-System-Management",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-System-CodeDom"
+    }
+  ]
+}

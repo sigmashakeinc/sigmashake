@@ -1,0 +1,265 @@
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  allPassed,
+  buildSbom,
+  classify,
+  coverageBody,
+  defaultRunner,
+  findProjects,
+  formatReports,
+  goRequires,
+  licenseAllowed,
+  npmDeps,
+  parseCoverage,
+  resultPath,
+  sbomIsCurrent,
+  stampReview,
+  verifyProject,
+  verifyRoot,
+  writeResult,
+  type Context,
+  type Project,
+  type RunResult,
+  type Runner,
+} from "./verify.ts";
+
+let root: string;
+let dir: string;
+const NOW = new Date("2026-03-04T05:06:07.890Z");
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "verify-test-"));
+  dir = join(root, "api");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "api", version: "1.2.3" }));
+});
+
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+function fakeRunner(results: Record<string, RunResult>): Runner {
+  return async (cmd) => results[cmd.join(" ")] ?? { code: 0, out: "" };
+}
+
+function context(run: Runner, audit: "ok" | "fail" | "error" = "ok"): Context {
+  return { root, run, now: NOW, jsAudit: async () => audit };
+}
+
+const project = (kind = "bun-service"): Project => ({ slug: "api", kind, dir });
+const read = (name: string): string => readFileSync(join(dir, name), "utf8");
+
+test("classify maps exit codes to outcomes", () => {
+  expect(classify(0)).toBe("ok");
+  expect(classify(1)).toBe("fail");
+  expect(classify(126)).toBe("error");
+  expect(classify(127)).toBe("error");
+});
+
+test("resultPath names the result files", () => {
+  expect(resultPath("d", "lint")).toBe(join("d", ".last-lint-result"));
+  expect(resultPath("d", "test-chaos")).toBe(join("d", ".last-test-result-chaos"));
+});
+
+test("parseCoverage reads the Bun table", () => {
+  const table = [
+    "-------------|---------|---------|------",
+    "File         | % Funcs | % Lines | Uncovered Line #s",
+    "-------------|---------|---------|------",
+    "All files    |   91.67 |   96.20 |",
+    " src/a.ts    |  100.00 |  100.00 |",
+  ].join("\n");
+  expect(parseCoverage(table)).toEqual({ functions: 91.67, lines: 96.2 });
+  expect(coverageBody({ functions: 91.67, lines: 96.2 })).toBe("lines=96.2 functions=91.67");
+});
+
+test("parseCoverage reads the Go total and ignores other text", () => {
+  expect(parseCoverage("ok pkg 0.1s\ntotal:\t\t(statements)\t93.3%")).toEqual({ total: 93.3 });
+  expect(coverageBody({ total: 93.3 })).toBe("93.3");
+  expect(parseCoverage("nothing here")).toEqual({});
+  expect(coverageBody({})).toBeNull();
+  expect(coverageBody({ lines: 80 })).toBe("80");
+});
+
+test("goRequires reads single and block requires", () => {
+  const text = ["module x", "go 1.26", "require a.b/c v1.0.0", "require (", "\td.e/f v2.1.0 // indirect", ")"].join("\n");
+  expect(goRequires(text)).toEqual([
+    { name: "a.b/c", version: "v1.0.0" },
+    { name: "d.e/f", version: "v2.1.0" },
+  ]);
+  expect(goRequires("module x\n\ngo 1.26\n")).toEqual([]);
+});
+
+test("npmDeps lists the direct dependencies", () => {
+  const deps = npmDeps(JSON.stringify({ dependencies: { a: "1.0.0" }, devDependencies: { b: "2.0.0" } }));
+  expect(deps).toEqual([
+    { name: "a", version: "1.0.0" },
+    { name: "b", version: "2.0.0" },
+  ]);
+});
+
+test("buildSbom makes an SPDX document with the project and its dependencies", () => {
+  const doc = buildSbom({ slug: "api", version: "1.2.3" }, [{ name: "@scope/pkg", version: "1.0.0" }], NOW) as {
+    spdxVersion: string;
+    packages: { name: string }[];
+    relationships: { relationshipType: string }[];
+    creationInfo: { created: string };
+  };
+  expect(doc.spdxVersion).toBe("SPDX-2.3");
+  expect(doc.creationInfo.created).toBe("2026-03-04T05:06:07Z");
+  expect(doc.packages.map((p) => p.name)).toEqual(["api", "@scope/pkg"]);
+  expect(doc.relationships.map((r) => r.relationshipType)).toEqual(["DESCRIBES", "DEPENDS_ON"]);
+});
+
+test("licenseAllowed accepts permissive licenses only", () => {
+  expect(licenseAllowed("MIT")).toBe(true);
+  expect(licenseAllowed(" Apache-2.0 ")).toBe(true);
+  expect(licenseAllowed("GPL-3.0")).toBe(false);
+  expect(licenseAllowed(undefined)).toBe(false);
+});
+
+test("stampReview changes the date only for an automated review", () => {
+  const auto = 'reviewer = "automated: scripts/verify.ts"\nlast_review = "unreviewed"\n';
+  expect(stampReview(auto, "2026-03-04")).toContain('last_review = "2026-03-04"');
+  const human = 'reviewer = "Ada"\nlast_review = "2025-01-01"\n';
+  expect(stampReview(human, "2026-03-04")).toBe(human);
+});
+
+test("stampReview keeps a recent date and replaces an old one", () => {
+  const recent = 'reviewer = "automated: scripts/verify.ts"\nlast_review = "2026-02-01"\n';
+  expect(stampReview(recent, "2026-03-04", NOW)).toBe(recent);
+  const old = 'reviewer = "automated: scripts/verify.ts"\nlast_review = "2025-10-01"\n';
+  expect(stampReview(old, "2026-03-04", NOW)).toContain('last_review = "2026-03-04"');
+});
+
+test("sbomIsCurrent keeps a young file with the same packages and flags any other file", () => {
+  const doc = buildSbom({ slug: "api", version: "1.0.0" }, [], NOW);
+  const young = JSON.stringify(buildSbom({ slug: "api", version: "1.0.0" }, [], new Date("2026-02-20T00:00:00Z")));
+  expect(sbomIsCurrent(young, doc, NOW)).toBe(true);
+  const old = JSON.stringify(buildSbom({ slug: "api", version: "1.0.0" }, [], new Date("2026-01-01T00:00:00Z")));
+  expect(sbomIsCurrent(old, doc, NOW)).toBe(false);
+  const other = buildSbom({ slug: "api", version: "1.0.0" }, [{ name: "x", version: "1.0.0" }], NOW);
+  expect(sbomIsCurrent(young, other, NOW)).toBe(false);
+  expect(sbomIsCurrent("not json", doc, NOW)).toBe(false);
+});
+
+test("a second verify run leaves the SBOM and the review date as they are", async () => {
+  writeFileSync(join(dir, ".security.toml"), 'reviewer = "automated: scripts/verify.ts"\nlast_review = "unreviewed"\n');
+  await verifyProject(context(fakeRunner({})), project());
+  const sbom = read("sbom.spdx.json");
+  const toml = read(".security.toml");
+  const later = { ...context(fakeRunner({})), now: new Date("2026-03-10T00:00:00Z") };
+  const reports = await verifyProject(later, project());
+  expect(read("sbom.spdx.json")).toBe(sbom);
+  expect(read(".security.toml")).toBe(toml);
+  expect(reports.find((r) => r.step === "sbom")?.note).toContain("stays");
+});
+
+test("findProjects reads the manifest and filters by slug", () => {
+  mkdirSync(join(root, ".sigmashake"), { recursive: true });
+  const projects = [{ slug: "api", kind: "bun-service" }, { slug: "tool", kind: "go-cli" }];
+  writeFileSync(join(root, ".sigmashake", "mono.json"), JSON.stringify({ schema: 1, projects }));
+  expect(findProjects(root, []).map((p) => p.slug)).toEqual(["api", "tool"]);
+  expect(findProjects(root, ["tool"])[0]?.dir).toBe(join(root, "tool"));
+  expect(() => findProjects(root, ["nope"])).toThrow("unknown project: nope");
+});
+
+test("defaultRunner runs a program and reports a missing program as code 127", async () => {
+  const ok = await defaultRunner([process.execPath, "--version"], root);
+  expect(ok.code).toBe(0);
+  const missing = await defaultRunner(["no-such-program-xyz"], root);
+  expect(missing.code).toBe(127);
+});
+
+test("verifyProject writes a result file for each check that passes", async () => {
+  mkdirSync(join(dir, "node_modules", "dep"), { recursive: true });
+  writeFileSync(join(dir, "node_modules", "dep", "package.json"), JSON.stringify({ license: "MIT" }));
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "api", version: "1.2.3", devDependencies: { dep: "1.0.0" } }));
+  writeFileSync(join(dir, ".security.toml"), 'reviewer = "automated: scripts/verify.ts"\nlast_review = "unreviewed"\n');
+  writeFileSync(join(dir, ".last-provenance-result.rationale"), "not applicable: private package\n");
+  const coverage = "File | % Funcs | % Lines |\nAll files | 100.00 | 95.00 |";
+  const run = fakeRunner({ "bun run coverage": { code: 0, out: coverage } });
+  const reports = await verifyProject(context(run), project());
+  expect(allPassed(reports)).toBe(true);
+  for (const name of ["format", "lint", "typecheck", "test", "audit", "build", "license-audit"]) {
+    expect(read(`.last-${name}-result`)).toBe("ok\n");
+  }
+  expect(read(".last-test-result-chaos")).toBe("ok\n");
+  expect(read(".last-coverage-result")).toBe("lines=95 functions=100\n");
+  expect(read(".last-provenance-result")).toBe("na\n");
+  expect(existsSync(join(dir, ".last-deletion-test-result"))).toBe(false);
+  expect(read(".security.toml")).toContain('last_review = "2026-03-04"');
+  expect(JSON.parse(read("sbom.spdx.json")).packages).toHaveLength(2);
+  expect(formatReports("api", reports)).toContain("OK    format");
+});
+
+test("verifyProject records a failed test and keeps the review unstamped", async () => {
+  writeFileSync(join(dir, ".security.toml"), 'reviewer = "automated: scripts/verify.ts"\nlast_review = "unreviewed"\n');
+  const run = fakeRunner({ "bun run coverage": { code: 1, out: "1 fail" }, "bun run lint": { code: 127, out: "no biome" } });
+  const reports = await verifyProject(context(run, "fail"), project());
+  expect(allPassed(reports)).toBe(false);
+  expect(read(".last-test-result")).toBe("fail\n");
+  expect(read(".last-lint-result")).toBe("error\n");
+  expect(read(".last-audit-result")).toBe("fail\n");
+  expect(existsSync(join(dir, ".last-coverage-result"))).toBe(false);
+  expect(read(".security.toml")).toContain('last_review = "unreviewed"');
+});
+
+test("verifyProject fails the license check for a license that is not allowed, and errors for a missing package", async () => {
+  mkdirSync(join(dir, "node_modules", "gpl"), { recursive: true });
+  writeFileSync(join(dir, "node_modules", "gpl", "package.json"), JSON.stringify({ license: "GPL-3.0" }));
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "api", devDependencies: { gpl: "1.0.0" } }));
+  let reports = await verifyProject(context(fakeRunner({})), project());
+  expect(reports.find((r) => r.step === "license-audit")?.outcome).toBe("fail");
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "api", devDependencies: { absent: "1.0.0" } }));
+  reports = await verifyProject(context(fakeRunner({})), project());
+  expect(reports.find((r) => r.step === "license-audit")?.outcome).toBe("error");
+});
+
+function rootTool(name: string, license: string): void {
+  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "demo", devDependencies: { [name]: "4.0.0" } }));
+  mkdirSync(join(root, "node_modules", name), { recursive: true });
+  writeFileSync(join(root, "node_modules", name, "package.json"), JSON.stringify({ license }));
+}
+
+test("verifyRoot lists the root dev tools in a root SBOM and audits their licenses", () => {
+  rootTool("wrangler", "MIT OR Apache-2.0");
+  const reports = verifyRoot(context(fakeRunner({})));
+  expect(allPassed(reports)).toBe(true);
+  expect(readFileSync(join(root, ".last-license-audit-result"), "utf8")).toBe("ok\n");
+  const sbom = JSON.parse(readFileSync(join(root, "sbom.spdx.json"), "utf8")) as { packages: { name: string }[] };
+  expect(sbom.packages.map((p) => p.name)).toEqual(["demo", "wrangler"]);
+});
+
+test("verifyRoot fails for a root dev tool with a license that is not allowed", () => {
+  rootTool("gpl-tool", "GPL-3.0");
+  const reports = verifyRoot(context(fakeRunner({})));
+  expect(allPassed(reports)).toBe(false);
+  expect(readFileSync(join(root, ".last-license-audit-result"), "utf8")).toBe("fail\n");
+});
+
+test("verifyRoot reports an error for a root dev tool that is not installed", () => {
+  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "demo", devDependencies: { absent: "1.0.0" } }));
+  const reports = verifyRoot(context(fakeRunner({})));
+  expect(reports.find((r) => r.step === "license-audit")?.outcome).toBe("error");
+});
+
+test("a go-cli project checks gofmt and its go.mod", async () => {
+  writeFileSync(join(dir, "go.mod"), "module x\n\ngo 1.26\n");
+  let reports = await verifyProject(context(fakeRunner({ "gofmt -l .": { code: 0, out: "main.go\n" } })), project("go-cli"));
+  expect(reports.find((r) => r.step === "format")?.outcome).toBe("fail");
+  expect(reports.find((r) => r.step === "audit")?.outcome).toBe("ok");
+  writeFileSync(join(dir, "go.mod"), "module x\n\ngo 1.26\n\nrequire a.b/c v1.0.0\n");
+  reports = await verifyProject(context(fakeRunner({ "govulncheck ./...": { code: 127, out: "" } })), project("go-cli"));
+  expect(reports.find((r) => r.step === "audit")?.outcome).toBe("error");
+  expect(reports.find((r) => r.step === "format")?.outcome).toBe("ok");
+  expect(readFileSync(join(dir, "sbom.spdx.json"), "utf8")).toContain("a.b/c");
+});
+
+test("writeResult adds one final newline", () => {
+  writeResult(dir, "build", "ok");
+  expect(read(".last-build-result")).toBe("ok\n");
+});

@@ -1,0 +1,15 @@
+.build/
+.build-*/
+.swiftpm/
+DerivedData/
+artifacts/
+build/
+binaries/
+Resources/views/*
+!Resources/views/desktopview-compat.ts
+*.app
+*.dmg
+*.pkg
+.DS_Store
+
+.sigmashake/last-mas-result*

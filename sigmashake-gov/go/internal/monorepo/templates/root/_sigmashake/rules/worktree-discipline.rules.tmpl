@@ -1,0 +1,11 @@
+rule ask-raw-git-worktree {
+  enabled true
+  priority 70
+  severity warning
+  ASK execution
+  CATEGORY version-control
+  IF command REGEX "\bgit\s+worktree\s+(add|remove|prune|move|lock|unlock|repair)\b"
+  OR command REGEX "\bgit\s+(-C|-c)\s+\S+\s+worktree\s+(add|remove|prune|move|lock|unlock|repair)\b"
+  MESSAGE "A raw git worktree command was detected. Use `wt switch -c <branch>` to create a worktree and `wt remove <branch>` to remove it. `git worktree list` stays allowed."
+  PROMPT "Can you use wt switch -c instead of a raw git worktree command?"
+}

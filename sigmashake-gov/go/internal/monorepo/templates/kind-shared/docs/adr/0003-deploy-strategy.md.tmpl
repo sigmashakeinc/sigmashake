@@ -1,0 +1,30 @@
+# ADR 0003: Deploy strategy
+
+Status: accepted
+
+## Context
+
+The project is new. It has no production environment yet. The deploy method must be chosen before the first release.
+
+## Decision
+
+{{if eq .Project.Kind "bun-service" -}}
+Build with `bun run {{.Project.Slug}}:build`. The build writes `dist/index.js`. Run that file with Bun on the target host.
+Check the new process with `GET /healthz` before it takes traffic.
+{{- else if eq .Project.Kind "cf-worker" -}}
+Build with `bun run {{.Project.Slug}}:build`. This runs `wrangler deploy --dry-run`. It bundles the worker and uploads nothing.
+A real deploy is a human step: `wrangler deploy` with the credentials of the owner. The `deploy` script is not in this project on purpose.
+{{- else if eq .Project.Kind "go-cli" -}}
+Build with `bun run {{.Project.Slug}}:build`. The build compiles the program. Ship the binary that `go build` writes.
+A release needs a version tag. Add a release job when the first release is due.
+{{- else -}}
+Build with `bun run {{.Project.Slug}}:build`. This runs `ssg plugins build` and writes `dist/`.
+Publishing the plugin is a human step. Do not run `ssg plugins publish` without the approval of the repo owner.
+{{- end}}
+
+The project has not been deployed. The file `.last-deploy-result` does not exist. The certification check reports the deploy result as unknown until a real deploy writes it.
+
+## Consequences
+
+- No script in this project deploys by itself.
+- A deploy writes `.last-deploy-result` with the word `ok` after it succeeds, or `fail` after it fails.

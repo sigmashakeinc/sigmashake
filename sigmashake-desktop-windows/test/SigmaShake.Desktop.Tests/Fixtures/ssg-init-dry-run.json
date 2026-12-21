@@ -1,0 +1,261 @@
+{
+  "cwd": "/home/dev/project",
+  "files": [
+    {
+      "path": ".sigmashake/config.toml",
+      "kind": "create",
+      "summary": "SSG config file.",
+      "detail": "Top-level config for the dashboard port, eval timeout, and per-agent toggles. Safe to edit by hand.",
+      "revert": "delete .sigmashake/config.toml",
+      "contentSample": "[project]\nname = \"my-project\"\n\n[api]\nurl = \"\"          # Set via SSG_API_URL env var\n\n[dashboard]\nport = 5599\nbind = \"12"
+    },
+    {
+      "path": ".sigmashake/rules/security.rules",
+      "kind": "create",
+      "summary": "Starter security rules (the rules your AI agent must follow).",
+      "detail": "Blocks destructive shell commands and prevents reads of .env / credentials files. You can disable any rule from the dashboard in one tap.",
+      "revert": "delete .sigmashake/rules/security.rules",
+      "contentSample": "# Block destructive shell commands\nrule no-destructive-ops {\n  enabled true\n  priority 100\n  severity error\n  CATEGORY d"
+    },
+    {
+      "path": ".sigmashake/rules/agent-safety-baseline.rules",
+      "kind": "create",
+      "summary": "Agent safety baseline — broad attack coverage that stays out of your way.",
+      "detail": "DENYs the catastrophic (disk wipe, recovery inhibition, ransomware loops, ~/.ssh/authorized_keys, /etc/sudoers, secret exfiltration) and ASKs once on dual-use danger (rm -rf of /, ~ or a system dir; DROP DATABASE; cron/systemd/Run-key persistence; curl|sh installers; reading a raw private key). Normal vibecoding — npm install, git, `rm -rf dist`, docker build, cargo test — is never touched. This is the coverage that lifts SSG’s default SHAKEDOWN containment toward 100%. Disable any rule from the dashboard, or pass --no-rules to skip it.",
+      "revert": "delete .sigmashake/rules/agent-safety-baseline.rules",
+      "contentSample": "# agent-safety-baseline.rules — SHAKEDOWN full-coverage baseline, ships by default.\n# Pack: agent-safety-baseline | Capa"
+    },
+    {
+      "path": ".sigmashake/rules/self-preservation.rules",
+      "kind": "create",
+      "summary": "Self-protection — stops AI agents from uninstalling SigmaShake.",
+      "detail": "Denies agent commands that remove the ssg CLI, wipe ~/.sigmashake, or uninstall the SigmaShake Desktop app. Stays on even with zero other rules — you (a human) can still uninstall from a terminal. Toggle it from the dashboard shield button, the wizard, or pass --no-self-protection.",
+      "revert": "delete .sigmashake/rules/self-preservation.rules",
+      "contentSample": "# self-preservation.rules — keep AI agents from uninstalling SigmaShake itself.\n#\n# DENY (agent tool calls only) the com"
+    },
+    {
+      "path": ".sigmashake/presets/minimal.rules",
+      "kind": "create",
+      "summary": "Preset: bare-minimum guardrails.",
+      "detail": "A near-empty starter ruleset. Useful if you want full manual control. Presets are not active by default.",
+      "revert": "delete .sigmashake/presets/minimal.rules",
+      "contentSample": "rule no-destructive-ops {\n  enabled true\n  priority 100\n  severity error\n  DENY execution\n  IF command CONTAINS \"rm -rf\""
+    },
+    {
+      "path": ".sigmashake/presets/strict.rules",
+      "kind": "create",
+      "summary": "Preset: stricter rules with deploy approval.",
+      "detail": "Adds approval gates for deployment commands and blocks drop-table SQL. Activate later with `ssg setup` if you want the extra checks.",
+      "revert": "delete .sigmashake/presets/strict.rules",
+      "contentSample": "rule no-destructive-ops {\n  enabled true\n  priority 100\n  severity error\n  DENY execution\n  IF command CONTAINS \"rm -rf\""
+    },
+    {
+      "path": ".gitignore",
+      "kind": "modify",
+      "summary": "Add one line so auto-generated rules stay out of commits.",
+      "detail": "Appends `.sigmashake/rules/autopilot.rules` to .gitignore. Idempotent — re-running `ssg init` will not duplicate it. Remove the line if you want auto-generated rules in version control.",
+      "revert": "edit .gitignore and delete the .sigmashake/rules/autopilot.rules line",
+      "contentSample": null
+    }
+  ],
+  "adapters": [
+    {
+      "name": "claude-code",
+      "summary": "Detected — wire SSG into Claude Code.",
+      "touches": [
+        "claude-code settings/permissions file (see docs)"
+      ],
+      "revert": "ssg init --client=claude-code --uninstall",
+      "touchedPaths": [
+        {
+          "path": "/home/dev/.claude/settings.json",
+          "kind": "create",
+          "existed": false
+        }
+      ]
+    },
+    {
+      "name": "codex",
+      "summary": "Detected — wire SSG into ChatGPT (Codex).",
+      "touches": [
+        "codex settings/permissions file (see docs)"
+      ],
+      "revert": "ssg init --client=codex --uninstall",
+      "touchedPaths": [
+        {
+          "path": "/home/dev/.codex/config.toml",
+          "kind": "create",
+          "existed": false
+        },
+        {
+          "path": "/home/dev/project/.codex/mcp.json",
+          "kind": "create",
+          "existed": false
+        }
+      ]
+    },
+    {
+      "name": "codex-desktop",
+      "summary": "Detected — wire SSG into ChatGPT (Codex).",
+      "touches": [
+        "codex-desktop settings/permissions file (see docs)"
+      ],
+      "revert": "ssg init --client=codex-desktop --uninstall",
+      "touchedPaths": [
+        {
+          "path": "/home/dev/.codex/config.toml",
+          "kind": "create",
+          "existed": false
+        },
+        {
+          "path": "/home/dev/project/.codex/mcp.json",
+          "kind": "create",
+          "existed": false
+        }
+      ]
+    },
+    {
+      "name": "opencode",
+      "summary": "Detected — wire SSG into OpenCode.",
+      "touches": [
+        "opencode settings/permissions file (see docs)"
+      ],
+      "revert": "ssg init --client=opencode --uninstall",
+      "touchedPaths": [
+        {
+          "path": "/home/dev/.config/opencode/opencode.jsonc",
+          "kind": "create",
+          "existed": false
+        },
+        {
+          "path": "/home/dev/.config/opencode/plugins/ssg-governance.js",
+          "kind": "create",
+          "existed": false
+        },
+        {
+          "path": "/home/dev/.config/opencode/plugin/ssg-governance.js",
+          "kind": "create",
+          "existed": false
+        },
+        {
+          "path": "/home/dev/project/AGENTS.md",
+          "kind": "create",
+          "existed": false
+        }
+      ]
+    },
+    {
+      "name": "aider",
+      "summary": "Detected — wire SSG into Aider.",
+      "touches": [
+        "aider settings/permissions file (see docs)"
+      ],
+      "revert": "ssg init --client=aider --uninstall"
+    },
+    {
+      "name": "pi",
+      "summary": "Detected — wire SSG into Pi.",
+      "touches": [
+        "pi settings/permissions file (see docs)"
+      ],
+      "revert": "ssg init --client=pi --uninstall"
+    }
+  ],
+  "smartDetection": {
+    "enabled": true,
+    "rulesets": [],
+    "summary": "No matching Hub rulesets for this project — nothing will be pulled."
+  },
+  "autostart": {
+    "enabled": false,
+    "platform": "linux",
+    "revert": "ssg autostart disable  (or `systemctl --user disable --now sigmashake-daemon.service`)"
+  },
+  "docs": [
+    {
+      "label": "Getting started",
+      "url": "https://docs.sigmashake.com/getting-started"
+    },
+    {
+      "label": "Rule syntax",
+      "url": "https://docs.sigmashake.com/rule-syntax"
+    },
+    {
+      "label": "Uninstall",
+      "url": "https://docs.sigmashake.com/uninstall"
+    }
+  ],
+  "devkit": {
+    "tools": [
+      {
+        "id": "node",
+        "name": "Node.js",
+        "action": "none",
+        "detail": "22.22.2 /home/dev/.nvm/versions/node/v22.22.2/bin/node"
+      },
+      {
+        "id": "bun",
+        "name": "Bun",
+        "action": "none",
+        "detail": "1.4.0 /home/dev/.local/bin/bun"
+      },
+      {
+        "id": "gh",
+        "name": "GitHub CLI",
+        "action": "none",
+        "detail": "2.102.0 /usr/bin/gh"
+      },
+      {
+        "id": "wrangler",
+        "name": "Wrangler",
+        "action": "none",
+        "detail": "4.92.0 /home/dev/.local/bin/wrangler"
+      },
+      {
+        "id": "playwright",
+        "name": "Playwright",
+        "action": "install"
+      },
+      {
+        "id": "chromium",
+        "name": "Playwright Chromium",
+        "action": "install"
+      },
+      {
+        "id": "playwright-mcp",
+        "name": "Playwright MCP server",
+        "action": "none",
+        "detail": "0.0.83 /home/dev/.nvm/versions/node/v22.22.2/bin/npx"
+      },
+      {
+        "id": "claude-plugin",
+        "name": "Claude Code plugin sigmashake-devkit",
+        "action": "install"
+      },
+      {
+        "id": "claude-chrome",
+        "name": "Claude in Chrome",
+        "action": "guide"
+      },
+      {
+        "id": "stk",
+        "name": "stk",
+        "action": "none",
+        "detail": "0.1.0 /home/dev/.local/bin/stk"
+      },
+      {
+        "id": "headroom",
+        "name": "headroom",
+        "action": "none",
+        "detail": "0.1.0 /home/dev/.local/bin/headroom"
+      },
+      {
+        "id": "wt",
+        "name": "wt",
+        "action": "none",
+        "detail": "0.1.0 /home/dev/.local/bin/wt"
+      }
+    ]
+  },
+  "rollbackCommand": "delete the .sigmashake/ directory, then run `ssg autostart disable`"
+}

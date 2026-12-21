@@ -1,0 +1,160 @@
+{
+  "$comment": "The optional appliesTo field of a section lists the service directory names (at the repo root) that must carry the section. If the field is absent or empty, all services must carry the section.",
+  "version": 1,
+  "maxExceptionTtlDays": 90,
+  "evidenceRefReuseLimit": 3,
+  "sharedEvidencePathAllowlist": [
+    "shared/agent-config",
+    "shared/compliance-lib",
+    "shared/test-helpers"
+  ],
+  "approvedApprovers": ["support@sigmashake.com"],
+  "operatorGitIdentities": ["support@sigmashake.com", "noreply@sigmashake.com"],
+  "artifacts": {
+    ".security.toml": {
+      "sections": {
+        "owasp_asvs": {
+          "keys": [
+            "target_level",
+            "v1_architecture",
+            "v2_authentication",
+            "v3_session_management",
+            "v4_access_control",
+            "v5_validation_sanitization_encoding",
+            "v6_stored_cryptography",
+            "v7_error_handling_logging",
+            "v8_data_protection",
+            "v9_communication",
+            "v10_malicious_code",
+            "v11_business_logic",
+            "v12_files_resources",
+            "v13_api_web_service",
+            "v14_configuration"
+          ]
+        },
+        "cwe_top25": {
+          "keys": [
+            "cwe_79_xss",
+            "cwe_787_out_of_bounds_write",
+            "cwe_89_sql_injection",
+            "cwe_352_csrf",
+            "cwe_22_path_traversal",
+            "cwe_125_out_of_bounds_read",
+            "cwe_78_os_command_injection",
+            "cwe_416_use_after_free",
+            "cwe_862_missing_authorization",
+            "cwe_434_unrestricted_upload_dangerous_file_type",
+            "cwe_94_code_injection",
+            "cwe_20_improper_input_validation",
+            "cwe_77_command_injection",
+            "cwe_287_improper_authentication",
+            "cwe_269_improper_privilege_management",
+            "cwe_502_deserialization_untrusted_data",
+            "cwe_200_sensitive_info_exposure",
+            "cwe_863_incorrect_authorization",
+            "cwe_918_ssrf",
+            "cwe_119_improper_memory_buffer_bounds",
+            "cwe_476_null_pointer_dereference",
+            "cwe_798_hardcoded_credentials",
+            "cwe_190_integer_overflow",
+            "cwe_400_uncontrolled_resource_consumption",
+            "cwe_306_missing_authentication_critical_function"
+          ]
+        },
+        "nist_ssdf": {
+          "keys": [
+            "po_1", "po_2", "po_3", "po_4", "po_5",
+            "ps_1", "ps_2", "ps_3",
+            "pw_1", "pw_2", "pw_3", "pw_4", "pw_5", "pw_6", "pw_7", "pw_8", "pw_9",
+            "rv_1", "rv_2", "rv_3"
+          ]
+        },
+        "iso_42001": {
+          "appliesTo": [
+            "sigmashake-gov", "sigmashake-desktop-linux", "sigmashake-desktop-mac",
+            "sigmashake-desktop-windows", "sigmashake-web", "sigmashake-fleet",
+            "sigmashake-sso", "sigmashake-support", "sigmashake-download",
+            "sigmashake-metering", "sigmashake-mcp", "sigmashake-docs",
+            "sigmashake-compliance", "sigmashake-trust", "sigmashake-security",
+            "sigmashake-status", "sigmashake-emailer", "sigmashake-vault"
+          ],
+          "keys": [
+            "a_5_2", "a_5_3", "a_5_4", "a_5_5", "a_6_1_2", "a_6_1_3",
+            "a_6_2_2", "a_6_2_3", "a_6_2_4", "a_6_2_5", "a_6_2_6", "a_6_2_7",
+            "a_6_2_8", "a_7_2", "a_7_3", "a_7_4", "a_7_5", "a_7_6",
+            "a_8_2", "a_8_3", "a_8_4", "a_8_5", "a_9_2", "a_9_3",
+            "a_9_4", "a_10_2", "a_10_3", "a_10_4"
+          ]
+        },
+        "nist_ai_rmf": {
+          "appliesTo": [
+            "sigmashake-gov", "sigmashake-desktop-linux", "sigmashake-desktop-mac",
+            "sigmashake-desktop-windows", "sigmashake-web", "sigmashake-fleet",
+            "sigmashake-sso", "sigmashake-support", "sigmashake-download",
+            "sigmashake-metering", "sigmashake-mcp", "sigmashake-docs",
+            "sigmashake-compliance", "sigmashake-trust", "sigmashake-security",
+            "sigmashake-status", "sigmashake-emailer", "sigmashake-vault"
+          ],
+          "keys": [
+            "map_1_1", "map_1_2", "map_1_3", "map_1_4", "map_1_5", "map_1_6",
+            "map_2_1", "map_2_2", "map_2_3", "map_3_1", "map_3_2", "map_3_3",
+            "map_3_4", "map_3_5", "map_4_1", "map_4_2", "map_5_1", "map_5_2",
+            "measure_1_1", "measure_1_2", "measure_1_3", "measure_2_1", "measure_2_2", "measure_2_3",
+            "measure_2_4", "measure_2_5", "measure_2_6", "measure_2_7", "measure_2_8", "measure_2_9",
+            "measure_2_10", "measure_2_11", "measure_2_12", "measure_2_13", "measure_3_1", "measure_3_2",
+            "measure_3_3", "measure_4_1", "measure_4_2", "measure_4_3", "manage_1_1", "manage_1_2",
+            "manage_1_3", "manage_1_4", "manage_2_1", "manage_2_2", "manage_2_3", "manage_2_4",
+            "manage_3_1", "manage_3_2", "manage_4_1", "manage_4_2", "manage_4_3"
+          ]
+        },
+        "nist_ai_600_1": {
+          "appliesTo": [
+            "sigmashake-gov", "sigmashake-desktop-linux", "sigmashake-desktop-mac",
+            "sigmashake-desktop-windows", "sigmashake-web", "sigmashake-fleet",
+            "sigmashake-sso", "sigmashake-support", "sigmashake-download",
+            "sigmashake-metering", "sigmashake-mcp", "sigmashake-docs",
+            "sigmashake-compliance", "sigmashake-trust", "sigmashake-security",
+            "sigmashake-status", "sigmashake-emailer", "sigmashake-vault"
+          ],
+          "keys": [
+            "r01", "r02", "r03", "r04", "r05", "r06",
+            "r07", "r08", "r09", "r10", "r11", "r12"
+          ]
+        }
+      }
+    },
+    "docs/certification.toml": {
+      "sections": {
+        "iso_25010": {
+          "keys": [
+            "functional_suitability",
+            "performance_efficiency",
+            "compatibility",
+            "usability",
+            "reliability",
+            "security",
+            "maintainability",
+            "portability"
+          ]
+        },
+        "dod": {
+          "keys": [
+            "tests_passing",
+            "security_review",
+            "logging",
+            "error_handling",
+            "docs",
+            "cross_platform"
+          ]
+        }
+      }
+    }
+  },
+  "allowedStatuses": ["implemented", "partial", "gap", "na"],
+  "evidence": {
+    "requiredForStatuses": ["implemented", "partial", "na"],
+    "companionKeys": ["_evidence_kind", "_evidence_ref", "_evidence_rationale", "_reviewer", "_reviewed_at"],
+    "kinds": ["path", "commit", "url"],
+    "rationaleMinLength": 12
+  }
+}

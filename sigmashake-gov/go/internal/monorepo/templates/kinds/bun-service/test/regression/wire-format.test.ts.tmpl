@@ -1,0 +1,22 @@
+import {expect, test} from 'bun:test';
+import {handle} from '../../src/server.ts';
+
+test('the /healthz body is exactly this text', async () => {
+  const res = handle(new Request('http://localhost/healthz'));
+  expect(await res.text()).toBe('{"ok":true,"service":"{{.Project.Slug}}"}');
+});
+
+test('the 404 body is exactly "not found" and has no stack trace', async () => {
+  const res = handle(new Request('http://localhost/nope'));
+  const text = await res.text();
+  expect(text).toBe('not found');
+  expect(text).not.toContain('at ');
+});
+
+test('the trailing slash is not the same route', () => {
+  expect(handle(new Request('http://localhost/healthz/')).status).toBe(404);
+});
+
+test('the path is case sensitive', () => {
+  expect(handle(new Request('http://localhost/HEALTHZ')).status).toBe(404);
+});

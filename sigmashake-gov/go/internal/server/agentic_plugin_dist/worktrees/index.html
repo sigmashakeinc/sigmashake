@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worktrees — SigmaShake</title>
+  <!-- Paths are relative. The page works at / on the daemon and at /plugins/worktrees/ in ssg. -->
+  <!-- Sets data-theme before the first paint. It is a file, not an inline script, because of the plugin CSP. -->
+  <script src="./theme-init.js"></script>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./shell.css" />
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <!-- Icon sprite. Inline SVG, no file. -->
+  <svg class="ss-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-tree" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10"/><path d="M6 13c0-2 2-4 10-4"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></symbol>
+  </svg>
+
+  <div class="ss-app" id="app">
+    <nav class="ss-rail" aria-label="Plugins">
+      <a class="ss-rail-item" href="./" aria-current="page" title="Worktrees: read-only view of stale git worktrees">
+        <span class="ss-rail-icon"><svg class="ss-icon" aria-hidden="true"><use href="#i-tree"/></svg></span>
+        <span class="ss-rail-label">Worktrees</span>
+      </a>
+    </nav>
+
+    <aside class="ss-sidebar" id="sidebar" aria-label="Scan summary">
+      <div class="ss-sidebar-header">Scan summary</div>
+      <div class="ss-sidebar-body" id="summary-body">
+        <section class="summary-block" aria-labelledby="mode-heading">
+          <h2 class="summary-heading" id="mode-heading">Mode</h2>
+          <p class="summary-line"><span class="mode-badge" id="mode-badge" data-mode="unknown">unknown</span></p>
+          <p class="summary-line" id="mode-text">No data yet.</p>
+        </section>
+
+        <section class="summary-block" aria-labelledby="scan-heading">
+          <h2 class="summary-heading" id="scan-heading">Last scan</h2>
+          <p class="summary-line" id="last-scan">No scan has run yet.</p>
+          <p class="summary-line">Duration: <span id="scan-duration">n/a</span></p>
+          <p class="summary-line notice-inline" id="scan-error" hidden></p>
+          <p class="summary-line" id="caps-text"></p>
+        </section>
+
+        <section class="summary-block" aria-labelledby="counts-heading">
+          <h2 class="summary-heading" id="counts-heading">Counts</h2>
+          <dl class="counts" id="counts-list"></dl>
+        </section>
+      </div>
+      <div class="ss-userpanel">
+        <span class="ss-presence ss-presence--idle" id="daemon-presence" role="img" aria-label="Daemon status: connecting"></span>
+        <span class="ss-userpanel-text">
+          <span class="ss-userpanel-name">sigmashake-worktrees</span>
+          <span class="ss-userpanel-status" id="daemon-where">127.0.0.1:7954</span>
+        </span>
+      </div>
+    </aside>
+
+    <div class="ss-main">
+      <div class="ss-header">
+        <!-- Shown below 768px only (shell.css). It opens the rail and the scan summary drawer. -->
+        <button id="drawer-toggle" class="ss-iconbtn ss-drawer-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar" title="Open navigation"><svg class="ss-icon" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
+        <h1 class="ss-header-title" id="toolbar-title">Worktrees</h1>
+        <p class="ss-header-topic" id="header-topic">Read-only view of stale git worktrees</p>
+        <div class="ss-header-actions">
+          <span id="status-label" class="status-pill" data-status="connecting">
+            <span id="status-label-text">connecting…</span>
+          </span>
+          <!-- The only live region. It changes when the connection changes, not on every poll. -->
+          <span id="status-announce" class="sr-only" role="status"></span>
+          <button id="theme-toggle" class="ss-iconbtn" type="button" aria-label="Switch theme to light" title="Switch theme to light"><svg class="ss-icon" aria-hidden="true"><use href="#i-theme"/></svg></button>
+        </div>
+      </div>
+
+      <div class="ss-content">
+        <!-- Daemon not reachable. JS shows this block when the request fails. -->
+        <section class="notice" id="offline-state" role="alert" hidden>
+          <h2 class="notice-title">Worktrees daemon is not reachable</h2>
+          <p id="offline-message">worktrees daemon not reachable on 127.0.0.1:7954. Start it: bun run worktrees:serve</p>
+          <p id="offline-detail" class="notice-sub"></p>
+        </section>
+
+        <main class="dash" id="dash">
+          <section class="panel" aria-labelledby="table-heading">
+            <h2 class="panel-title" id="table-heading">Worktrees</h2>
+            <p class="panel-note">This page only reads state. It cannot remove or open anything.</p>
+
+            <div class="filter-group" id="filter-group" role="group" aria-label="Filter rows"></div>
+
+            <div class="table-wrap">
+              <table class="wt-table">
+                <caption id="table-caption">Worktrees: waiting for data.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Path</th>
+                    <th scope="col">Branch</th>
+                    <th scope="col">Last activity</th>
+                    <th scope="col">Stale</th>
+                    <th scope="col">Clean</th>
+                    <th scope="col">Landed</th>
+                    <th scope="col">Live</th>
+                    <th scope="col">Decision</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rows-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

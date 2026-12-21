@@ -1,0 +1,37 @@
+rule ask-js-package-add {
+  enabled true
+  priority 80
+  severity warning
+  ASK execution
+  CATEGORY supply-chain
+  IF command REGEX "(^|[ |&;])npm\s+(install|i|add)\s+\S"
+  OR command REGEX "(^|[ |&;])pnpm\s+(install|add)\s+\S"
+  OR command REGEX "(^|[ |&;])yarn\s+add\s+\S"
+  OR command REGEX "(^|[ |&;])bun\s+(install|add)\s+\S"
+  MESSAGE "A new JS or TS package is installed. RISK: a typosquatted or compromised package runs code in your project. FIX: check the exact name on npmjs.com first."
+  PROMPT "Which package is installed? Did you check the exact name on npmjs.com?"
+}
+
+rule ask-python-package-add {
+  enabled true
+  priority 80
+  severity warning
+  ASK execution
+  CATEGORY supply-chain
+  IF (command REGEX "(^|[ |&;])(pip|pip3|uv|poetry)\s+(install|add)\s+\S") AND command NOT CONTAINS "-r " AND command NOT CONTAINS "--requirement"
+  MESSAGE "A new Python package is installed. RISK: typosquatting on PyPI. FIX: check the exact name on pypi.org first."
+  PROMPT "Which Python package is installed? Did you check it on pypi.org?"
+}
+
+rule ask-other-package-add {
+  enabled true
+  priority 80
+  severity warning
+  ASK execution
+  CATEGORY supply-chain
+  IF command REGEX "(^|[ |&;])cargo\s+(add|install)\s+\S"
+  OR command REGEX "(^|[ |&;])go\s+get\s+\S"
+  OR command REGEX "(^|[ |&;])(gem\s+install|bundle\s+add)\s+\S"
+  MESSAGE "A new crate, Go module, or gem is added. RISK: build scripts run at install time and names can be squatted. FIX: check the name and the owner first."
+  PROMPT "Which crate or module is added? Did you check the name and the owner?"
+}

@@ -1,0 +1,21 @@
+# ADR 0002: Test strategy
+
+Status: accepted
+
+## Context
+
+A project is only safe to change when its tests say what it does. The monorepo certification asks for many kinds of tests.
+
+## Decision
+
+- Each test lives in a folder that names its kind: `test/api`, `test/integration`, `test/regression`, `test/chaos`, `test/configuration`, `test/sast`, `test/dependencies`.{{if eq .Project.Kind "bun-service"}} The folder `test/e2e` starts the real server.{{end}}
+- Unit tests sit beside the code or in `test/`.
+- Each test checks real behavior of the starting code. A test that cannot fail is not allowed.
+- `bun run verify` runs the tests with coverage and writes the result files that the certification check reads. The coverage floor is 90 percent.
+- The chaos tests send bad input and check that the code stays up. They write `.last-test-result-chaos`.
+- Failover and disaster recovery have no test. The project has no state and no second instance. See `docs/ops/na-reliability_failover_fresh.rationale`.
+
+## Consequences
+
+- A new feature needs a test in the matching folder.
+- When the project gets state, add `test/failover` and `test/dr`. Then delete the files in `docs/ops/` that say "not applicable".

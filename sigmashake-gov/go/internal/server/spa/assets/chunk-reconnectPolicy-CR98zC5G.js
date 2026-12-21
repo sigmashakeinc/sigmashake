@@ -1,0 +1,1 @@
+var e=6e4,t=4e3;function n(e,t=500){return Math.min(t*2**e,3e4)}function r(e){let t=e.random??Math.random,r=e.priority??0;if(e.sinceDropMs>=6e4)return n(e.slowAttempt,e.slowBaseMs);let i=Math.min(250*2**e.fastAttempt,2e3);return Math.round(i*(.5+.5*t()))+r*150}export{n as i,t as n,r,e as t};

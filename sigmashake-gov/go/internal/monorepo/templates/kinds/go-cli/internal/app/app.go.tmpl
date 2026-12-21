@@ -1,0 +1,30 @@
+package app
+
+import (
+	"fmt"
+	"io"
+)
+
+const Version = "0.1.0"
+
+func Run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprintln(stderr, "usage: {{.Project.Slug}} [--version] hello [name]")
+		return 2
+	}
+	switch args[0] {
+	case "--version":
+		fmt.Fprintln(stdout, "{{.Project.Slug}}", Version)
+		return 0
+	case "hello":
+		name := "world"
+		if len(args) > 1 {
+			name = args[1]
+		}
+		fmt.Fprintf(stdout, "hello, %s\n", name)
+		return 0
+	default:
+		fmt.Fprintf(stderr, "unknown command: %s\n", args[0])
+		return 2
+	}
+}

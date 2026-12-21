@@ -1,0 +1,65 @@
+# {{.Project.Name}}
+
+{{.Project.Title}}: a Go command-line program with no third-party modules.
+It is one project of the {{.Repo.Name}} monorepo. Read the root `CLAUDE.md` for the repo rules.
+
+## Layout
+
+- `cmd/{{.Project.Slug}}/main.go` is the entry point. It calls `app.Run` and exits with its code.
+- `internal/app/app.go` holds `Run(args, stdout, stderr)`. It has the command logic.
+- `internal/app/app_test.go` tests `Run` with buffers.
+- `go.mod` sets the module `{{.Project.Module}}`. The repo `go.work` file lists this folder.
+- `tools/{{.Project.Slug}}-cli.ts` is a read-only helper CLI for agents. It runs on Bun.
+- `tools/{{.Project.Slug}}-mcp.ts` is the read-only MCP server for agents. It runs on Bun.
+- `.claude/agents/{{.Project.Slug}}-principal-engineer.md` is the agent that owns this folder.
+- `package.json` wires the scripts to the Go tools and to Biome. It has no dependency.
+- `biome.json` sets the format and lint rules for the TypeScript helpers. `gofmt` formats the Go code.
+- `test/<kind>/` holds Go tests by kind: `api`, `integration`, `regression`, `chaos`, `configuration`, `sast`, `dependencies`.
+  `test/tools.test.ts` tests the TypeScript helpers.
+- `docs/`, `RUNBOOK.md`, `.security.toml`, and `sbom.spdx.json` are the certification documents.
+
+## Commands
+
+Run these from the repo root. Run the test through the gate on a shared box.
+
+- `bun run {{.Project.Slug}}:dev` runs `go run ./cmd/{{.Project.Slug}}`.
+- `bun run {{.Project.Slug}}:test` runs `go test ./...` and `bun test`.
+- `bun run {{.Project.Slug}}:typecheck` runs `go vet ./...`.
+- `bun run {{.Project.Slug}}:build` runs `go build` and writes the binary to `dist/`.
+- `bun run gate:test bun run {{.Project.Slug}}:test` runs the tests through the gate.
+
+## Program
+
+The program has two commands and one flag.
+
+- `{{.Project.Slug}} hello [name]` prints `hello, <name>`. The default name is `world`.
+- `{{.Project.Slug}} --version` prints the name and the version.
+- An unknown command or no argument prints a message to stderr and exits with code 2.
+
+## Agent tools
+
+An agent reads this project with the helper CLI or with the MCP server. Both are read-only.
+
+- CLI: `bun {{.Project.Slug}}/tools/{{.Project.Slug}}-cli.ts info --json` prints the slug, the kind, the scripts, and the docs.
+  The commands are `info`, `scripts`, `doc`, and `help`.
+- MCP: `claude mcp add {{.Project.Slug}} -- bun {{.Project.Slug}}/tools/{{.Project.Slug}}-mcp.ts` registers the server.
+  The tools are `project_info`, `list_scripts`, and `read_doc`.
+  `read_doc` accepts only `CLAUDE.md` and `README.md`.
+
+## Checks and certification
+
+- `bun run verify {{.Project.Slug}}` runs format (`gofmt` and Biome), lint, `go vet`, tests with coverage, the chaos tests, the module audit, and the build.
+  It writes one `.last-*-result` file for each check. Git ignores these files. Run it at least once each week, because a result goes stale after 7 days.
+- `ssg mono check {{.Project.Slug}}` scores the project as an AI-native project and as a certified project. The target is native and gold.
+- The coverage floor is 90 percent of Go statements.
+- Two results stay unknown on purpose: the last deploy (nothing is released yet) and the sync with `origin/main` (a new repo has no remote).
+- The first verify run sets `last_review` in `.security.toml`. A later run changes that line and `sbom.spdx.json` only when the dependencies changed or the date is old. Commit these two files after such a run, because a dirty tree lowers the source score.
+- Do not edit a `.last-*-result` file by hand. A hand-written result is false evidence.
+
+## Rules for agents
+
+- Put command logic in `internal/app`. Keep `cmd/{{.Project.Slug}}/main.go` small.
+- `Run` takes writers. Test it with buffers, not with the real stdout.
+- Add no Go module without a reason. Use the standard library first.
+- Run `gofmt -l .` before you finish.
+- Edit only files in this folder. Do not touch other projects.

@@ -1,0 +1,34 @@
+{
+	"name": "sigmashake-desktop-mac",
+	"version": "1.0.16",
+	"private": true,
+	"description": "Native macOS Swift desktop shell for SigmaShake Desktop. This package.json is the authoritative version source the macOS build + orch read for the mac desktop release leg (build-app.ts, mas-package.ts, sign-notarize.ts, Version.swift, Info.plist, runGuards / readDesktopVersion, desktop-promote-swift.sh); the app itself is built with `swift build`. Promoted off sigmashake-electrobun/package.json in the Electrobun retirement (ADR-0001).",
+	"author": "SigmaShake",
+	"license": "Apache-2.0",
+	"bin": {
+		"desktop-mac": "tools/desktop-mac-cli.ts"
+	},
+	"scripts": {
+		"cli": "bun run tools/desktop-mac-cli.ts",
+		"mcp": "bun run tools/desktop-mac-mcp.ts",
+		"build": "bash scripts/mac-build-steps.sh slice-arm64",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check scripts tools test",
+		"dep-audit": "bun run scripts/dep-audit.ts",
+		"dep-audit:verify": "bun run scripts/dep-audit.ts --verify",
+		"test": "bun run test:swift",
+		"test:swift": "swift test -j 4",
+		"test:chaos": "bun run scripts/swift-suite-peer.ts DaemonChaosTests",
+		"test:failover": "bun run scripts/swift-suite-peer.ts DaemonFailoverTests",
+		"test:chaos-wiring": "bun test test/chaos-failover-suite.test.ts test/swift-suite-peer.test.ts",
+		"test:security": "bun test test/security-hardening.test.ts",
+		"test:build-steps": "bun test test/mac-build-steps.test.ts",
+		"test:e2e-onboarding": "cd test/e2e-onboarding && bun run test:e2e-onboarding",
+		"test:e2e-onboarding:headed": "cd test/e2e-onboarding && bun run test:e2e-onboarding:headed",
+		"e2e:install-browsers": "cd test/e2e-onboarding && bun install && bun run install-browsers"
+	},
+	"devDependencies": {
+		"bun-types": "latest",
+		"typescript": "latest"
+	}
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent OS</title><link rel="stylesheet" href="styles.css"></head>
+<body data-port="7930"><header><h1>Agent OS</h1><span id="health" class="pill muted">checking</span><span class="muted">private, local, provenance-first</span></header>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+<section aria-labelledby="h-health"><h2 id="h-health">Health</h2>
+<ul id="health-detail" class="plain"><li class="muted">Checking the daemon.</li></ul>
+<div id="down" class="callout" hidden><p id="down-status" role="status">Agent OS is not running. Run ssg devkit install to install and start it.</p><p>Start the daemon, then this page recovers by itself.</p><ul><li>Source checkout: <code>bun run agent-os:daemon</code></li><li>Installed copy: <code>agent-os daemon</code></li><li>Source checkout, as a service: <code>bun run agent-os:install</code></li></ul></div>
+<h3>End-to-end check</h3><p id="e2e" class="muted">Waiting for the first check.</p>
+<p id="updated" class="muted"></p></section>
+<section aria-labelledby="h-activity"><h2 id="h-activity">Activity</h2>
+<p id="activity-off" class="muted">Activity is not shown. See the end-to-end check above.</p>
+<div id="activity" hidden>
+<h3>Operations per minute, last 30 minutes</h3><div id="timeline"></div><ul id="legend" class="plain legend"></ul>
+<h3>Last 20 operations</h3>
+<table><thead><tr><th scope="col">Time</th><th scope="col">Operation</th><th scope="col">Repo</th><th scope="col">ms</th><th scope="col">Result</th></tr></thead><tbody id="ops-body"></tbody></table>
+<h3>Index sources</h3><div id="sources"></div>
+</div></section>
+<section><h2>Browser boundary</h2><p>This opaque-origin, route-scoped plugin holds no Agent OS credential. The dashboard issues a short-lived token inside its own process and asks the daemon for activity metadata: operation name, repo id, duration, and result code. It never sends query text or file content. The page reads one fixed read-only route.</p><p class="muted">Code intelligence and diagnostics (search, explain, path, logs, diagnose, freshness, search-route) stay in the local <code>agent-os</code> CLI and <code>agent-os-mcp</code> process.</p></section>
+<section><h2>Quick start</h2><ul><li><code>agent-os search "&lt;query&gt;" --repo &lt;id&gt;</code> &mdash; local CLI read.</li><li><code>agent-os-mcp</code> &mdash; stdio JSON-RPC MCP server; add it to your agent's MCP config.</li><li>Daemon: <code id="daemon-addr">127.0.0.1:7930</code>, loopback only.</li></ul></section>
+<script type="module" src="health.js"></script></body></html>

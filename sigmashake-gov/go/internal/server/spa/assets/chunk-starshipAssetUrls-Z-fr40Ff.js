@@ -1,0 +1,1 @@
+var e=`/assets/starship.glb`;export{e as STARSHIP_MODEL_URL};

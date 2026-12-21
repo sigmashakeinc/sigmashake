@@ -1,0 +1,48 @@
+import {expect, test} from 'bun:test';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {portFromEnv} from '../../src/server.ts';
+
+const PORT_VAR = '{{.Project.EnvPrefix}}_PORT';
+const PROJECT = join(import.meta.dir, '..', '..');
+const read = (rel: string): string => readFileSync(join(PROJECT, rel), 'utf8');
+
+test('package.json has the four scripts that the root scripts call', () => {
+  const scripts = JSON.parse(read('package.json')).scripts as Record<string, string>;
+  for (const name of ['test', 'build', 'dev', 'typecheck']) {
+    expect(scripts[name]).toBeString();
+  }
+});
+
+test('the root tsconfig turns strict mode on and this project extends it', () => {
+  expect(JSON.parse(read('tsconfig.json')).extends).toBe('../tsconfig.json');
+  const root = JSON.parse(readFileSync(join(PROJECT, '..', 'tsconfig.json'), 'utf8'));
+  expect(root.compilerOptions.strict).toBe(true);
+});
+
+test('the server binds to the loopback address only', () => {
+  const source = read('src/index.ts');
+  expect(source).toContain("hostname: '127.0.0.1'");
+  expect(source).not.toContain('0.0.0.0');
+});
+
+test('the port of the service comes from the environment variable', () => {
+  expect(portFromEnv({[PORT_VAR]: '7345'})).toBe(7345);
+  expect(portFromEnv({[PORT_VAR]: '7346'})).toBe(7346);
+});
+
+test('the default port that the code uses is the port that CLAUDE.md documents', () => {
+  const port = portFromEnv({});
+  expect(port).toBeGreaterThan(0);
+  expect(read('CLAUDE.md')).toContain(`127.0.0.1:${port}`);
+});
+
+test('another variable does not change the port', () => {
+  expect(portFromEnv({OTHER_PORT: '7345'})).toBe(portFromEnv({}));
+});
+
+test('biome.json turns the linter and the formatter on', () => {
+  const biome = JSON.parse(read('biome.json'));
+  expect(biome.linter.enabled).toBe(true);
+  expect(biome.formatter.enabled).toBe(true);
+});

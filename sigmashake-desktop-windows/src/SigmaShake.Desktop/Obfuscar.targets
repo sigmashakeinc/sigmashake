@@ -1,0 +1,78 @@
+<Project>
+
+  <Target Name="_SigmaShakeObfuscarPaths">
+    <PropertyGroup>
+      <_ObfuscarObjDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</_ObfuscarObjDir>
+      <_ObfuscarOutDir>$([MSBuild]::NormalizeDirectory('$(_ObfuscarObjDir)', 'obfuscated'))</_ObfuscarOutDir>
+      <_ObfuscarSourceFile>$([MSBuild]::NormalizePath('$(_ObfuscarObjDir)', '$(TargetName).dll'))</_ObfuscarSourceFile>
+      <_ObfuscarOutFile>$([MSBuild]::NormalizePath('$(_ObfuscarOutDir)', '$(TargetName).dll'))</_ObfuscarOutFile>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="SigmaShakeObfuscateRelease"
+          AfterTargets="Build"
+          DependsOnTargets="_SigmaShakeObfuscarPaths"
+          Condition="'$(Configuration)' == 'Release' And '$(SSG_NO_OBFUSCATE)' != '1'">
+
+    <PropertyGroup>
+      <_ObfuscarInDir>$(_ObfuscarObjDir)</_ObfuscarInDir>
+      <_ObfuscarModuleFile>$(_ObfuscarSourceFile)</_ObfuscarModuleFile>
+      <_ObfuscarTemplate>$(MSBuildThisFileDirectory)..\..\obfuscar.xml</_ObfuscarTemplate>
+      <_ObfuscarGeneratedConfig>$([MSBuild]::NormalizePath('$(_ObfuscarObjDir)', 'obfuscar.generated.xml'))</_ObfuscarGeneratedConfig>
+      <_ObfuscarProjectRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..'))</_ObfuscarProjectRoot>
+    </PropertyGroup>
+
+    <RemoveDir Directories="$(_ObfuscarOutDir)" />
+    <MakeDir Directories="$(_ObfuscarOutDir)" />
+
+    <ItemGroup>
+      <_ObfuscarRefDir Include="@(ReferencePath->'%(RootDir)%(Directory)')" />
+    </ItemGroup>
+    <ItemGroup>
+      <_ObfuscarSearchPathLine Include="@(_ObfuscarRefDir->Distinct()->'&lt;AssemblySearchPath path=&quot;%(Identity)&quot; /&gt;')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_ObfuscarSearchPathXml>@(_ObfuscarSearchPathLine, '%0a    ')</_ObfuscarSearchPathXml>
+    </PropertyGroup>
+
+    <PropertyGroup>
+      <_ObfuscarRenderedXml>$([System.IO.File]::ReadAllText('$(_ObfuscarTemplate)').Replace('@OBFUSCAR_IN_PATH@', '$(_ObfuscarInDir)').Replace('@OBFUSCAR_OUT_PATH@', '$(_ObfuscarOutDir)').Replace('@OBFUSCAR_MODULE_FILE@', '$(_ObfuscarModuleFile)').Replace('@OBFUSCAR_ASSEMBLY_SEARCH_PATHS@', '$(_ObfuscarSearchPathXml)'))</_ObfuscarRenderedXml>
+    </PropertyGroup>
+
+    <WriteLinesToFile File="$(_ObfuscarGeneratedConfig)" Lines="$(_ObfuscarRenderedXml)" Overwrite="true" />
+
+    <Message Importance="high" Text="Obfuscar: restoring the local tool (.config/dotnet-tools.json)" />
+    <Exec Command="dotnet tool restore"
+          WorkingDirectory="$(_ObfuscarProjectRoot)"
+          ContinueOnError="false" />
+
+    <Message Importance="high" Text="Obfuscar: obfuscating $(_ObfuscarModuleFile) into $(_ObfuscarOutDir) (Release build; set -p:SSG_NO_OBFUSCATE=1 to skip)" />
+    <Exec Command="dotnet tool run obfuscar.console &quot;$(_ObfuscarGeneratedConfig)&quot;"
+          WorkingDirectory="$(_ObfuscarProjectRoot)"
+          ContinueOnError="false" />
+
+    <Error Condition="!Exists('$(_ObfuscarOutFile)')"
+           Text="Obfuscar finished but did not write $(_ObfuscarOutFile)." />
+  </Target>
+
+  <Target Name="SigmaShakeUseObfuscatedAssemblyForPublish"
+          BeforeTargets="ComputeResolvedFilesToPublishList;_ComputeAssembliesToPostprocessOnPublish"
+          DependsOnTargets="_SigmaShakeObfuscarPaths"
+          Condition="'$(Configuration)' == 'Release' And '$(SSG_NO_OBFUSCATE)' != '1' And '$(SSG_PUBLISH_OBFUSCATED)' == '1'">
+
+    <Error Condition="!Exists('$(_ObfuscarOutFile)')"
+           Text="Obfuscar: the obfuscated assembly $(_ObfuscarOutFile) does not exist. Run a Release build first (do not use --no-build with an old obj folder)." />
+
+    <ItemGroup>
+      <_SigmaShakeMainAssembly Include="@(IntermediateAssembly)" />
+    </ItemGroup>
+    <Error Condition="'@(_SigmaShakeMainAssembly->Count())' != '1'"
+           Text="Obfuscar: expected exactly one IntermediateAssembly item, found @(_SigmaShakeMainAssembly->Count())." />
+    <ItemGroup>
+      <IntermediateAssembly Remove="@(_SigmaShakeMainAssembly)" />
+      <IntermediateAssembly Include="@(_SigmaShakeMainAssembly->'$(_ObfuscarOutFile)')" />
+    </ItemGroup>
+
+    <Message Importance="high" Text="Obfuscar: publishing the obfuscated assembly $(_ObfuscarOutFile)" />
+  </Target>
+</Project>

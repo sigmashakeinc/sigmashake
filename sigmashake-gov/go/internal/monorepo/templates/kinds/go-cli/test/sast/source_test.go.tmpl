@@ -1,0 +1,89 @@
+package sast
+
+import (
+	"go/parser"
+	"go/token"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+const root = "../.."
+
+func sources(t *testing.T) []string {
+	t.Helper()
+	var out []string
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() && (d.Name() == "node_modules" || d.Name() == "dist" || d.Name() == "test") {
+			return filepath.SkipDir
+		}
+		if !d.IsDir() && strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, "_test.go") {
+			out = append(out, path)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func TestTheScanFindsTheProgramSources(t *testing.T) {
+	if n := len(sources(t)); n < 2 {
+		t.Fatalf("found %d source files, want at least 2", n)
+	}
+}
+
+func TestNoForbiddenImports(t *testing.T) {
+	forbidden := map[string]string{
+		"os/exec":  "starts a process",
+		"net/http": "makes or serves network calls",
+		"net":      "opens a network connection",
+		"unsafe":   "bypasses memory safety",
+		"plugin":   "loads code at run time",
+	}
+	fset := token.NewFileSet()
+	for _, file := range sources(t) {
+		f, err := parser.ParseFile(fset, file, nil, parser.ImportsOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, imp := range f.Imports {
+			path := strings.Trim(imp.Path.Value, `"`)
+			if why, bad := forbidden[path]; bad {
+				t.Errorf("%s imports %q, which %s", file, path, why)
+			}
+		}
+	}
+}
+
+func TestOnlyMainCallsOsExit(t *testing.T) {
+	for _, file := range sources(t) {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(data), "os.Exit(") && !strings.HasSuffix(filepath.ToSlash(file), "/main.go") {
+			t.Errorf("%s calls os.Exit. Only main.go may do that, so that tests can call Run.", file)
+		}
+	}
+}
+
+func TestNoSecretLikeStrings(t *testing.T) {
+	secret := regexp.MustCompile(`(?i)(api[_-]?key|secret|token|password)\s*[:=]+\s*["'][A-Za-z0-9_-]{16,}`)
+	for _, file := range sources(t) {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if secret.Match(data) {
+			t.Errorf("%s holds a string that looks like a secret", file)
+		}
+	}
+}

@@ -1,0 +1,70 @@
+import {afterEach, expect, test} from 'bun:test';
+import {join} from 'node:path';
+import {handleLine, type RpcResponse} from '../../tools/{{.Project.Slug}}-mcp.ts';
+import {type Config, loadPage, resetPage} from '../support/page.ts';
+
+const PROJECT = join(import.meta.dir, '..', '..');
+const MCP = join(PROJECT, 'tools', '{{.Project.Slug}}-mcp.ts');
+
+const CONFIG: Config = {origin: 'http://127.0.0.1:1', token: 'tkn-for-tests'};
+
+afterEach(resetPage);
+
+test('the page survives a daemon that is down', async () => {
+  const page = await loadPage(CONFIG, () => Promise.reject(new Error('connection refused')));
+  expect(page.rejections()).toBe(0);
+});
+
+test('the page survives an answer that is not JSON', async () => {
+  const bad = {json: () => Promise.reject(new SyntaxError('Unexpected token <'))};
+  const page = await loadPage(CONFIG, () => Promise.resolve(bad));
+  expect(page.rejections()).toBe(0);
+});
+
+test('the page survives a failure that is not an Error', async () => {
+  const page = await loadPage(CONFIG, () => Promise.reject('plain text'));
+  expect(page.rejections()).toBe(0);
+  expect([...page.nodes.values()].every((node) => typeof node.textContent === 'string')).toBe(true);
+});
+
+test('the MCP line handler never throws on hostile lines', () => {
+  const hostile = [
+    'null',
+    '1',
+    '"text"',
+    '[]',
+    '[1,2]',
+    '{}',
+    '{"id":1}',
+    '{"id":1,"method":5}',
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":"x"}',
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":{},"arguments":[]}}',
+    '{"jsonrpc":"2.0","id":{"a":1},"method":"ping"}',
+    '{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":7}}',
+    '{'.repeat(4),
+    '\u0000\u0001\u0002',
+    `${'['.repeat(2000)}${']'.repeat(2000)}`,
+    ' ',
+    '',
+  ];
+  for (const line of hostile) {
+    const sent: RpcResponse[] = [];
+    expect(() => handleLine(line, (res) => sent.push(res))).not.toThrow();
+    for (const res of sent) {
+      expect(res.jsonrpc).toBe('2.0');
+    }
+  }
+});
+
+test('the MCP server still answers a ping after a flood of garbage', async () => {
+  const proc = Bun.spawn([process.execPath, MCP], {stdin: 'pipe', stdout: 'pipe', stderr: 'pipe'});
+  const garbage = ['null', '[', '}{', '42', '"x"', '{"id":1}', '\u0000'];
+  const ping = JSON.stringify({jsonrpc: '2.0', id: 99, method: 'ping'});
+  proc.stdin.write(`${[...garbage, ping].join('\n')}\n`);
+  await proc.stdin.end();
+  const lines = (await new Response(proc.stdout).text()).split('\n').filter((line) => line !== '');
+  await proc.exited;
+  const last = JSON.parse(lines[lines.length - 1] ?? '{}');
+  expect(last.id).toBe(99);
+  expect(last.result).toEqual({});
+});

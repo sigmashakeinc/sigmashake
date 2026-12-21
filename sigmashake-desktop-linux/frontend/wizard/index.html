@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <title>Welcome to SigmaShake</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body data-step="install">
+    <div class="wizard">
+      <header class="wiz-top">
+        <button class="wiz-back" id="wiz-back" type="button" aria-label="Go back" hidden>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l-5 5 5 5" /></svg>
+        </button>
+        <div class="wiz-brand" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5l8-3z" />
+            <path d="M8.5 12.2l2.5 2.5 4.5-5" />
+          </svg>
+          <span>SigmaShake</span>
+        </div>
+        <div class="wiz-progress" role="progressbar" aria-label="Setup progress">
+          <div class="wiz-progress-fill" id="wiz-progress-fill"></div>
+        </div>
+      </header>
+
+      <main class="wiz-main" aria-label="SigmaShake setup">
+        <span id="wiz-step-announce" class="sr-only" role="status" aria-live="polite"></span>
+
+        <section id="step-install" class="step">
+          <div class="step-head">
+            <p class="eyebrow">Get started</p>
+            <h1>Protect your <span class="accent">AI agents</span> in one step</h1>
+            <p class="sub">SigmaShake sets up guardrails on this computer. Check the summary, accept the Apache-2.0 terms, and press Install.</p>
+          </div>
+          <div class="install-target" id="install-target">
+            <span class="install-target-row"><span class="install-target-label">Folder</span><code id="install-target-folder">Resolving…</code><button class="folder-browse" id="btn-change-dir" type="button">Change</button></span>
+            <span class="install-target-row"><span class="install-target-label">Agent</span><span id="install-target-agent">Looking for your agents…</span></span>
+            <span class="install-target-row"><span class="install-target-label">Rules</span><span id="install-target-rules"></span></span>
+          </div>
+          <p class="sub" id="agents-note" role="status" hidden></p>
+          <button class="skip-link" id="btn-recheck-agents" type="button" hidden>Check again</button>
+
+          <details class="cmds-details" id="install-plan-details">
+            <summary>See exactly what changes on your machine</summary>
+            <div class="preview-list" id="preview-list" aria-live="polite">
+              <div class="preview-loading">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+            </div>
+            <details class="preview-rollback">
+              <summary>How to undo everything later</summary>
+              <p id="preview-rollback-text">Loading…</p>
+              <p class="preview-docs">
+                Full uninstall guide: <a href="https://docs.sigmashake.com/uninstall" target="_blank" rel="noreferrer">docs.sigmashake.com/uninstall</a>
+              </p>
+            </details>
+          </details>
+
+          <div class="devkit-choice">
+            <input type="checkbox" id="devkit-choice" name="devkit-choice" checked />
+            <label for="devkit-choice">Also install the developer services (devkit).</label>
+            <p class="preview-detail" id="devkit-note"></p>
+          </div>
+
+          <details class="cmds-details" id="install-options-details">
+            <summary>Options</summary>
+            <div class="configure-list" id="self-protection-list"></div>
+          </details>
+
+          <details class="cmds-details education-details">
+            <summary>What SSG does, and when to write a rule</summary>
+            <div class="education-body">
+              <p class="education-text">
+                SSG governs the tool calls your agent routes through
+                SigmaShake against the <span class="cmd">.rules</span> files
+                in <span class="cmd">.sigmashake/rules/</span>. It is
+                designed to evaluate each tool call locally with a target of
+                under 2 ms. By default, rule evaluation makes no network call
+                per tool call. If you opt in to the optional bring-your-own-key
+                Jev assist, the tool call is also sent to TypeSafe for an extra
+                check. With no rules loaded, the rule engine allows tool calls that no
+                rule matches. Built-in safety guards (tamper protection and
+                loop and rate limits) still apply. Decisions are recorded to a
+                queryable local audit log (best effort: entries can be
+                dropped under heavy load, and old rows are rotated at the
+                row caps).
+              </p>
+              <p class="education-subhead">When to create a rule</p>
+              <ul class="education-list">
+                <li>
+                  After your first unwanted or risky agent action — something
+                  it ran, edited, or reached that you didn't want.
+                </li>
+                <li>When you adopt a new AI agent host.</li>
+                <li>
+                  When your team agrees on a shared policy every agent
+                  session should follow.
+                </li>
+              </ul>
+              <p class="education-subhead">How</p>
+              <p class="cmds">
+                <span class="cmd">ssg new</span>&nbsp; Scaffold a rule
+                (<span class="cmd">--name=&lt;rule-id&gt;</span>,
+                <span class="cmd">--field=command</span>,
+                <span class="cmd">--op=CONTAINS</span>,
+                <span class="cmd">--value=&lt;text&gt;</span>)<br /><br />
+                <span class="cmd">ssg rule list</span>&nbsp; Show loaded
+                rules<br /><br />
+                <span class="cmd">ssg rule sync</span>&nbsp; Reconcile
+                <span class="cmd">.rules</span> files into the local
+                database<br /><br />
+                <span class="cmd">ssg rule install &lt;src&gt;</span>&nbsp;
+                Install a ruleset file
+              </p>
+              <p class="education-text">
+                Starter rulesets: after Get started,
+                <span class="cmd">.sigmashake/rules/security.rules</span>
+                is on disk and active.
+                If you pick Hub rulesets under
+                Customize, they replace the starter rules.
+                The
+                <span class="cmd">.sigmashake/presets/minimal.rules</span>
+                and
+                <span class="cmd">.sigmashake/presets/strict.rules</span>
+                presets are written with it, but they are not active.
+                Open the Rules page from the dashboard to browse or edit
+                them. Full syntax reference:
+                <a
+                  href="https://docs.sigmashake.com/rule-syntax"
+                  target="_blank"
+                  rel="noreferrer"
+                  >docs.sigmashake.com/rule-syntax</a
+                >.
+              </p>
+              <p class="education-text">
+                Stuck? <span class="cmd">ssg probe onboard</span> prints a
+                single JSON verdict with a copy-pasteable next step.
+              </p>
+            </div>
+          </details>
+
+          <div id="install-progress" class="install-progress" role="status" hidden>
+            <div class="install-progress-head">
+              <span class="btn-spinner" id="install-spinner" hidden></span>
+              <span id="install-status">Installing…</span>
+            </div>
+            <details class="install-log-wrap" id="install-log-wrap" hidden>
+              <summary>Show install log</summary>
+              <pre class="install-log" id="install-log"></pre>
+            </details>
+          </div>
+
+          <div class="err" id="err-install" role="alert"></div>
+          <div class="tos-accept">
+            <input type="checkbox" id="tos-checkbox" name="tos-checkbox" />
+            <label for="tos-checkbox">I accept the <a href="https://github.com/sigmashakeinc/sigmashake/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">Apache-2.0 terms</a></label>
+          </div>
+          <div class="wiz-actions">
+            <button class="auth-btn" id="btn-install-now" disabled aria-disabled="true">
+              <span class="btn-with-spinner">
+                <span class="btn-spinner" id="btn-install-spinner" hidden></span>
+                <span id="btn-install-text">Install now</span>
+              </span>
+            </button>
+            <button class="skip-link" id="btn-customize" type="button">Customize</button>
+          </div>
+        </section>
+
+        <section id="step-agents" class="step">
+          <div class="step-head">
+            <p class="eyebrow">Connect</p>
+            <h1>Pick your <span class="accent">AI coding agent</span></h1>
+            <p class="sub">SigmaShake governs the tool calls your agent routes through it — files written, shells run, network calls. Choose the one you use most; you can wire more later from the dashboard Agents page or with <code class="inline-code">ssg init</code>.</p>
+          </div>
+          <div class="agents" id="agents-grid">
+            <div class="agents-loading">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+          </div>
+          <div class="err" id="err-agents" role="alert"></div>
+          <button class="skip-link" id="btn-skip-agents">I'll set this up later</button>
+        </section>
+
+        <section id="step-configure" class="step">
+          <div class="step-head">
+            <p class="eyebrow">Customize</p>
+            <h1>Choose which <span class="accent">features to enable</span></h1>
+            <p class="sub" id="configure-sub">All listed features start enabled, including the optional ones. Turn off anything you don't need — you can change this any time from the dashboard.</p>
+          </div>
+
+          <div id="configure-body">
+            <div id="configure-hooks-section" hidden>
+              <p class="eyebrow">When the agent runs</p>
+              <div class="configure-list" id="configure-hooks-list"></div>
+            </div>
+            <div id="configure-mcp-section" hidden>
+              <p class="eyebrow">Extra tools</p>
+              <div class="configure-list" id="configure-mcp-list"></div>
+            </div>
+            <div id="configure-info" class="configure-info" hidden>
+              <span class="configure-info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5l8-3z" />
+                  <path d="M8.5 12.2l2.5 2.5 4.5-5" />
+                </svg>
+              </span>
+              <div>
+                <p class="configure-info-title" id="configure-info-title">You're all set</p>
+                <p class="configure-info-text" id="configure-info-text"></p>
+              </div>
+            </div>
+          </div>
+
+          <p id="configure-pending" class="configure-pending" hidden></p>
+          <div id="configure-announce" class="configure-announce" aria-live="polite" aria-atomic="true"></div>
+
+          <div class="wiz-actions">
+            <button class="auth-btn" id="btn-configure-apply">
+              <span class="btn-with-spinner">
+                <span class="btn-spinner" id="btn-configure-spinner" hidden></span>
+                <span id="btn-configure-apply-text">Save &amp; continue</span>
+              </span>
+            </button>
+            <button class="skip-link" id="btn-configure-skip" aria-label="Use recommended defaults and continue to the next step">Skip — use recommended<span class="sr-only"> for this step</span></button>
+          </div>
+        </section>
+
+        <section id="step-rules" class="step">
+          <div class="step-head">
+            <p class="eyebrow">Guardrails</p>
+            <h1>Add <span class="accent">rules from the Hub</span></h1>
+            <p class="sub" id="rules-sub">The starter rules install with Get started. If you pick Hub rulesets here, they replace the starter rules.</p>
+          </div>
+
+          <div class="rules-categories" id="rules-categories" role="group" aria-label="Filter by category">
+          </div>
+
+          <div class="rules-search">
+            <input id="rules-search-input" type="text" aria-label="Search rulesets or categories" placeholder="Search rulesets or categories (e.g. typescript, secrets, credential)…" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="rules-list" id="rules-list" aria-live="polite">
+            <div class="preview-loading">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+          </div>
+          <div class="err" id="err-rules" role="alert"></div>
+          <p id="rules-selected" class="configure-pending" hidden></p>
+          <div class="wiz-actions">
+            <button class="auth-btn" id="btn-rules-continue">
+              <span class="btn-with-spinner">
+                <span class="btn-spinner" id="btn-rules-spinner" hidden></span>
+                <span id="btn-rules-continue-text">Continue without extra rules</span>
+              </span>
+            </button>
+            <button class="skip-link" id="btn-rules-skip">Skip — add rules later from the dashboard</button>
+          </div>
+        </section>
+
+        <section id="step-workspace" class="step">
+          <div class="step-head">
+            <p class="eyebrow">Workspace</p>
+            <h1>Where should we <span class="accent">set things up?</span></h1>
+            <p class="sub">Pick the project or folder you want SigmaShake to govern. We'll create a <code class="inline-code">.sigmashake/</code> folder here, write the agent hook config (which can apply to your whole user account) and create a <code class="inline-code">~/.sigmashake</code> state directory. Install can also add a self-protection rule that covers <code class="inline-code">~/.sigmashake</code> and an optional login autostart entry.</p>
+          </div>
+          <div class="folder-field">
+            <span class="folder-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+              </svg>
+            </span>
+            <code class="folder-path" id="workspace-path" title="">Resolving…</code>
+            <button class="folder-browse" id="btn-pick-folder" type="button">Change…</button>
+          </div>
+          <div class="err" id="err-workspace" role="alert"></div>
+          <div class="wiz-actions">
+            <button class="auth-btn" id="btn-workspace-continue">Continue</button>
+          </div>
+        </section>
+
+        <section id="step-done" class="step step--narrow">
+          <div class="step-head step-head--center">
+            <div class="done-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M7.5 12.2l3 3 6-6.4" />
+              </svg>
+            </div>
+            <p class="eyebrow">Ready</p>
+            <h1>You're <span class="accent">all set</span></h1>
+            <p class="sub" id="done-sub" role="status">Setup is finished. Opening your dashboard…</p>
+          </div>
+          <div class="done-summary" id="done-summary" hidden>
+            <span class="done-summary-icon" id="done-summary-icon" aria-hidden="true"></span>
+            <span class="done-summary-text">
+              <span class="done-summary-label">Connected agent</span>
+              <span class="done-summary-name" id="done-summary-name"></span>
+              <span class="done-summary-vendor" id="done-summary-vendor"></span>
+            </span>
+          </div>
+          <div class="err" id="err-done" role="alert"></div>
+          <div class="done-actions">
+            <button class="done-btn done-btn--primary" id="btn-open-dashboard">
+              Open dashboard
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l5 5-5 5"/></svg>
+            </button>
+            <button class="done-btn done-btn--secondary" id="btn-open-simulator">Show me what AI can and can't do</button>
+          </div>
+          <details class="cmds-details">
+            <summary>For power users (terminal commands)</summary>
+            <p class="cmds">
+              <span class="cmd">ssg serve</span>&nbsp; Open dashboard<br /><br />
+              <span class="cmd">ssg eval</span>&nbsp;&nbsp; Test a tool call<br /><br />
+              <span class="cmd">ssg status</span>&nbsp; Health check
+            </p>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="index.js"></script>
+  </body>
+</html>

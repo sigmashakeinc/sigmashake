@@ -1,0 +1,122 @@
+# Disk guard denylist. One token per line. A line that starts with "#" is a comment. Empty lines are skipped.
+# Bash (scripts/lib/disk-guard.sh) and Go (sigmashake-diskd/internal/guard) both read this file.
+# This file is the only source of truth for protected paths.
+# Parity fixtures: scripts/lib/disk-guard.fixtures.tsv.
+#
+# Protected tokens. Never remove a path that matches one token. A token has one of three kinds.
+# Directory token: it starts with "/" and does not end with "/" (for example "/orch").
+#   It matches one exact path segment: "<token>/" inside the path or "<token>" at the end.
+#   "/orch" matches ~/.sigmashake/orch/x. It does not match .../orchestrator.
+# Substring token: it has no leading "/" (for example "token"), or it ends with "/" (for example "/bin/").
+#   It matches anywhere in the path.
+# Prefix token: it ends with "*" (for example "/license*"). Cut the "*": the rest is a substring token.
+#   It lets a substring token start with "/". "/license*" matches a file name that starts with "license".
+#   It does not match a test dir named ..._Unlicensed1, because "license" there does not start a name.
+# Protected license file names: "/license*" covers a name that starts with "license". The substring tokens ".license", "-license"
+#   and "_license" cover a name where "license" follows a separator (".license_tier", "v1-license.png").
+#   The old bare token "license" pinned every Go test temp dir with "Unlicensed" in its name.
+#   Windows folds case, so "/tmp/TestX/001/LICENSE" and a "_Licensed" name stay protected there. This is the safe side.
+#   The fixtures hold only rows that give the same result with and without case folding.
+# Anchor a daemon state directory with a leading slash. A bare "ssg" matches test homes.
+# Add a substring token for a state directory that has a runtime or suffix variant
+# (for example "gitsync-runtime"). A directory token does not cover that variant.
+# The first matching token in file order is the one that a match reports.
+# Temp-exempt line: "@temp-exempt <token>" (the token text is the same as a token line, for example "/terminal").
+#   It is not a token. It marks a token that a test temp home holds as a fixture. Gov tests make
+#   /tmp/TestX123/.sigmashake/terminal in a temp HOME. The marked token does not protect a path that is
+#   inside a temp dir and outside the real state dir ($HOME/.sigmashake) and the monorepo root.
+#   The temp dirs are $TMPDIR (or /tmp) and /tmp, and each dir with its symlinks resolved.
+#   The marked token still protects every other path, for example $HOME/.sigmashake/terminal,
+#   sigmashake-gov/src/client/terminal and every tree that holds one of them.
+#   Fail closed: with no usable $HOME, or a temp dir that a token protects, the token has no exemption.
+#   An old reader sees the line as a substring that matches no path and applies the token everywhere.
+#   A bare "/terminal" line must stay: the marked token is a token line plus a temp-exempt line.
+rules.db
+.jwt
+-token
+token-
+/keys/
+/memory/
+chrome-profile
+/models
+/piper
+clips.jsonl
+segments.jsonl
+chatter-db.sqlite
+orch/state.json
+wizard.json
+boss-state.json
+Videos
+youtube-oauth
+twitch-token
+voice-key
+boss-key
+hmac-key
+frontier-cdp-profile
+cdp-profile
+agent-os
+claude-accounts
+/claude-accouts
+messageboard-runtime
+disk-monitor-runtime
+mailbox
+vendor
+meme-sfx
+questions.jsonl
+publish-timings.jsonl
+followups.md
+push.log
+.plist
+/locks
+/otel
+/license*
+.license
+-license
+_license
+token
+.env
+secrets
+.db
+.sqlite
+/bin/
+/.sigmashake/ssg
+/ssg/
+/publisherd
+/nle
+/brain
+/accept
+/crm
+/mission-control
+/gitsync
+/orch
+/mesh
+mesh-worktrees
+/mesh-runner
+/story-cut-watch
+/tokens
+/messageboard
+/memoryguard
+/configguard
+/terminal
+@temp-exempt /terminal
+/rules
+/hooks
+prepush-
+# Substring tokens for state names that the old substring rule covered by accident.
+# A directory token does not cover a runtime, drop or file variant of its name.
+gitsync-runtime
+accept-runtime
+accept-proto
+brain-runtime
+orch-runtime
+orch-followup
+nle-scores
+terminal-drops
+terminal-hook
+terminal-layout
+rules-autosync
+rules-manifest
+publisherd-
+configguard-
+otel-agent
+sigmashake/ssg-

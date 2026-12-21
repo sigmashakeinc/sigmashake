@@ -1,0 +1,24 @@
+{{- $http := or (eq .Project.Kind "bun-service") (eq .Project.Kind "cf-worker") -}}
+
+[service]
+name = "{{.Project.Slug}}"
+kind = "{{.Project.Kind}}"
+{{if $http}}
+[availability]
+objective_percent = 99.5
+window_days = 30
+
+[latency]
+p95_ms = 100
+p99_ms = 250
+
+[error_rate]
+max_5xx_percent = 0.5
+{{else}}
+[success]
+objective_percent = 99.9
+window_days = 30
+
+[latency]
+p95_ms = 500
+{{end}}

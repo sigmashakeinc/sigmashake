@@ -1,0 +1,40 @@
+# /mono — Prerequisites 0–4 (full detail)
+
+SKILL.md keeps a short summary. This file holds the full text. Load it at run start.
+
+## Prerequisites *(all, in order, before Phase 0)*
+**Prerequisite 0 — Session preflight (once, at run start; about 3 cheap calls; never repeat).** Fix the cost floor of the run before Phase 0. Model/effort and context size are the two largest levers. It is much cheaper to set them than to undo them. Do these three steps:
+- (a) **Confirm `/model` and `/effort` now. Do not change them in the run.** Each model has its own prompt cache. A change of effort makes the harness re-prefill the whole conversation. For this reason, the check in Prerequisite 4 is a launch-time check. Pick the orchestrator model once and keep it for the run. Never toggle Fast mode in a run. Do not run `/model` in a /mono run. After a harness update, restart the session before a /mono run, because a running process keeps its old alias map.
+- (b) Run **`/context` exactly once** in a fresh session. It shows what is already loaded (`CLAUDE.md`, MCP tool definitions, skills). Remove what this run does not need. `/mcp` disables unused MCP servers. Never run `/context` again to "check".
+- (c) **`@`-mention the file. Do not only name it.** `@path/to/file` attaches the file and *replaces* a Read call. Mention each file **once per conversation**. Use it only for the ≤2 pivotal files of Phase 1. Keep all other files in the context of a subagent.
+
+If the session already has an unrelated task, run `/clear` before you start `/mono`. Run `/rename` first if you want the session back later. A `/mono` run inherits every token in the window on **every** later turn.
+1. **If plan mode is active, call `ExitPlanMode` immediately**, before any read. Plan mode blocks Phases 3–7.
+2. **Make a meta-prompt from the raw goal. Then adopt it as the spec of the run.** Full annotated 10-field template, standing directives, and worked examples: `ref/meta-prompt.md` (load it in every goal-driven run). This is the entry contract. Expand `/mono <goal>` into a compact **meta-prompt** with these fields: Objective, Acceptance criteria/DoD, Likely affected subprojects, Invariants in play, Risk hotspots, Out of scope, Open questions, Assumptions, Follow-ups, `/goal` string. **Expansion makes the intent clear and shows the constraints that already apply. It never invents scope.** Then **adopt it automatically and go straight into Phase 0**. There is no separate approval gate. The single Phase 2 `AskUserQuestion` is the one human checkpoint. The Open-questions field seeds it. The meta-prompt is the single source of truth of the run. If the scope changes in the run, update it (and any user-armed `/goal`). **Autonomous re-call (sync-loop) mode skips synthesis.** There is no new raw goal.
+3. **Adopt the meta-prompt as your binding goal and enforce it yourself. Do NOT try to call `/goal`.** `/goal` is a UI command, not a skill. **Never try it.** **Do not interrupt the user to type it.** Instead, treat the Objective and Acceptance criteria of the meta-prompt (Prerequisite 2) as your **binding spec**. Enforce the contract that it holds: *do not advance until every gate criterion is met, literally and not substantially, for the whole run*. The Stop hook does the same. This is your standing directive. Do not pause to ask what to do next. The binding goal includes zero open `FIX-NOW` follow-ups (Phase 5.5). The run ends only at a Final Report with an empty `FIX-NOW` queue, or with a closed-list `BLOCKED` for each remaining item.
+   - **Optional hard backstop (user only):** only the user can arm the enforced session-scoped Stop hook. The user types `/goal <meta-prompt /goal string>` in the prompt.
+   - Say once, in passing, that it is available. Then proceed immediately under self-enforcement. If it is absent, you gate just as strictly.
+   - If the user armed one, it **clears itself** when met. Never tell the user to run `/goal clear` (that is only for early abandonment).
+   - If the scope changes in the run, update the meta-prompt (and any user-armed `/goal`).
+   - *Standard opening line when synthesis is done:* say briefly that `/goal` is a UI command that you cannot arm. Say that the meta-prompt is your binding spec and that you will honor every gate regardless (the user does not need to type anything). Then dispatch. Do not wait for a reply.
+4. **Agent-team trigger, every task, before any work.** `/mono` never works alone. It never uses a general-purpose agent. It **never uses a generic org-domain agent when a per-service specialist exists**. Before each execution intent, state this trigger verbatim and act on it: **«create/use an agent team (specialized; not general purpose; agent file <15k tokens, description ≤180 bytes) to `<the task>`»**. Find the team with this **routing precedence**. Dispatch the specialist directly as `subagent_type`. Do not copy its charter into a generic agent:
+   1. A standing specialized agent (under `.claude/agents/`) that already owns the exact surface.
+   2. Otherwise author a specialized agent for the surface under `.claude/agents/` (file <15k tokens, description ≤180 bytes).
+
+   **Model-routing reference (loads every dispatch).** The orchestrator main loop is the model that the session started on. Haiku is the default worker tier. Opus is for `*-lead` coordinators, the spec subagent blueprint, risky reviews, and the integration review of each wave. It is never the main loop. Route by task class:
+   - `haiku` = DEFAULT tier of every dispatch that is not a review and not a risky surface: Explore/search/scope and read-only bulk work (the explore and log-digest subagents, cartography, verbose test/log digestion, docs/ref sweeps), and implementation slices (at most 5 files and 300 changed lines; tests given or required; no risky surface). Non-risky work over that cap splits into Haiku slices (disjoint write scopes; a shared contract in one slice that runs first). Effort is `medium` or higher for implementation slices. Effort is `low` for the Stage 1 explore and log-digest subagents.
+   - `sonnet` = reviewer of every Haiku-written slice (read-only, effort `high`). Also risky implementation (and a slice after a second BOUNCE), and diagnostic work (risky tranche). Sonnet writes no non-risky code on the first pass.
+   - The Stage 2 spec subagent runs on `opus`. Other architecture work runs on `sonnet`. Opus also runs the one integration review per wave (first line `split-review: <work-id> wave <n>`, read-only).
+   - The orchestrator main loop is never a dispatched slice. Never name it in agent frontmatter.
+
+   **Dispatch.** Use `Workflow` (preferred for fan-out → verify) or `Agent`. **Agent budget:** size fan-out to `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` (default 16). Never use `general-purpose`/`claude`. **Always pass an explicit `model:` and `effort:` on every `Agent`/`Workflow` dispatch.** If you omit them, the model falls back by precedence (agent frontmatter, then `CLAUDE_CODE_SUBAGENT_MODEL`=`haiku`, then the main model) and the effort comes from the session. **That breaks the routing.** If a harness spawn API has no model field, inherit the parent or the agent definition. Record `resolved_model` honestly.
+
+   This prerequisite covers implementation delegation (who writes code).
+
+Each dispatched slice carries:
+   - `slice_id`, `role`, `portfolio_tranche` (`Claude Haiku`/`Claude Sonnet`/`Claude Opus`), `model`, `effort`.
+   - **task class** (`explore` / `triage` / `spec` / `implement-small` / `implement` / `review` / `lead` / `rescue`). It is required on every slice. Implementation over the Haiku cap, non-risky, splits into Haiku slices (rule above). Task class still shows the role.
+   - Bounded `task`/`scope`/`allowed_edits`/`constraints`/`expected_output`.
+   - A required return shape (`resolved_model`, `usage` tokens for each class — never fabricated as zero).
+
+   Treat all worker output as advisory until you review and integrate it. Orchestration stays non-interactive and headless.

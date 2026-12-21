@@ -1,0 +1,433 @@
+/*
+ * @sigmashake/design-tokens — views subset.
+ * The components of the Desktop setup splash and the first-run wizard.
+ * shared/desktop-views/scripts/build-view-css.ts writes tokens.css, this file, and the CSS of the view
+ * into one index.css for each shell. A shell copies one file, so the CSP stays the same.
+ *
+ * Rules:
+ * - Every value is a token. This file has no colour literal and defines no --ss-* token.
+ * - Text is never red and never a status hue. A status is a glyph plus a border.
+ * - Every control gets one focus ring. No rule removes the outline.
+ * - .ssv-* is the canonical class name. The legacy view class names are in the same selector lists.
+ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+[hidden] {
+  display: none !important; /* The hidden attribute must win over every display rule below. */
+}
+:root {
+  color-scheme: var(--ss-scheme);
+}
+body {
+  font-family: var(--ss-font-ui);
+  font-size: var(--ss-fs-sm);
+  line-height: 1.5;
+  color: var(--ss-text-normal);
+  background: var(--ss-bg-main);
+  -webkit-font-smoothing: antialiased;
+}
+.sr-only,
+.configure-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Focus ring: 3:1 or more on every surface, in dark, light and contrast. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Button. Secondary is the base. Primary is the accent fill with black text (5.2:1). */
+.ssv-btn,
+.btn,
+.auth-btn,
+.done-btn,
+.folder-browse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-pill);
+  background: var(--ss-bg-floating);
+  color: var(--ss-text-normal);
+  font: inherit;
+  font-size: var(--ss-fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--ss-dur) var(--ss-ease),
+    border-color var(--ss-dur) var(--ss-ease),
+    transform var(--ss-dur-fast) var(--ss-ease);
+}
+:is(.ssv-btn, .btn, .auth-btn, .done-btn, .folder-browse):hover {
+  background: var(--ss-bg-hover);
+  border-color: var(--ss-text-header);
+  transform: translateY(-1px);
+}
+.ssv-btn--primary,
+.btn-primary,
+.auth-btn,
+.done-btn--primary {
+  background: var(--ss-accent);
+  border-color: transparent;
+  color: var(--ss-text-on-accent);
+  box-shadow: var(--ss-shadow-low);
+}
+:is(.ssv-btn--primary, .btn-primary, .auth-btn, .done-btn--primary):hover {
+  background: var(--ss-brand-hover);
+  border-color: var(--ss-text-on-accent);
+}
+:is(.ssv-btn, .btn, .auth-btn, .done-btn, .folder-browse):active {
+  transform: none;
+}
+:is(.ssv-btn, .btn, .auth-btn, .done-btn, .folder-browse):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.ssv-btn--sm,
+.btn-sm,
+.folder-browse {
+  min-height: 34px;
+  padding: 0 14px;
+}
+.btn-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* Link. The underline stays, so the colour is not the only cue. */
+.ssv-link,
+.skip-link,
+a {
+  color: var(--ss-text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.skip-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--ss-radius-pill);
+  background: none;
+  color: var(--ss-text-muted);
+  font: inherit;
+  font-size: var(--ss-fs-sm);
+  cursor: pointer;
+}
+.skip-link:hover {
+  background: var(--ss-bg-hover);
+  color: var(--ss-text-header);
+}
+
+/* Card. A surface. The action cards are buttons. Hover and selected change the border. */
+.ssv-card,
+.card,
+.agent-card,
+.express,
+.install-target,
+.install-progress,
+.preview-item,
+.preview-header,
+.preview-rollback,
+.configure-list,
+.configure-info,
+.folder-field,
+.done-summary,
+.rules-list {
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-xl);
+  background: var(--ss-bg-floating);
+  box-shadow: var(--ss-shadow-low);
+}
+.ssv-card--action,
+.card,
+.agent-card,
+.express {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--ss-dur) var(--ss-ease),
+    border-color var(--ss-dur) var(--ss-ease);
+}
+:is(.ssv-card--action, .card, .agent-card, .express):hover {
+  background: var(--ss-bg-hover);
+  border-color: var(--ss-border-strong);
+}
+:is(.ssv-card--action, .card, .agent-card, .express):disabled {
+  opacity: 0.55;
+  cursor: progress;
+  pointer-events: none;
+}
+.ssv-card--selected,
+.ssv-card[aria-pressed="true"],
+.agent-card[aria-pressed="true"],
+.agent-card.is-recommended {
+  border-color: var(--ss-accent);
+  box-shadow: inset 0 0 0 1px var(--ss-accent);
+}
+
+/* Badge. Neutral text on a neutral fill. A tone adds a border hue and a glyph (--ssv-tone, --ssv-glyph). */
+:is(.ssv-badge, .protection-chip, .agent-tag, .impact-pill, .preview-tag, .card-tag, .steps li) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 2px 10px;
+  border: 1px solid var(--ssv-tone, var(--ss-border-strong));
+  border-radius: var(--ss-radius-pill);
+  background: var(--ss-bg-hover);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:is(.ssv-badge, .protection-chip, .agent-tag, .impact-pill, .preview-tag, .card-tag, .steps li)::before {
+  content: var(--ssv-glyph, none);
+}
+.ssv-badge--ok {
+  --ssv-tone: var(--ss-decision-allow);
+  --ssv-glyph: "\2713";
+}
+.ssv-badge--warn {
+  --ssv-tone: var(--ss-decision-ask);
+  --ssv-glyph: "\25B2";
+}
+.ssv-badge--block {
+  --ssv-tone: var(--ss-decision-block);
+  --ssv-glyph: "\2715";
+}
+
+/* Inputs. The border is 3:1 or more. The placeholder is muted text (4.5:1). */
+.ssv-input,
+input[type="text"],
+input[type="search"],
+input[type="url"],
+input:not([type]) {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-md);
+  background: var(--ss-bg-input);
+  color: var(--ss-text-normal);
+  font: inherit;
+  font-size: var(--ss-fs-sm);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ssv-input::placeholder,
+input::placeholder {
+  color: var(--ss-text-muted);
+}
+.ssv-input:focus-visible,
+input[type="text"]:focus-visible,
+input[type="search"]:focus-visible {
+  border-color: var(--ss-text-header);
+}
+.ssv-input:disabled,
+input:disabled {
+  opacity: 0.55;
+}
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-xs);
+  background: var(--ss-bg-input);
+  cursor: pointer;
+}
+input[type="checkbox"]::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--ss-text-on-accent);
+  transform: scale(0);
+  transition: transform var(--ss-dur-fast) var(--ss-ease);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><polyline points='2 6.5 5 9.5 10 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><polyline points='2 6.5 5 9.5 10 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+}
+input[type="checkbox"]:checked {
+  border-color: var(--ss-accent);
+  background: var(--ss-accent);
+}
+input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+
+/* Toggle. The thumb position shows the state. The off track is a UI part (3:1). */
+.ss-toggle {
+  --ssv-w: 44px;
+  --ssv-h: 26px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: var(--ssv-w);
+  height: var(--ssv-h);
+  padding: 2px;
+  border: 0;
+  border-radius: var(--ss-radius-pill);
+  background: var(--ss-border-strong);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--ss-dur) var(--ss-ease);
+}
+.ss-toggle[aria-checked="true"] {
+  background: var(--ss-accent);
+}
+.ss-toggle--danger[aria-checked="true"] {
+  background: var(--ss-decision-block);
+}
+.ss-toggle-thumb {
+  width: calc(var(--ssv-h) - 4px);
+  height: calc(var(--ssv-h) - 4px);
+  border-radius: 50%;
+  background: var(--ss-brand-edge);
+  pointer-events: none;
+  transition: transform var(--ss-dur) var(--ss-ease);
+}
+.ss-toggle[aria-checked="true"] .ss-toggle-thumb {
+  transform: translateX(calc(var(--ssv-w) - var(--ssv-h)));
+}
+.ss-toggle:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* Well (a log or a command), code, label, progress, disclosure, spinner. */
+.ssv-well,
+.error-trace,
+.install-log,
+.preview-cmd,
+.preview-diff {
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-md);
+  background: var(--ss-bg-input);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  line-height: 1.5;
+}
+.ssv-code,
+.inline-code,
+.cmd {
+  padding: 1px 6px;
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-sm);
+  background: var(--ss-bg-input);
+  color: var(--ss-text-header);
+  font-family: var(--ss-font-mono);
+  font-size: 0.92em;
+}
+.ssv-label,
+.eyebrow,
+.brand-name,
+.wiz-brand,
+.install-target-label,
+.done-summary-label,
+.done-summary-vendor,
+.agent-vendor,
+.education-subhead {
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ss-text-muted);
+}
+.ssv-progress,
+.progress,
+.wiz-progress {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-pill);
+  background: var(--ss-bg-input);
+}
+.ssv-progress__fill,
+.progress-bar,
+.wiz-progress-fill {
+  background: var(--ss-accent);
+  border-radius: var(--ss-radius-pill);
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--ss-text-muted);
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: "";
+  flex: none;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid currentColor;
+  transition: transform var(--ss-dur) var(--ss-ease);
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.ssv-spinner,
+.btn-spinner {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: ssv-spin 0.65s linear infinite;
+}
+@keyframes ssv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

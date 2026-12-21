@@ -1,0 +1,45 @@
+package dependencies
+
+import (
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+func goMod(t *testing.T) string {
+	t.Helper()
+	data, err := os.ReadFile("../../go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestNoReplaceDirective(t *testing.T) {
+	if regexp.MustCompile(`(?m)^\s*replace\b`).MatchString(goMod(t)) {
+		t.Error("go.mod has a replace directive. It can point to code that nobody audited.")
+	}
+}
+
+func TestEveryRequiredModuleIsPinnedToAVersion(t *testing.T) {
+	version := regexp.MustCompile(`^v\d+\.\d+\.\d+(-[0-9A-Za-z.+-]+)?$`)
+	for _, line := range strings.Split(goMod(t), "\n") {
+		fields := strings.Fields(strings.TrimPrefix(strings.TrimSpace(line), "require "))
+		if len(fields) < 2 || !strings.Contains(fields[0], ".") || strings.HasPrefix(fields[0], "//") {
+			continue
+		}
+		if strings.HasPrefix(line, "module") || strings.HasPrefix(line, "go ") {
+			continue
+		}
+		if !version.MatchString(fields[1]) {
+			t.Errorf("module %s has the version %q, which is not a pinned release", fields[0], fields[1])
+		}
+	}
+}
+
+func TestTheProgramUsesOnlyTheStandardLibrary(t *testing.T) {
+	if regexp.MustCompile(`(?m)^\s*(require\s+\S+\s+v|\S+\s+v\d)`).MatchString(strings.Replace(goMod(t), "module", "", 1)) {
+		t.Error("go.mod requires a module. Remove this test when that is on purpose.")
+	}
+}

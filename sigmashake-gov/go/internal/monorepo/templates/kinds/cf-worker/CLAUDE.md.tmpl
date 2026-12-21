@@ -1,0 +1,66 @@
+# {{.Project.Name}}
+
+{{.Project.Title}}: a Cloudflare Worker written in TypeScript.
+It is one project of the {{.Repo.Name}} monorepo. Read the root `CLAUDE.md` for the repo rules.
+
+## Layout
+
+- `src/index.ts` is the Worker. It exports a default object with a `fetch` handler.
+- `wrangler.jsonc` is the wrangler config. It sets the name, the entry point, and `compatibility_date`.
+- `test/index.test.ts` tests the routes. `test/tools.test.ts` tests the CLI and the MCP server.
+- `tools/{{.Project.Slug}}-cli.ts` is the read-only CLI for agents.
+- `tools/{{.Project.Slug}}-mcp.ts` is the read-only MCP server for agents.
+- `.claude/agents/{{.Project.Slug}}-principal-engineer.md` is the agent that owns this folder.
+- `package.json` has the scripts `dev`, `build`, `test`, and `typecheck`. It also has `format`, `lint`, and `coverage`.
+- `tsconfig.json` extends the root `tsconfig.json` and adds the Workers types. `biome.json` sets the format and lint rules.
+- `test/<kind>/` holds the tests by kind: `api`, `integration`, `regression`, `chaos`, `configuration`, `sast`, `dependencies`.
+- `docs/`, `RUNBOOK.md`, `.security.toml`, `sbom.spdx.json`, and `openapi.yaml` are the certification documents.
+
+## Commands
+
+Run these from the repo root. Run the test through the gate on a shared box.
+
+- `bun run {{.Project.Slug}}:dev` runs `wrangler dev`.
+- `bun run {{.Project.Slug}}:test` runs the tests. The tests call `fetch` directly and do not need wrangler.
+- `bun run {{.Project.Slug}}:typecheck` runs the type check.
+- `bun run {{.Project.Slug}}:build` runs a deploy dry run into `dist/`.
+- `bun run gate:test bun run {{.Project.Slug}}:test` runs the tests through the gate.
+
+## HTTP API
+
+The Worker answers JSON. It has one route now.
+
+- `GET /healthz` returns `{"ok":true,"service":"{{.Project.Slug}}"}` with status 200.
+- Any other path returns the text `not found` with status 404.
+
+The `dev` script serves the Worker on the local wrangler port. Check it with `curl <that url>/healthz`.
+
+## Agent tools
+
+An agent reads this project with the CLI or with the MCP server. Both are read-only.
+
+- CLI: `bun {{.Project.Slug}}/tools/{{.Project.Slug}}-cli.ts info --json` prints the slug, the kind, the scripts, and the docs.
+  The commands are `info`, `scripts`, `doc`, and `help`.
+- MCP: `claude mcp add {{.Project.Slug}} -- bun {{.Project.Slug}}/tools/{{.Project.Slug}}-mcp.ts` registers the server.
+  The tools are `project_info`, `list_scripts`, and `read_doc`.
+  `read_doc` accepts only `CLAUDE.md` and `README.md`.
+
+## Checks and certification
+
+- `bun run verify {{.Project.Slug}}` runs format, lint, typecheck, tests with coverage, the chaos tests, the dependency audit, and the build.
+  It writes one `.last-*-result` file for each check. Git ignores these files. Run it at least once each week, because a result goes stale after 7 days.
+- `ssg mono check {{.Project.Slug}}` scores the project as an AI-native project and as a certified project. The target is native and gold.
+- The coverage floor is 90 percent for lines and functions.
+- Two results stay open on purpose: the last deploy (nothing is deployed yet) and the sync with `origin/main` (a new repo has no remote).
+- This project declares no dependency. `wrangler` and `@cloudflare/workers-types` are `devDependencies` of the root `package.json`, and `ssg mono add` wrote them there. The lockfile `bun.lock` at the repo root pins them. Add a new dependency of the Worker to this `package.json` only when the Worker code needs it, and expect the lockfile check to ask for a lockfile in this folder then.
+- The first verify run sets `last_review` in `.security.toml`. A later run changes that line and `sbom.spdx.json` only when the dependencies changed or the date is old. Commit these two files after such a run, because a dirty tree lowers the source score.
+- Do not edit a `.last-*-result` file by hand. A hand-written result is false evidence.
+
+## Rules for agents
+
+- Do not run `wrangler deploy` without the repo owner's approval.
+- Keep secrets out of `wrangler.jsonc`. Use `wrangler secret put`.
+- Add a test in `test/` for each new route. Add the route to the HTTP API section above.
+- Change `compatibility_date` only on purpose. Read the Workers changelog first.
+- Edit only files in this folder. Do not touch other projects.
+- Run `bun run {{.Project.Slug}}:typecheck` and the tests before you report done.

@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "SessionStart": [{"hooks": [{"type": "command", "command": __SSG_BIN__, "args": ["hook", "claude-state"], "async": true}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": __SSG_BIN__, "args": ["hook", "claude-state"], "async": true}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": __SSG_BIN__, "args": ["hook", "claude-state"], "async": true}]}],
+    "StopFailure": [{"hooks": [{"type": "command", "command": __SSG_BIN__, "args": ["hook", "claude-state"], "async": true}]}],
+    "SubagentStart": [{"hooks": [{"type": "command", "command": __SSG_BIN__, "args": ["hook", "claude-state"], "async": true}]}],
+    "SubagentStop": [{"hooks": [{"type": "command", "command": __SSG_BIN__, "args": ["hook", "claude-state"], "async": true}]}],
+    "Notification": [{"hooks": [{"type": "command", "command": __SSG_BIN__, "args": ["hook", "claude-state"], "async": true}]}],
+    "SessionEnd": [{"hooks": [{"type": "command", "command": __SSG_BIN__, "args": ["hook", "claude-state"], "timeout": 3}]}]
+  }
+}

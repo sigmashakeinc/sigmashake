@@ -1,0 +1,42 @@
+import {expect, test} from 'bun:test';
+import {join} from 'node:path';
+
+const ENTRY = join(import.meta.dir, '..', '..', 'src', 'index.ts');
+
+function freePort(): number {
+  const probe = Bun.serve({hostname: '127.0.0.1', port: 0, fetch: () => new Response('')});
+  const port = probe.port ?? 0;
+  probe.stop(true);
+  return port;
+}
+
+async function waitFor(url: string, ms: number): Promise<Response> {
+  const end = Date.now() + ms;
+  let last: unknown = null;
+  while (Date.now() < end) {
+    try {
+      return await fetch(url);
+    } catch (err) {
+      last = err;
+      await Bun.sleep(50);
+    }
+  }
+  throw new Error(`no answer from ${url}: ${String(last)}`);
+}
+
+test('the started service answers /healthz on the port from the environment', async () => {
+  const port = freePort();
+  const proc = Bun.spawn([process.execPath, ENTRY], {
+    env: {...process.env, {{.Project.EnvPrefix}}_PORT: String(port)},
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  try {
+    const res = await waitFor(`http://127.0.0.1:${port}/healthz`, 10_000);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ok: true, service: '{{.Project.Slug}}'});
+  } finally {
+    proc.kill();
+    await proc.exited;
+  }
+});

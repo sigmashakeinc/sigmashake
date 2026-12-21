@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "id": "system-prompt",
+      "kind": "system-prompt",
+      "title": "System prompt",
+      "starter": "starter/system-prompt.md",
+      "install": { "target": "project", "path": "CLAUDE.md", "mode": "add-if-missing" },
+      "track": { "project": ["CLAUDE.md", "AGENTS.md"] }
+    },
+    {
+      "id": "skill:mono",
+      "kind": "skill",
+      "title": "/mono pipeline",
+      "starter": "starter/skills/mono/SKILL.md",
+      "install": { "target": "project", "path": ".claude/skills/mono/SKILL.md", "mode": "add-if-missing" },
+      "track": { "project": [".claude/skills/mono/SKILL.md", ".agents/skills/mono/SKILL.md"] },
+      "phases": [
+        { "id": "0", "title": "Signal capture" },
+        { "id": "1", "title": "Scope and risk" },
+        { "id": "2", "title": "Design and FMEA" },
+        { "id": "2.5", "title": "Design check" },
+        { "id": "3", "title": "Implement" },
+        { "id": "4", "title": "Test and QA" },
+        { "id": "5", "title": "Land" },
+        { "id": "5.5", "title": "Follow-up closure" },
+        { "id": "6", "title": "Post-ship" },
+        { "id": "7", "title": "Deploy" }
+      ]
+    },
+    {
+      "id": "memory",
+      "kind": "memory",
+      "title": "Project memory",
+      "starter": "starter/memory/MEMORY.md",
+      "install": { "target": "claude-project-memory", "path": "MEMORY.md", "mode": "add-if-missing" },
+      "track": { "claudeProjectMemory": true }
+    }
+  ]
+}

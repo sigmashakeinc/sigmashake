@@ -1,0 +1,81 @@
+/* Rigs plugin page. Colors follow the system theme. Status is always text plus a glyph. */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1a1f;
+  --muted: #55555f;
+  --line: #c4c4cc;
+  --panel: #f4f4f7;
+  --focus: #0b57d0;
+  --warn-bg: #fff4d6;
+  --warn-line: #8a5a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14141a;
+    --fg: #ececf1;
+    --muted: #a8a8b3;
+    --line: #3c3c47;
+    --panel: #1d1d25;
+    --focus: #8ab4f8;
+    --warn-bg: #2b2412;
+    --warn-line: #e0b050;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 1rem 1.25rem 3rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, sans-serif;
+}
+h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+h3 { margin: 1.25rem 0 0.4rem; font-size: 1rem; }
+.note { color: var(--muted); margin: 0.25rem 0; }
+code { font: 0.9em ui-monospace, monospace; background: var(--panel); padding: 0 0.3em; border-radius: 3px; }
+#live { margin: 0.5rem 0 0; font-weight: 600; }
+main { margin-top: 1rem; outline: none; }
+a:focus-visible, button:focus-visible, [tabindex="0"]:focus-visible, main:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 0.5rem; top: 0.5rem; background: var(--bg); padding: 0.25rem 0.5rem; }
+.rig, .notice {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin: 0 0 1.5rem;
+  background: var(--panel);
+}
+.notice[role="alert"] { background: var(--warn-bg); border-color: var(--warn-line); }
+.badge {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 0.6em;
+  background: var(--bg);
+}
+.table-wrap { overflow-x: auto; margin: 0.25rem 0; }
+table { border-collapse: collapse; width: 100%; background: var(--bg); }
+caption { text-align: left; color: var(--muted); padding: 0.25rem 0; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel); }
+.cmds { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.cmds li { margin: 0.4rem 0; }
+.cmd-label { color: var(--muted); }
+button {
+  font: inherit;
+  padding: 0.15rem 0.7rem;
+  min-height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

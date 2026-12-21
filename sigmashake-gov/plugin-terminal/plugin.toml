@@ -1,0 +1,18 @@
+id              = "terminal"
+version         = "1.0.1"
+name            = "Terminal"
+description     = "GHOSTMUX persistent terminal - tmux-style multi-session PTY with coding-agent launcher."
+category        = "developer"
+entry           = "index.html"
+min_ssg_version = "1.0.2"
+icon            = "terminal"
+
+[[nav]]
+label   = "Terminal"
+path    = "/plugins/terminal/"
+section = "tools"
+order   = 30
+
+[build]
+command = "bun run build:plugin:terminal && cp -r dist-plugin/. dist/"
+

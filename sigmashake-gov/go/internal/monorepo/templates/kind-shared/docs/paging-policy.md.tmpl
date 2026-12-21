@@ -1,0 +1,23 @@
+# {{.Project.Slug}} paging policy
+
+This file says when a person is paged and when a problem can wait.
+
+## Severity
+
+| Level | Meaning | Example | Response |
+| --- | --- | --- | --- |
+| SEV1 | Total outage or data loss. | {{if or (eq .Project.Kind "bun-service") (eq .Project.Kind "cf-worker")}}`/healthz` fails for all users.{{else}}Every run fails or damages data.{{end}} | Page now. Any hour. |
+| SEV2 | Major part is broken. A workaround exists. | The error rate is above the budget. | Page in work hours. Page at night if the burn rate is above 2. |
+| SEV3 | Minor fault. | One rare input fails. | Open an issue. No page. |
+
+## When to page
+
+- Page when the error budget burns at a rate above 2. See `docs/error-budget.md`.
+- Page when a security fix is overdue. See `docs/cve-response-sla.md`.
+- Do not page for a failed test on a branch.
+
+## After a page
+
+1. The responder confirms the severity.
+2. The responder starts the steps in `RUNBOOK.md`.
+3. The responder writes a postmortem for each SEV1 and SEV2. Use `docs/postmortems/_template.md`.

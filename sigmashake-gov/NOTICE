@@ -1,0 +1,19 @@
+SigmaShake ssg
+Copyright 2024-2026 SigmaShake contributors
+
+This product is open source software under the Apache License, Version 2.0.
+Source: https://github.com/sigmashakeinc/sigmashake
+
+This product includes third-party software. Each third-party component keeps
+its own license. The licenses of the bundled React components are kept next to
+their source files, for example in src/client/components/bits/LICENSE-react-bits.md.
+
+This product includes a third-party 3D model.
+Title: SpaceX Starship Ship S25 & Booster 9
+Author: clarence365 (https://sketchfab.com/clarence365)
+Source: https://sketchfab.com/3d-models/spacex-starship-ship-s25-booster-9-f76be07d358f454b8396d4e8f1cc5329
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License text: https://creativecommons.org/licenses/by/4.0/
+File: src/client/assets/starship/starship.glb
+Changes: the mesh was rescaled, simplified from 872,436 to 430,460 triangles, and compressed. The largest texture was reduced to 1024 px.
+The author does not endorse SigmaShake.

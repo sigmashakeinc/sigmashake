@@ -1,0 +1,33 @@
+{
+	"compilerOptions": {
+		"sourceMap": false,
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"strict": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
+		"types": ["bun-types"],
+		"lib": ["ESNext", "DOM"],
+		"jsx": "react-jsx"
+	},
+	"include": ["test", "tools", "bench", "scripts"],
+	"exclude": [
+		"tools/lsp/**",
+		"tools/parity-ui-probe.ts",
+		"test/e2e-windows-playwright.ts",
+		"test/client-ui-primitives.test.tsx",
+		"test/graph-page-throttle.test.ts",
+		"test/graph-page-throttle-hook.test.ts",
+		"test/wizard-terms.test.tsx",
+		"test/recommended-rules-view.test.tsx",
+		"test/voice-navigator-matcher.test.ts",
+		"test/voice-actions.test.ts",
+		"test/voice-resolver.test.ts",
+		"scripts/ui-smoke.ts"
+	]
+}

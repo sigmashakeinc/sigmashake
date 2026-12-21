@@ -1,0 +1,57 @@
+# Reviewed SQL query flows that are not provably constant (OWASP A03, CWE-89).
+#
+# TestSQLQueriesFlowFromConstants follows the query argument of each database/sql
+# call through local variables, += and same-package helper returns. It accepts a
+# constant (a literal, a const of the package, a const of another package of the
+# tree). Every other flow needs one line here: file:func, then " | ", then the
+# reason. A func with a new non-constant flow fails the test. A line without a
+# flow (stale) fails the test. A line covers all flows of its func, so a reviewer
+# must read the whole func when a second flow appears in it. Each line was read
+# one by one against the source.
+#
+# Reason prefixes:
+#   p  the argument is a parameter. The caller builds the query (the reason names
+#      the caller), or the func passes the text on (a driver wrapper).
+#   v  the query is built in a variable from constant fragments, or it is a
+#      package variable that is set once from consts at init. Caller text is bound.
+#   n  not a query: the method belongs to a prepared statement or a command
+#      runner, and the checked argument is a bound value or a context.
+
+internal/auditexport/auditexport.go:readBatch | p: the one caller (exportBatches) passes the text of exportBatchQuery: the const selectSQL plus constant " AND col op ?" clauses, and every filter value is a bound arg
+internal/cli/audit.go:auditSearchQuery | v: query is auditSearchBuildSQL: constant text and constant " AND col = ?" clauses from a fixed list, and every filter value and the limit are bound args
+internal/db/audit_encrypt.go:DB.encryptPrepareMarks | v: m.sql is encAuditMaxSQL or encApprovalsMaxSQL, two package consts, from a literal list in the same loop
+internal/db/audit_encrypt.go:DB.encryptWrite | v+n: t.updateSQL and t.markSQL are fields of encAuditTable or encApprTable, set from package consts (audit_encrypt.go:69-79) at init; the args[:4] and args[:3] calls run a prepared stmt, so the checked argument is a bound value
+internal/db/audit_encrypt.go:encWindow.read | v: t.readSQL is a field of encAuditTable or encApprTable, set from the package consts encAuditReadSQL and encApprovalsReadSQL at init
+internal/db/audit_key_queries.go:DB.countBoth | v: q is each of auditSQL and approvalsSQL in the loop, and the three callers (audit_key_queries.go:39,45,51) pass package consts; the kid is a bound arg
+internal/db/audit_scrub.go:DB.auditScrubRead | v: q is constant text plus strings.Join of conds, every element of conds is the literal "instr(input, ?) > 0", and the trigger strings are bound args
+internal/db/audit_seal.go:DB.sealCommit | n: the checked argument is c.row.ChainSeq, the first bound value of a prepared stmt (stmt.ExecContext(ctx, args...)), not a query
+internal/db/audit_write_seal.go:DB.execAuditFP | n: stmt.ExecContext(ctx, args...) runs a prepared stmt, so the checked argument is a bound value
+internal/db/cryptdriver.go:cryptConn.Exec | p: database/sql/driver wrapper: it passes the query that database/sql gives it to the inner driver and builds no SQL
+internal/db/cryptdriver.go:cryptConn.ExecContext | p: database/sql/driver wrapper: it passes the query that database/sql gives it to the inner driver and builds no SQL
+internal/db/cryptdriver.go:cryptConn.Prepare | p: database/sql/driver wrapper: it passes the query that database/sql gives it to the inner driver and builds no SQL
+internal/db/cryptdriver.go:cryptConn.PrepareContext | p: database/sql/driver wrapper: it passes the query that database/sql gives it to the inner driver and builds no SQL
+internal/db/cryptdriver.go:cryptConn.Query | p: database/sql/driver wrapper: it passes the query that database/sql gives it to the inner driver and builds no SQL
+internal/db/cryptdriver.go:cryptConn.QueryContext | p: database/sql/driver wrapper: it passes the query that database/sql gives it to the inner driver and builds no SQL
+internal/db/cryptdriver.go:cryptStmt.Exec | n: driver.Stmt method: the checked argument is the bound values of the stmt, not a query
+internal/db/cryptdriver.go:cryptStmt.ExecContext | n: driver.Stmt method: the checked argument is the bound values of the stmt, not a query
+internal/db/cryptdriver.go:cryptStmt.Query | n: driver.Stmt method: the checked argument is the bound values of the stmt, not a query
+internal/db/cryptdriver.go:cryptStmt.QueryContext | n: driver.Stmt method: the checked argument is the bound values of the stmt, not a query
+internal/db/db.go:DB.LogAuditOnce | v: q is auditInsertOnceSQL or auditInsertOnceFPSQL, two package vars set once at init from a const plus the literal " ON CONFLICT(id) DO NOTHING" (db.go:718, audit_write_seal.go:270), and no code assigns them again; the row values are bound args
+internal/db/db.go:DB.applyMigrations | v: sqlText is m.sql of the package var migrations, a literal list of DDL texts (db.go:336); DDL takes no bound arg and no caller text reaches it
+internal/db/db.go:DB.RunDeferredMigrations | v: stmt is each element of deferredAuditIndexes, a package var that is a literal list of CREATE INDEX texts (db.go:497); DDL takes no bound arg and no caller text reaches it
+internal/db/db.go:DB.applyBaseSchema | v: stmt is each part of splitStatements(baseSchema), and baseSchema is a package const (db.go:252); DDL takes no bound arg and no caller text reaches it
+internal/db/db.go:ensureAuditRuleIndexes | v: stmt is each element of auditRuleIndexes, a package var that is a literal list of CREATE INDEX texts (db.go:1084); DDL takes no bound arg and no caller text reaches it
+internal/db/db.go:execAll | p: the five callers (db.go:1006,1040,1069,1081,1228) pass splitStatements of a literal text; DDL takes no bound arg and no caller text reaches it
+internal/db/db.go:DB.execAudit | n: stmt.ExecContext(ctx, args...) runs a prepared stmt, so the checked argument is a bound value
+internal/db/operator_access_audit.go:DB.rotateOperatorAccess | p: operatorAccessCutQuery(where) puts where in a constant text; where is one of three package consts from the one caller, and the values are bound (the other two calls of this func have entries in sqlDynamicAllowlist, owaspguard_test.go)
+internal/resourceguard/pressure.go:Reader.readGPU | n: r.Exec runs the nvidia-smi command, it is not database/sql; the checked argument is a context
+internal/server/handlers_audit.go:auditUnseenCountRun | p: the two callers pass the consts auditUnseenCountSQL and auditUnseenCountFallbackSQL (handlers_audit.go:376,378), and the values are bound
+internal/server/handlers_misc.go:Router.miscPruneImportedRules | v: q is constant text plus a placeholders list made from strings.Repeat of "?,", one per seen id, and the ids are bound args
+internal/server/handlers_sleep_mode.go:Router.sleepModeBundleLive | v: q is constant text plus strings.Join of marks, every element of marks is the literal "?", and the ids are bound args
+internal/server/handlers_stats.go:statsScanGraphRows | p: the two callers pass the const statsGraphSelect plus constant fragments (handlers_stats.go:2634 adds " AND a.client = ?" with a bound value; audit_change_poller.go:76), and the values are bound
+internal/server/handlers_stats.go:statsSessionRuleBreakdown | p: db.AuditSessionRulesSQL(whereSQL) puts whereSQL between two package consts; whereSQL is db.AuditSessionWhereSQL, one of two constant strings, and the values are bound
+internal/server/hp_audit_attr.go:hpAuditLabelSignalRead | p: hpLabelSignalSQLText(n) is constant text plus a "?,?,?" list from hpPlaceholders(n), a strings.Repeat of "?,"; the client ids are bound args
+internal/server/hp_audit_attr.go:hpQueryAttrRowsSQL | p: hpAttrRowsSQLText(originExpr, n) is constant text plus a "?,?,?" list, originExpr is the literal "COALESCE(adapter_origin,'')" or "''" from the two callers (hp_audit_attr.go:205,207), and the values are bound
+internal/tokenstore/activity.go:loadSegments | v: ins.String() is the literal "INSERT INTO seg VALUES " plus one "(?,?,?,?,?)" per segment, joined with ","; every segment value is a bound arg
+internal/tokenstore/activity.go:queryActivity | p: the one caller passes activityQuerySQL, which formats int64 window values with %d and the package consts activityTokensExpr and activityParentExpr; no caller text reaches it
+internal/tokenstore/context_pct.go:Store.SessionContextPct | n: stmt is a prepared statement (PrepareContext of a literal), and the checked argument id is its bound value, not a query

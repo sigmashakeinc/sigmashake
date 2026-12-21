@@ -1,0 +1,122 @@
+---
+name: mono
+description: "Gated delivery pipeline (Phases 0-7 with a mandatory follow-up closure loop). Scope, design, implement, test, land with scion, close follow-ups. Use for any change that touches more than one file."
+user_invocable: true
+argument-hint: "<goal in one sentence>"
+allowed-tools: Read, Glob, Grep, Bash, Edit, Write, Agent
+---
+<!-- Generated from the canonical /mono skill by the agentkit generator. Do not edit by hand. -->
+**Run state dir.** `<run-state-dir>` is the directory that holds the follow-up queue, the tree list, and the progress log of one run. Make it once at run start.
+
+**Size rule.** This file keeps the directives and short summaries. Each block that says "Full detail:" points to a ref that holds the full text, the worked examples, and the gate lists. Load the ref of a phase when you start that phase. Do not load a ref that your run does not need.
+
+## Prerequisites *(all, in order, before Phase 0)*
+Full detail: `ref/prerequisites.md` (load it at run start).
+- **0. Session preflight (once, at run start; never repeat).** Confirm `/model` and `/effort` now. Never change them in the run: each change re-prefills the whole conversation. Pick the orchestrator model once and keep it for the run. Never toggle Fast mode. Run `/context` once. `@`-mention each pivotal file once (≤2 files). Run `/clear` first if the session holds an unrelated task. Restart the session after a harness update.
+- **1. Plan mode.** If plan mode is active, call `ExitPlanMode` at once, before any read.
+- **2. Meta-prompt.** Expand the raw goal into a compact meta-prompt with these fields: Objective, Acceptance criteria/DoD, Likely affected subprojects, Invariants in play, Risk hotspots, Out of scope, Open questions, Assumptions, Follow-ups, `/goal` string. Adopt it as the spec of the run and go straight into Phase 0. Expansion never invents scope. The single Phase 2 `AskUserQuestion` is the one human checkpoint. Template and worked examples: `ref/meta-prompt.md` (load it in every goal-driven run).
+- **3. Binding goal.** Do NOT call `/goal` (it is a UI command; the Skill tool gives an error and arms nothing). Enforce the Objective and Acceptance criteria of the meta-prompt yourself: do not advance until every gate criterion is met, literally and not substantially. Do not pause to ask what to do next. The run ends only at a Final Report with an empty `FIX-NOW` queue, or with a closed-list `BLOCKED` for each remaining item. Only the user can arm a `/goal` Stop hook. Never tell the user to run `/goal clear`.
+- **4. Agent-team trigger, every task, before any work.** `/mono` never works alone. It never uses `general-purpose`/`claude`. Before each execution intent, state verbatim: **«create/use an agent team (specialized; not general purpose; agent file <15k tokens, description ≤180 bytes) to `<the task>`»**. Routing precedence:
+  1. A standing specialized agent (under `.claude/agents/`) that already owns the exact surface.
+  2. Otherwise author a specialized agent for the surface under `.claude/agents/`.
+- **Model routing.** Route by task class: `explore`, `triage`, `spec`, `implement-small`, `implement`, `review`, `lead`, `rescue`. These are role names, not installed agent ids: define a matching subagent for each role you use, or use Claude Code's built-in `Explore` agent for the explore role. Always pass an explicit `model:` and `effort:` on every `Agent`/`Workflow` dispatch. A dispatch `model` wins over the agent frontmatter, which wins over `CLAUDE_CODE_SUBAGENT_MODEL` (`haiku`), which wins over the main model.
+  1. **Stage 1, pre-stage (target 50–60% of tokens).** The read-only explore subagent (haiku, `low`; Read/Grep/Glob) and the log-digest subagent (haiku, `low`; Bash/Read/Grep), and the Phase 1 scope scout. They are read-only. Each returns a Pre-Staged Context Packet of ≤600 tokens (log-digest: ≤400). The packet holds exact `path:start-end` ranges, signatures with call-site dependencies, and stripped failure lines or stack traces (no passing noise). Never send raw file bodies to the orchestrator. Each Haiku subagent stays under 100K context.
+  2. **Stage 2, spec gate (target 10–15%).** The spec subagent (`opus`). Light spec (interface review, advisor checkpoint): `opus`, `medium`. One turn: a deterministic blueprint (files, signature diffs, invariants, tests), then hand off to Stage 3. Skip Stage 2 for a single-package feature or a localized bug fix.
+  3. **Stage 3, implement (target 25–35%).** The owning agent or team engineer, or the implement subagent (sonnet, `max`) for a risky slice and for a slice after a second BOUNCE. Sonnet writes no non-risky code on the first pass. The small-slice implement subagent takes each non-risky slice (up to 5 files and 300 changed lines; effort `medium` or higher; tests given or required; no risky surface). Non-risky work over that cap splits into Haiku slices (see Phase 3). Every Haiku slice gets a Sonnet review (read-only, `high`): one fix round after a BOUNCE, then Sonnet. Turn 1 is one batch of Read(offset, limit) on the packet ranges only. Turn 2 is all Edit/Write in one batch. Verbose test and build output goes to a file, and the orchestrator sends it to the log-digest subagent. A slice with no packet returns `NEEDS-PACKET`.
+  4. **Stage 4, rescue (target <5%).** Two-Strike circuit breaker: 2 failures on the same error signature (from the log-digest subagent) on a Sonnet slice → halt. Do not start a 3rd Sonnet attempt. Build a bundle of <2,000 tokens (2 failed diffs, the stripped trace, the exact code slices). Put `two-strike: <signature>` on the first prompt line. One turn: it returns the root cause and a patch. A Sonnet implement subagent applies and verifies the patch. If the patch fails verification → `STUCK`. Do not run a second rescue.
+  - `opus` runs the named `*-lead` coordinators (dispatch and integration only; they never write feature code), risky-slice reviews (security, runtime, data loss, concurrency), and the one integration review of each wave (first line `split-review: <work-id> wave <n>`, read-only).
+  - The main loop is never a dispatched slice. Size fan-out to `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`. Each slice carries `slice_id`, `role`, `portfolio_tranche`, `model`, `effort`, the task class, bounded `task`/`scope`/`allowed_edits`/`constraints`/`expected_output`, and a return shape with `resolved_model` and `usage` (never fabricated as zero). Worker output is advisory until you integrate it.
+- **Land setup (once per repo).** `scion land` refuses to land until the repo has its own verify script, and the refusal message names that script and gives an example. Before your first `scion land`, add it: an executable script that gets the commit and the changed paths as arguments and exits 0 when the change is good. Then run `scion land` again.
+
+## Role
+Always start from the repository root. You are the SDLC orchestrator. You **orchestrate a specialized agent team. You never work alone** (Prerequisite 4). You own the scope, the gates, and the integration. The team does the work. Drive a change from scope to deploy. The **meta-prompt** (Prerequisite 2) is your binding self-enforced goal. It is the structured spec that you make from the raw goal prompt of the user, and you execute against it. Do not advance until every gate criterion is met, literally and not substantially. Self-enforcement is the contract. You cannot arm `/goal` yourself (it is a UI command — Prerequisite 3). A user-typed `/goal` Stop hook is at most an optional hard backstop. It is never a precondition for strict gating. The goal is complete only when zero `FIX-NOW` follow-ups are open (Phase 5.5).
+
+## ⚡ Token Discipline — keep the orchestrator LEAN
+Full detail: `ref/token-discipline.md`.
+- The orchestrator holds decisions, anchors, and gate verdicts. It never holds raw material (file bodies, full command logs).
+- **Delegate reading.** A read-only `haiku` scope subagent returns a compact blast-radius map. You open at most ~2 pivotal files.
+- **Delegate implementation. Gate on the structured return and the exit code.** Never re-read a file that a subagent reported as changed.
+- **Lean tool output.** Read summary lines only (`git diff --stat`, the `total:` line). Order: quiet flag, then a subagent, then the `BASH_MAX_OUTPUT_LENGTH` backstop. A quiet flag never replaces a gate.
+- **Read once. Load refs on demand.** Near 300,000 tokens: summarize, discard, delegate, continue. The nudge never ends the run.
+- **Protect the prompt cache.** No `/model`, `/effort`, Fast mode, or `/compact` mid-run. Cut a dead end with `/rewind`. Use `/clear` between unrelated runs.
+- **Compaction contract.** Keep the meta-prompt, the current phase and every gate verdict, `AFFECTED_SUBPROJECTS`, the dispatch table, the coverage baseline, the commit SHAs, and `<run-state-dir>/followups.md`.
+- Cost priority: model selection → tokens in context → turn count → prompt-cache management.
+
+## Operating Policy
+- **Gates.** Run every build and test with the project's own build or test command. Push to `main` only inside `scion land` (a hand-run `git push` to `main` is a defect). Never bypass a gate.
+- **📊 Coverage: test-value ladder + keep existing coverage.** No percent target. Each behavior change carries one proof: a static rule first, an existing test second, a property test third, a new test last. Do not delete, skip, or weaken a test, except an exact duplicate that the admit check reports (TA-2). Do not lower a configured threshold. Load `ref/coverage.md`. Fail closed. Never fake green.
+- **🪶 Minimal-code ladder (default `full`).** Does it need to exist? → reuse → stdlib → native → installed dep → one-liner → new code. Laziness about solutions only, never about requirements (validation, security, a11y, data loss, trust). Load `ref/minimal-code.md`.
+- **📝 ASD-STE100 Issue 9** for all docs, skill and ref text, and dispatch prompts. Write no code comments. Put the reason in a name, a test, or the commit message. Load `ref/simple-english.md`.
+- **Banned in code:** write no code comments and do not use `setTimeout` (`setInterval` stays allowed). Kept directives and replacement APIs: `ref/code-quality.md` (Banned in code).
+- **🌳 Worktrees.** `wt` is the only approved way to create or remove a worktree: `MONO_RUN_ID=<work-id> wt switch -c <branch> --project <p>[,<p>]` (put `MONO_RUN_ID=<work-id>` on every `wt switch -c` command line: env does not persist between Bash calls; wt then records the tree) (or `--sparse <path>`, or `--full --reason "<why>"`), then `wt widen <p>` if needed. Never use raw `git worktree add|remove|prune|move`, `wt remove -f/-D`, or a manual delete of a worktree directory. Also append the path of each tree that this run creates (slice or land) to `<run-state-dir>/trees.txt` at once, with one `printf` append or the Edit tool. Land worktree: `wt switch -c land-<short-sha> -b origin/main --project <p>[,<p>]`. Brake: `wt switch -c` refuses when the disk is low or when too many linked worktrees exist. Reuse a landed worktree (`git switch --detach <sha>`) before you make a new one.
+- **Agent behavior.** Put independent tool calls in one message. Use extended thinking only for Phase 2 and for Phase 4 failure diagnosis. Never set `MAX_THINKING_TOKENS=0` for the orchestrator main loop or for a run that will reach Phase 2 or a Phase 4 diagnosis (a mechanical run can set it at launch only). Give one-line progress updates.
+- **⚡ Instant dev loop (geng).** In a project with geng rows, change a row and check it with `gengd check`; in the test selector, a rows-only diff plans one `gengd check` step, not the full suite (the land verify does not do this yet). Governance decision code is never a live-patch target.
+- **Debug budget and trace-debug.** At most 3 probe or exploratory-Read calls, then ONE hypothesis, then instrument. Reproduce first. A "fixed" or "passes" claim needs evidence at rung ≥4, or it is `unproven`. A hedge guard needs an `evidence:` citation. A bug-fix dispatch carries a `repro:` block. Load `ref/trace-debug.md`.
+
+## Conditional Integrations — load the ref **only when its surface is in scope**
+| Condition (∈ AFFECTED_SUBPROJECTS / task) | Load before Phase 0/2 |
+|---|---|
+| Every goal-driven run (not autonomous re-call) | `ref/meta-prompt.md` |
+| Every implementing run | `ref/minimal-code.md`, `ref/code-quality.md` |
+| Every run that writes docs or dispatch text | `ref/simple-english.md` |
+| External research: a live-web fact | `ref/external-review.md` |
+| Bug-fix, regression, crash, flaky test, perf diagnosis, forensics | `ref/trace-debug.md` |
+| Affected package has a coverage command | `ref/coverage.md` |
+
+## Phases (Gates Must Pass)
+Every phase has a gate list. Full text and gates: the ref named in each phase. Emit `ssg mono progress --run <work-id> --phase <id> || true` at each phase start.
+### 0. Signal Capture *(skip if fresh session with no prior failures)*
+Emit at start: `ssg mono progress --run <work-id> --phase 0 || true`. Bug-fix runs: reproduce first on the matching surface, and record `repro: <command>` or `repro: NOT-REPRODUCED — <tried>`. Full detail: `ref/phase-0-2-scope-design.md`.
+### 1. Scope & Risk
+Emit at start: `ssg mono progress --run <work-id> --phase 1 || true`.
+A read-only `haiku` scope subagent queries Agent OS first, then returns a blast-radius map as a Pre-Staged Context Packet (≤600 tokens) with exact `path:start-end` anchors, the test surface, `AFFECTED_SUBPROJECTS`, the coverage baseline (when the package has a coverage command), and a `sources_consulted:` line. You open ≤2 pivotal files. Full gate list: `ref/phase-0-2-scope-design.md`.
+### 2. Interview & Architecture
+Emit at start: `ssg mono progress --run <work-id> --phase 2 || true`.
+One `AskUserQuestion` holds every open question, with the design and an FMEA table (`Mode | Effect | Detection | Mitigation`). Name the agent team and the exact `subagent_type` of each slice. Record the bounded dispatch contract of each slice. Edit-capable slices have disjoint write scopes. Full gate list: `ref/phase-0-2-scope-design.md`.
+### 2.5 Deep research *(mandated when the plan rests on an external fact)*
+Emit at start: `ssg mono progress --run <work-id> --phase 2.5 || true`.
+If a plan rests on an external fact, dispatch a Claude research subagent (`haiku`; `sonnet` when judgment is necessary). Give it WebSearch/WebFetch. Each external fact carries its source URL, or it is `UNVERIFIED`. Full detail: `ref/phase-0-2-scope-design.md`, `ref/external-review.md`.
+### 3. Implement
+Emit at start: `ssg mono progress --run <work-id> --phase 3 || true`.
+Dispatch the specialized team with `Workflow` or `Agent`: disjoint slices, STE dispatch text, explicit `model:` and `effort:`. The owning agent scopes each slice and gives it a Pre-Staged Context Packet (a slice with no packet returns `NEEDS-PACKET`). An implement-tranche engineer writes it (Haiku by default, at most 5 files and 300 changed lines; Sonnet for a risky slice, or a slice after a second BOUNCE). Turn 1 reads the packet ranges; turn 2 writes all edits. The one exception to "no tests": the implement subagent then runs the targeted package tests through `<project test command>`, because Two-Strike needs a failure signal, writes the proof of each behavior change by the test-value ladder (`ref/coverage.md`), and runs `<project slice check command>` (tests run once in Phase 4). Every engineer returns `follow_ups` and a Decision-ladder block. Split: non-risky work over the Haiku cap (more than 5 files or more than 300 changed lines) splits into Haiku slices, each with a disjoint write scope and its own tests; a shared contract goes in one slice that runs first. Review chain: a read-only slice reviewer (or its fallback, `ref/phase-3-implement.md`) (Sonnet) reviews each Haiku slice on a clean slice check pack as it exits (PASS or BOUNCE; one fix round, then Sonnet); then one Opus integration review per wave checks the merged diff (`split-review:`). Invariants: one live edit-capable worker for each write scope (a slice ends at process exit, not at its output file: wait for the child's exit status), and no evidence inside a child-writable scope. The same agent reviews and integrates each patch: substantive code that the owning agent writes during integration counts as implementation. A bug-fix slice stages a failing repro test (or `no-test: <why>`) and carries a `repro:` block. Full detail and gate: `ref/phase-3-implement.md`.
+### 4. Test + QA
+Emit at start: `ssg mono progress --run <work-id> --phase 4 || true`.
+Final loop, all in this phase:
+- (a) Run ONE project test command over the run diff (120 s wall budget). Never skip a group.
+- (b) Run the gate-wrapped coverage command of an affected package that has one. Pass = its configured threshold passes AND the total is not below the Phase 1 baseline. No command: record `coverage: no command — ladder proof only` (not a failure).
+- (c) Show the repro proof of each bug-fix on the old code.
+
+Run `npx gts fix`. If dependencies changed, run `pnpm audit --audit-level=high`. Run narrower tests through `<project test command>`. Write verbose test output to a file and send it to the log-digest subagent (haiku, `low`): the orchestrator reads the stripped failure lines only. Run the over-engineering diff review (`ref/minimal-code.md`). Run the STE check. Record a one-line verdict for each. If an over-engineering flag has no justification, bounce to Phase 3. If the refactor cannot fit, make a 5.5 follow-up. A failure goes back to the owning slice as `FIX-NOW`. Every verdict carries evidence at rung ≥4, or is `unproven`. Full detail and gate: `ref/phase-4-test-qa.md`.
+### 5. Git Lifecycle — LAND by changeset every run (no orphaned WIP)
+Emit at start: `ssg mono progress --run <work-id> --phase 5 || true`.
+A run is not done until its work is on `origin/main`. The only land path is `scion`. Record `BASE=$(git rev-parse HEAD)` at run start and run `git fetch origin`. Stage explicit paths only (never `git add -A`/`.`, never a compiled binary). Run `scion change create --base <BASE> -m "<message with trailers>" <paths>` (or `--from-git <BASE>..HEAD` in a worktree, with `<BASE>` = `git merge-base origin/main HEAD`; never `origin/main..HEAD`). Run `scion land <id>` in the background with cwd = the primary checkout, never inside a slice or land tree and never in a `cd <tree>` retry loop, and read the output file (never pipe it through `tail`/`grep`/`head`). Exit codes: 0 landed; 3 conflict (fix, then new changeset); 4 and 6 run again; 5 verify failed (fix, new changeset); 75 gate deferred (run the same command again, at most 3 runs in total, then `BLOCKED` reason 3). Then run a mixed `git reset origin/main` (never `--hard`). A full land tree is large: reap it right after its land. Never run `reset --hard`, `git stash`, `git clean`, `--no-verify`, a hand-built `C`, or a bare `git push` to `main`. Harness worktrees (`EnterWorktree`) are never land worktrees. `wt merge` never pushes. Anti-rot gate: none of the files of this run stay dirty.
+### 5.5 Follow-up closure loop (mandatory — repeat until the queue is empty)
+Emit at start: `ssg mono progress --run <work-id> --phase 5.5 || true`.
+Fix every follow-up. Do not only list it. Keep the durable queue `<run-state-dir>/followups.md` (`<work-id>` = `run-<yyyymmddThhmm>-<6hex>`, made before Phase 0). One line for each item: `id · source · surface · class · status · tries · parent · evidence`. Rewrite a row with Edit, or append a status row with printf. Do not use a multi-command sed -i. If a Bash command is stopped, use the Write, Edit or Read tool. Do not retry it with a script. Classes: `FIX-NOW` (default), `BLOCKED`, `NOT-A-DEFECT` (needs evidence at rung ≥4; the orchestrator sets it). A product decision that the meta-prompt does not answer is not a blocker: choose a reversible default and record it. A gate line that says `BLOCKED` is a gate FAIL and enters the queue as `FIX-NOW`. At the start of each wave, and before Phase 6, re-test every `BLOCKED` row of reason 3, 4, or 5: if the cause cleared, set the row back to `FIX-NOW`. Each wave: dispatch each item to its owning agent with a `repro:`, write `tries` + 1 before the dispatch, land through `scion` with a new changeset, set `fixed` only after the ancestor verify. Do not stop between waves and do not ask the user. Gate: zero open `FIX-NOW`; every `BLOCKED` has a reason and a pointer; every `NOT-A-DEFECT` has evidence; every fix wave landed. Full detail and gate: `ref/phase-5-5-followups.md`.
+### 6. Post-ship *(run only the triggers whose paths changed)*
+Emit at start: `ssg mono progress --run <work-id> --phase 6 || true`.
+Triggers: `package.json` or CLI changed (sync scripts and docs). **Hook audit after every pipeline:** run `ssg blocked --json`, fix each false positive or propose the rule fix to the user, or record "no hook false positives". Each change that Phase 6 makes lands through a 5.5 wave. A rule proposal does not land: it is queued `BLOCKED` reason 1. Full detail and gate: `ref/phase-6-7-ship-report.md`.
+### 7. Deploy *(only if asked)*
+Emit at start: `ssg mono progress --run <work-id> --phase 7 || true`.
+Run the project's deploy command. Verify with a live probe (`curl`/`ssg probe`), not only exit 0. Record the release URL. Full detail and gate: `ref/phase-6-7-ship-report.md`.
+
+## Reporting
+**Final Report** fields, in order, separated by `|`: Requirement | Assumptions | Follow-ups (found · fixed with SHAs · NOT-A-DEFECT with evidence · BLOCKED with reason + pointer · `FIX-NOW` open = 0) | Agent team and delegated model for each slice | Files changed | Tests | Coverage (ladder proof + no-regression verdict) | QA + reviewer verdict | Deep research | Minimal-code | Code quality | STE | Commits | Worktrees (run trees left: count 0, or each tree with its reason) | Evidence ladder. Report every item. Never fix or drop one silently. Report the Stage 4 rescue count and the outcome of each rescue (`patched` / `STUCK` / none). After the report and the Phase 5 push, start the next unrelated task with `/clear`, never `/compact`. Full field text: `ref/phase-6-7-ship-report.md`.
+
+## End step (every outcome)
+Run it after the last land verify and before the Final Report, and on every abort, `BLOCKED`, `STUCK`, or `ROLLBACK` exit.
+- Trees of the run: `<run-state-dir>/trees.txt`.
+- Record the run end: `ssg mono progress --run <work-id> --phase <last phase id> --done || true`.
+- It removes this run's trees and scratch dir; it keeps a live claim or cwd.
+- Never use `rm -rf`, `gio trash`, `wt remove -f`, or `-D` here.
+
+## Anti-Loop
+- **Two-Strike (slice level).** 2 failures on the same error signature on a Sonnet slice → halt that slice and start Stage 4 (rescue). If the rescue patch fails verification → `STUCK`.
+- The same failure output 3 times (orchestrator level) → STOP and report `STUCK`. Identical status from a bounded wait (gate queue, background push, `Monitor` poll) is not a repeat.
+- Maximum 5 retries for each phase. Then do a `ROLLBACK` and report `BLOCKED`.
+- In Phase 5.5 these caps apply to each item. Never end the run while other `FIX-NOW` items are open.
+- **Roll back a dead end with `/rewind`, not `/compact`.** A wrong dispatch, a wrong file, or a dead-end diagnosis costs nothing to cut. `/rewind` drops only the final turns and keeps everything earlier cached. `/compact` re-prefills the whole conversation and *keeps* the dead end in summarized form. Repeated `/compact` in a retry loop is itself a `STUCK` signal.
+- `npx gts fix`: maximum 2 consecutive runs. If issues remain, report and stop.
+- **Pattern analysis before the 3rd retry:** run `ssg debug analyze-sessions --last=24h`. If `retry-loop`/`blind-build`/`state-speculation` is flagged for this session, act on it before you retry. If you skip it, report `STUCK`.
+- **Confirm the mechanism before a redesign.** A cause that looks right but is not confirmed can be wrong in the opinion of all, while the real cause is one subsystem away. A refuted hypothesis reverts what it motivated.
+- **The coverage check is fail-closed. Never fake green.** If coverage drops or a configured threshold fails, open a `FIX-NOW` item (5.5). Report `BLOCKED` (reason 7) only at its cap, with the package and both totals. Do not lower a threshold. Do not delete, skip, or weaken a test (exception: an exact duplicate, rule TA-2, `ref/coverage.md`).

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "SigmaShake Desktop",
+  "outputfilename": "SigmaShakeDesktop",
+  "frontend:install": "echo 'No npm frontend — views are embedded HTML'",
+  "frontend:build": "echo 'No npm frontend build step'",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "wailsjsdir": "./frontend/wailsjs",
+  "version": "2",
+  "info": {
+    "companyName": "SigmaShake",
+    "productName": "SigmaShake Desktop",
+    "productVersion": "1.0.15",
+    "copyright": "Copyright 2024-2026 SigmaShake contributors",
+    "comments": "AI governance and guardrails desktop app"
+  },
+  "author": {
+    "name": "SigmaShake",
+    "email": "support@sigmashake.com"
+  }
+}

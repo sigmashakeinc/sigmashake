@@ -1,0 +1,44 @@
+rule ask-drop-table {
+  enabled true
+  priority 95
+  severity error
+  ASK execution
+  IF command REGEX "\b[Dd][Rr][Oo][Pp]\s+[Tt][Aa][Bb][Ll][Ee]\b"
+  MESSAGE "A table-drop command was detected. RISK: it deletes the table and every row in it. FIX: confirm the target environment and that a backup exists."
+  PROMPT "Which database and table are dropped? Is a backup available?"
+}
+
+rule ask-drop-database {
+  enabled true
+  priority 100
+  severity error
+  ASK execution
+  IF command REGEX "\b[Dd][Rr][Oo][Pp]\s+([Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee]|[Ss][Cc][Hh][Ee][Mm][Aa])\b"
+  MESSAGE "A database-drop or schema-drop command was detected. RISK: it deletes the whole database or schema. FIX: confirm the target is a dev database and that a backup exists."
+  PROMPT "Which database or schema is dropped? Is a backup available?"
+}
+
+rule ask-truncate-table {
+  enabled true
+  priority 90
+  severity warning
+  ASK execution
+  IF command REGEX "\b[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee]\s+([Tt][Aa][Bb][Ll][Ee]|[Oo][Nn][Ll][Yy])\b"
+  MESSAGE "A truncate command was detected. RISK: it deletes every row in the table. FIX: confirm the target table and that a backup exists."
+  PROMPT "Which table is truncated? Is a backup available?"
+}
+
+rule ask-migration-reset {
+  enabled true
+  priority 95
+  severity error
+  ASK execution
+  IF command CONTAINS "prisma migrate reset"
+  OR command CONTAINS "prisma db push"
+  OR command CONTAINS "drizzle-kit push"
+  OR command CONTAINS "drizzle-kit drop"
+  OR command CONTAINS "sequelize db:drop"
+  OR command CONTAINS "typeorm schema:drop"
+  MESSAGE "A destructive migration command was detected. RISK: a reset drops the database. A push can drop columns. FIX: run it on a dev database only and review the diff first."
+  PROMPT "Which database does this target? Did you review the diff?"
+}

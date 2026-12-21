@@ -1,0 +1,338 @@
+/*
+ * sigmashake-worktrees read-only page.
+ * It sits in the ss-app shell. Every color comes from tokens.css. There is no color literal here.
+ * Dark is the default theme. The OS setting does not change the theme.
+ * Red is a fill, never text. A status always has a word with it. A color is never the only cue.
+ */
+
+/* Local names map to the shared --ss-* tokens. The theme comes from tokens.css. */
+:root {
+  --ok-fill: var(--ss-presence-online);
+  --warn-fill: var(--ss-presence-idle);
+  --busy-fill: var(--ss-presence-dnd);
+  --off-fill: var(--ss-presence-offline);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ss-bg-main);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-ui);
+}
+
+a {
+  color: var(--ss-text-link);
+  text-decoration: underline;
+}
+
+code {
+  font-family: var(--ss-font-mono);
+}
+
+/* Author rules below set display on some elements. The hidden attribute must still win. */
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Sidebar: scan summary ─────────────────────────────────────────────────── */
+
+.summary-block {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ss-border-subtle);
+}
+
+.summary-heading {
+  margin: 0 0 6px;
+  font-size: var(--ss-section-fs);
+  font-weight: var(--ss-section-fw);
+  letter-spacing: var(--ss-section-ls);
+  color: var(--ss-text-muted);
+  text-transform: uppercase;
+}
+
+.summary-line {
+  margin: 4px 0;
+  font-size: var(--ss-fs-xs);
+  color: var(--ss-text-normal);
+  overflow-wrap: anywhere;
+}
+
+.mode-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-pill);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  color: var(--ss-text-normal);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: var(--ss-fs-xs);
+}
+
+.counts dt {
+  color: var(--ss-text-muted);
+}
+
+.counts dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--ss-font-mono);
+}
+
+/* ── Header and status ─────────────────────────────────────────────────────── */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--ss-radius-pill);
+  background: var(--ss-bg-selected);
+  color: var(--ss-text-normal);
+  font-size: var(--ss-fs-xs);
+}
+
+.status-pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn-fill);
+}
+
+.status-pill[data-status="online"]::before {
+  background: var(--ok-fill);
+}
+
+.status-pill[data-status="offline"]::before {
+  background: var(--busy-fill);
+}
+
+/* ── Notices ───────────────────────────────────────────────────────────────── */
+
+.notice {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-lg);
+  background: var(--ss-bg-floating);
+  color: var(--ss-text-normal);
+}
+
+.notice-title {
+  margin: 0 0 6px;
+  font-size: var(--ss-fs-md);
+  font-weight: 600;
+}
+
+.notice p {
+  margin: 4px 0;
+  font-size: var(--ss-fs-sm);
+}
+
+.notice-sub {
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+
+.notice-inline {
+  color: var(--ss-text-normal);
+  font-weight: 600;
+}
+
+/* ── Table panel ───────────────────────────────────────────────────────────── */
+
+.dash {
+  display: block;
+}
+
+.panel {
+  padding: 14px 16px;
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-lg);
+  background: var(--ss-bg-main);
+}
+
+.panel-title {
+  margin: 0 0 4px;
+  font-size: var(--ss-fs-md);
+  font-weight: 600;
+}
+
+.panel-note {
+  margin: 0 0 12px;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.filter-btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-pill);
+  background: var(--ss-bg-input);
+  color: var(--ss-text-normal);
+  font: inherit;
+  font-size: var(--ss-fs-xs);
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  background: var(--ss-bg-hover);
+}
+
+/* The pressed state uses a bold weight and a border. The fill alone does not show it. */
+.filter-btn[aria-pressed="true"] {
+  background: var(--ss-bg-selected);
+  border-width: 2px;
+  font-weight: 700;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.wt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ss-fs-xs);
+}
+
+.wt-table caption {
+  padding: 0 0 8px;
+  text-align: left;
+  color: var(--ss-text-muted);
+}
+
+.wt-table th,
+.wt-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ss-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.wt-table thead th {
+  color: var(--ss-text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wt-table tbody th {
+  font-weight: 400;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+.wt-table tbody tr:hover {
+  background: var(--ss-bg-hover);
+}
+
+.cell-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.empty-cell {
+  color: var(--ss-text-muted);
+  font-style: italic;
+  text-align: center;
+}
+
+/* ── Content width and narrow screens ──────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .ss-app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "search"
+      "sidebar"
+      "main";
+  }
+
+  .ss-rail {
+    display: none;
+  }
+}
+
+/* ── Embedded in the dashboard shell ───────────────────────────────────────── */
+
+/* The host sets data-ss-embedded on html when this page is in a frame.
+ * The host shows the rail. This page hides its own rail and user panel.
+ * The channel sidebar stays. It holds the scan summary.
+ * The grid areas follow the shell pattern, minus "rail". The "search" row
+ * has no content here, so it has no height. */
+@media (min-width: 901px) {
+  html[data-ss-embedded] .ss-app {
+    grid-template-columns: var(--ss-shell-sidebar-w) minmax(0, 1fr);
+    grid-template-areas:
+      "search search"
+      "sidebar main";
+  }
+}
+
+/* The shell drawer puts the sidebar next to the rail. The rail is hidden here,
+ * so the sidebar goes to the left edge. The page hides its rail at 900px and
+ * below even when it is not embedded, so the plain rule is needed as well. */
+@media (max-width: 767px) {
+  html[data-ss-embedded] .ss-sidebar {
+    left: 0;
+  }
+
+  .ss-sidebar {
+    left: 0;
+  }
+}
+
+html[data-ss-embedded] .ss-rail,
+html[data-ss-embedded] .ss-userpanel {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

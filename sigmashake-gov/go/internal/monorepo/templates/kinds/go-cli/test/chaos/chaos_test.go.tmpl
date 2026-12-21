@@ -1,0 +1,53 @@
+package chaos
+
+import (
+	"bytes"
+	"math/rand"
+	"strings"
+	"testing"
+
+	"{{.Project.Module}}/internal/app"
+)
+
+var pieces = []string{
+	"", " ", "--version", "hello", "HELLO", "-", "--", "---version", "\x00", "\xff\xfe", "\u202e", "%s%s%n",
+	"../../outside", "'; echo x; '", "$(id)", "`id`", "\n", "\r\n", strings.Repeat("a", 100000),
+}
+
+func TestHostileArgumentsNeverPanic(t *testing.T) {
+	rng := rand.New(rand.NewSource(20260101))
+	for i := 0; i < 500; i++ {
+		args := make([]string, rng.Intn(6))
+		for j := range args {
+			args[j] = pieces[rng.Intn(len(pieces))]
+		}
+		var out, errb bytes.Buffer
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					t.Fatalf("Run panicked on %q: %v", args, r)
+				}
+			}()
+			code := app.Run(args, &out, &errb)
+			if code != 0 && code != 2 {
+				t.Fatalf("Run(%q) returned %d. Only 0 and 2 are allowed.", args, code)
+			}
+		}()
+	}
+}
+
+func TestOutputStaysSmallForHugeArguments(t *testing.T) {
+	var out, errb bytes.Buffer
+	huge := strings.Repeat("x", 1<<20)
+	app.Run([]string{huge}, &out, &errb)
+	if out.Len() > 2<<20 || errb.Len() > 2<<20 {
+		t.Fatalf("output grew to %d and %d bytes for a 1 MiB argument", out.Len(), errb.Len())
+	}
+}
+
+func TestStdoutAndStderrMayShareOneBuffer(t *testing.T) {
+	var shared bytes.Buffer
+	if code := app.Run([]string{"--version"}, &shared, &shared); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+}

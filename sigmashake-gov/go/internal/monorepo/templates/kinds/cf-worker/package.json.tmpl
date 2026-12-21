@@ -1,0 +1,16 @@
+{
+  "name": "{{.Project.Slug}}",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "coverage": "bun test --coverage",
+    "test:chaos": "bun test test/chaos"
+  }
+}

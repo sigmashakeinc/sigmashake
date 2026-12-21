@@ -1,0 +1,1389 @@
+/*
+ * sigmashake-traffic dashboard.
+ * It sits in the ss-app shell. Every color comes from tokens.css. There is no color literal here.
+ * Dark is the default theme. The OS setting does not change the theme.
+ * Red is a fill, never text. Text on a fill is --on-fill (black).
+ * A status always has a shape or a word with it. A color is never the only cue.
+ */
+
+/* Local names map to the shared --ss-* tokens. The theme comes from tokens.css. */
+:root {
+  --ok-fill: var(--ss-presence-online);
+  --warn-fill: var(--ss-presence-idle);
+  --bad-fill: var(--ss-accent);
+  --busy-fill: var(--ss-presence-dnd);
+  --on-fill: var(--ss-text-on-accent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ss-bg-main);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-ui);
+}
+
+a {
+  color: var(--ss-text-link);
+  text-decoration: underline;
+}
+code {
+  font-family: var(--ss-font-mono);
+}
+
+/* Author rules below set display on some elements. The hidden attribute must still win. */
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.empty-msg {
+  margin: 0;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+  font-style: italic;
+}
+
+/* ── Header: connection pill ── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-pill);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+
+/* The mark has a shape per state: circle live, triangle in a fallback, ring unknown, square offline. */
+.status-pill::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--ss-presence-offline);
+  border-radius: 50%;
+}
+.status-pill[data-status="live"]::before {
+  background: var(--ok-fill);
+}
+.status-pill[data-status="polling"]::before,
+.status-pill[data-status="reconnecting"]::before {
+  background: var(--warn-fill);
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.status-pill[data-status="connecting"]::before {
+  background: transparent;
+  border: 2px solid var(--ss-presence-offline);
+}
+.status-pill[data-status="offline"]::before {
+  background: var(--busy-fill);
+  border-radius: 1px;
+}
+
+/* ── Notices: daemon offline, no gate on this host ── */
+.notice {
+  max-width: 760px;
+  margin: 12px 16px 0;
+  padding: 12px 16px;
+  background: var(--ss-bg-floating);
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-md);
+  color: var(--ss-text-normal);
+  font-size: var(--ss-fs-sm);
+  line-height: 1.4;
+}
+.notice p {
+  margin: 4px 0;
+}
+.notice-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--ss-text-header);
+  font-size: var(--ss-fs-md);
+  font-weight: 700;
+}
+.notice code {
+  padding: 1px 6px;
+  background: var(--ss-bg-input);
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-xs);
+}
+.notice-sub {
+  margin-left: 8px;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+.cmd-list {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Layout ── */
+.dash {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas:
+    "build build build test  test  test  push  push  push  ainhd ainhd ainhd"
+    "road  road  road  road  road  road  road  road  road  road  road  road"
+    "hold  hold  hold  hold  queue queue queue queue sigs  sigs  sigs  sigs"
+    "kpi   kpi   kpi   kpi   kpi   kpi   kpi   kpi   kpi   kpi   kpi   kpi"
+    "thru  thru  thru  thru  thru  whist whist whist whist dhist dhist dhist"
+    "hist  hist  hist  hist  hist  topc  topc  topc  topc  conc  conc  conc";
+  gap: 12px;
+  width: 100%;
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 12px 16px 8px;
+}
+
+#build-gate-panel {
+  grid-area: build;
+}
+#test-gate-panel {
+  grid-area: test;
+}
+#push-gate-panel {
+  grid-area: push;
+}
+#road-panel {
+  grid-area: road;
+}
+#ai-native-header-panel {
+  grid-area: ainhd;
+}
+#holders-panel {
+  grid-area: hold;
+}
+#queue-panel {
+  grid-area: queue;
+}
+#ai-native-panel {
+  grid-area: sigs;
+}
+#kpi-panel {
+  grid-area: kpi;
+}
+#throughput-panel {
+  grid-area: thru;
+}
+#wait-hist-panel {
+  grid-area: whist;
+}
+#dur-hist-panel {
+  grid-area: dhist;
+}
+#history-panel {
+  grid-area: hist;
+}
+#top-commands-panel {
+  grid-area: topc;
+}
+#conc-push-panel {
+  grid-area: conc;
+}
+#services-panel,
+#cloud-panel,
+#docker-panel {
+  grid-column: 1 / -1;
+}
+
+/* Per-service slots: one table per lane, side by side when the width allows. */
+.services-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.services-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+#services-note {
+  margin: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--ss-bg-floating);
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-md);
+  scroll-margin-top: 8px;
+}
+
+.panel h2 {
+  margin: 0;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-section-fs);
+  font-weight: var(--ss-section-fw);
+  letter-spacing: var(--ss-section-ls);
+  text-transform: uppercase;
+}
+
+.panel-sub {
+  margin: 0;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The mark for the panel that a nav item jumped to. It is static: a timer in app.js clears it. */
+.panel-highlight {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Traffic light ── */
+.gate-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.gate-caption {
+  white-space: nowrap;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-section-fs);
+  font-weight: var(--ss-section-fw);
+  letter-spacing: var(--ss-section-ls);
+  text-transform: uppercase;
+}
+.gate-caption-sub {
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+
+.tl-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.traffic-light {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--ss-bg-input);
+  border: 2px solid var(--ss-border-strong);
+  border-radius: 36px;
+}
+
+/* An unlit lamp is dim. A lit lamp is full and has a ring. The word beside the light says the state. */
+.light {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  opacity: 0.2;
+  transition: opacity var(--ss-dur) var(--ss-ease);
+}
+.light.red {
+  background: var(--busy-fill);
+}
+.light.green {
+  background: var(--ok-fill);
+}
+
+.traffic-light.busy .light.red,
+.traffic-light.idle .light.green {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--ss-text-header);
+}
+
+.light-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.light-text {
+  color: var(--ss-text-header);
+  font-size: var(--ss-fs-lg);
+  font-weight: 700;
+}
+.traffic-light.stale + .light-legend .light-text {
+  color: var(--ss-text-muted);
+}
+.slots-text {
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* ── Badges. They reuse .ss-badge. The word is the state; the fill is the second cue. ── */
+.ss-badge {
+  height: auto;
+  padding: 1px 7px;
+  font-family: var(--ss-font-mono);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.ss-badge.badge-green {
+  background: var(--ok-fill);
+}
+.ss-badge.badge-amber {
+  background: var(--warn-fill);
+}
+.ss-badge.badge-red {
+  background: var(--bad-fill);
+  color: var(--on-fill);
+}
+.ss-badge.badge-blue,
+.ss-badge.badge-dim,
+.ss-badge.badge-neutral {
+  background: var(--ss-bg-hover);
+  border: 1px solid var(--ss-border-strong);
+  color: var(--ss-text-muted);
+}
+
+/* ── Holder and waiter cards ── */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/*
+ * A list that can scroll shows that it can. Two cues work in every browser:
+ * a thin scroll bar that stays visible, and a shadow at the edge that has more content.
+ * The shadow comes from two "local" layers that cover it at the ends of the list.
+ */
+.scroll-cue {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ss-border-strong) transparent;
+  background:
+    linear-gradient(var(--ss-bg-floating) 30%, transparent) top / 100% 24px no-repeat local,
+    linear-gradient(transparent, var(--ss-bg-floating) 70%) bottom / 100% 24px no-repeat local,
+    linear-gradient(var(--ss-border-strong), transparent) top / 100% 8px no-repeat scroll,
+    linear-gradient(transparent, var(--ss-border-strong)) bottom / 100% 8px no-repeat scroll;
+}
+@supports not (scrollbar-color: auto) {
+  .scroll-cue::-webkit-scrollbar {
+    width: 8px;
+  }
+  .scroll-cue::-webkit-scrollbar-thumb {
+    background: var(--ss-border-strong);
+    border-radius: var(--ss-radius-pill);
+  }
+}
+
+/* The two list panels (Current Holder, Waiting Queue) hold one group for each gate. */
+.gate-lists {
+  flex: 1 1 auto;
+  gap: 12px;
+  max-height: 440px;
+  padding-right: 6px;
+}
+.gate-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gate-group-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ss-text-header);
+  font-size: var(--ss-section-fs);
+  font-weight: var(--ss-section-fw);
+  letter-spacing: var(--ss-section-ls);
+  text-transform: uppercase;
+}
+.gate-group-count {
+  padding: 0 6px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-pill);
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.gate-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.holder-card,
+.push-holder-card,
+.waiter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--ss-bg-input);
+  border: 1px solid var(--ss-border-subtle);
+  border-left: 4px solid var(--busy-fill);
+  border-radius: var(--ss-radius-sm);
+}
+.waiter-card {
+  border-left-color: var(--warn-fill);
+}
+
+.card-label {
+  color: var(--ss-text-header);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-sm);
+  font-weight: 600;
+  word-break: break-all;
+}
+.card-meta {
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+.card-meta span {
+  color: var(--ss-text-muted);
+}
+.card-meta abbr {
+  text-decoration: underline dotted;
+}
+
+/* ── Tables ── */
+.table-wrap {
+  min-height: 0;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ss-fs-xs);
+}
+.panel th {
+  position: sticky;
+  top: 0;
+  padding: 4px 10px 4px 0;
+  background: var(--ss-bg-floating);
+  border-bottom: 1px solid var(--ss-border-strong);
+  color: var(--ss-text-muted);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.panel td {
+  padding: 4px 10px 4px 0;
+  border-bottom: 1px solid var(--ss-border-subtle);
+  color: var(--ss-text-normal);
+  vertical-align: top;
+}
+.panel tr:last-child td {
+  border-bottom: 0;
+}
+.panel tbody tr:hover td {
+  background: var(--ss-bg-hover);
+}
+.cmd-label {
+  font-family: var(--ss-font-mono);
+  word-break: break-all;
+}
+
+/* ── AI-Native ── */
+.ain-score-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+.ain-score {
+  color: var(--ss-text-header);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ain-latency {
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+.ain-recommendation {
+  margin-top: 6px;
+  color: var(--ss-text-normal);
+  font-size: var(--ss-fs-sm);
+  line-height: 1.4;
+}
+.ain-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+
+/* All signals show. The panel grows with the list: no clip and no hidden scroll. */
+.ai-signals-list {
+  min-width: 0;
+}
+.ain-group-label {
+  margin: 6px 0 2px;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-section-fs);
+  font-weight: var(--ss-section-fw);
+  letter-spacing: var(--ss-section-ls);
+  text-transform: uppercase;
+}
+.ain-group-label:first-child {
+  margin-top: 0;
+}
+.ain-signal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: var(--ss-fs-sm);
+}
+.ain-signal-text {
+  flex: 1;
+  min-width: 0;
+}
+.ain-signal-label {
+  color: var(--ss-text-normal);
+}
+.ain-signal-rec {
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+.ain-signal-value {
+  max-width: 45%;
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* A signal state is a shape: circle ok, triangle warn, square missing, ring not applicable. */
+.ain-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+}
+.ain-dot-ok {
+  background: var(--ok-fill);
+  border-radius: 50%;
+}
+.ain-dot-warn {
+  background: var(--warn-fill);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.ain-dot-missing {
+  background: var(--busy-fill);
+  border-radius: 1px;
+}
+.ain-dot-na {
+  border: 2px solid var(--ss-presence-offline);
+  border-radius: 50%;
+}
+
+/* ── KPI strip, charts, concurrency ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
+}
+.kpi-card {
+  padding: 8px;
+  background: var(--ss-bg-input);
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-sm);
+  text-align: center;
+}
+.kpi-card.kpi-bad {
+  border-color: var(--bad-fill);
+}
+.kpi-val {
+  color: var(--ss-text-header);
+  font-size: var(--ss-fs-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-lbl {
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+
+.chart-container {
+  min-height: 90px;
+}
+.concurrency-panel {
+  font-size: var(--ss-fs-xs);
+}
+.conc-max {
+  margin-bottom: 4px;
+  color: var(--ss-text-normal);
+}
+
+/* ── Sessions view ── */
+#sessions-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 12px 16px 8px;
+}
+
+/* ── Bench view (F129). Tokens only. A chart has a text caption: color is never the only cue. ── */
+#bench-main {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 12px 16px 8px;
+}
+.bench-span-12 {
+  grid-column: 1 / -1;
+}
+.bench-span-4 {
+  grid-column: span 4;
+}
+.kpi-grid.bench-kpis {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+/* The table is normal page flow: it has no scroll box, so every row is reachable with the keyboard. */
+.bench-table-wrap {
+  max-height: none;
+  overflow-x: auto;
+}
+.panel td.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.spark-line {
+  fill: none;
+  stroke: var(--ss-interactive-normal);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.spark-area {
+  fill: var(--ss-bg-selected);
+  stroke: none;
+}
+.spark-dot {
+  fill: var(--ss-interactive-active);
+}
+.spark-axis {
+  stroke: var(--ss-border-strong);
+  stroke-width: 1;
+}
+.spark-text {
+  fill: var(--ss-text-muted);
+  font-size: 10px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--ss-bg-floating);
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-md);
+  color: var(--ss-text-normal);
+  font-size: var(--ss-fs-sm);
+}
+.banner-mark {
+  flex: none;
+  min-width: 20px;
+  background: var(--warn-fill);
+  border-radius: var(--ss-radius-pill);
+  color: var(--on-fill);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.sessions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.session-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+}
+.session-lane[data-any-active="true"] {
+  border-color: var(--ss-border-strong);
+  border-left: 4px solid var(--warn-fill);
+}
+.session-lane[data-unattributed="true"] {
+  border-style: dashed;
+}
+
+.session-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.session-id-chip {
+  padding: 1px 7px;
+  background: var(--ss-bg-input);
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-xs);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+.session-project {
+  color: var(--ss-text-header);
+  font-weight: 700;
+}
+.session-confidence {
+  padding: 0 7px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-pill);
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+.session-confidence[data-conf="high"] {
+  color: var(--ss-text-header);
+  font-weight: 700;
+}
+.session-confidence[data-conf="none"],
+.session-confidence[data-conf="unknown"] {
+  border-style: dashed;
+}
+.session-proc-count {
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+.session-cwd {
+  flex-basis: 100%;
+  overflow: hidden;
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 10px;
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-pill);
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+.gate-pill-name {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.gate-pill-label {
+  overflow: hidden;
+  max-width: 220px;
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gate-pill-secs {
+  color: var(--ss-text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The mark of an activity is a shape: ring idle, triangle waiting, square holding. */
+.gate-pill-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ss-presence-offline);
+  border-radius: 50%;
+}
+.gate-pill[data-activity="waiting"] {
+  border-color: var(--warn-fill);
+}
+.gate-pill[data-activity="waiting"] .gate-pill-dot {
+  background: var(--warn-fill);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.gate-pill[data-activity="holding"] {
+  border-color: var(--busy-fill);
+  border-width: 2px;
+}
+.gate-pill[data-activity="holding"] .gate-pill-dot {
+  background: var(--busy-fill);
+  border: 0;
+  border-radius: 1px;
+}
+
+.session-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ss-border-subtle);
+}
+.session-recent-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--ss-fs-xs);
+}
+.recent-gate-chip {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-xs);
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  text-transform: uppercase;
+}
+.recent-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The glyph and the number say the result: a check for exit 0, a cross for a failure. */
+.recent-rc {
+  flex: none;
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+}
+.recent-rc[data-ok="false"] {
+  color: var(--ss-text-header);
+  font-weight: 700;
+}
+.recent-time {
+  flex: none;
+  color: var(--ss-text-muted);
+}
+
+/* ── Docker panel ── */
+.docker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.card-head .ss-card-title {
+  margin: 0;
+}
+.detail-row {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--ss-border-subtle);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  overflow-wrap: anywhere;
+}
+.detail-row:last-child {
+  border-bottom: 0;
+}
+
+/* ── Footer and Vitals link ── */
+.page-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 8px 16px 16px;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+}
+.vitals-badge {
+  padding: 1px 8px;
+  background: var(--ss-bg-hover);
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-pill);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-weight: 700;
+}
+.vitals-badge-ok {
+  background: var(--ok-fill);
+  border-color: transparent;
+  color: var(--on-fill);
+}
+.vitals-badge-watch,
+.vitals-badge-degraded {
+  background: var(--warn-fill);
+  border-color: transparent;
+  color: var(--on-fill);
+}
+.vitals-badge-risk,
+.vitals-badge-critical {
+  background: var(--bad-fill);
+  border-color: transparent;
+  color: var(--on-fill);
+}
+/* Starting is transient, not a fault. It has no fill. The dashed border is the cue. */
+.vitals-badge-starting {
+  background: var(--ss-bg-hover);
+  border-style: dashed;
+  color: var(--ss-text-muted);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1279px) {
+  .dash {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      "build build build test  test  test"
+      "road  road  road  road  road  road"
+      "push  push  push  ainhd ainhd ainhd"
+      "hold  hold  hold  queue queue queue"
+      "sigs  sigs  sigs  sigs  sigs  sigs"
+      "kpi   kpi   kpi   kpi   kpi   kpi"
+      "thru  thru  thru  thru  thru  thru"
+      "whist whist whist dhist dhist dhist"
+      "hist  hist  hist  hist  hist  hist"
+      "topc  topc  topc  topc  topc  topc"
+      "conc  conc  conc  conc  conc  conc";
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .kpi-grid.bench-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bench-span-4 {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .dash {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+  }
+  #sessions-main,
+  #bench-main {
+    padding: 12px;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kpi-grid.bench-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .docker-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sessions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notice {
+    margin: 12px 12px 0;
+  }
+}
+
+/* Reduced motion: no transition at all. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Chart SVGs draw outside their box. A class does this because the plugin CSP blocks style attributes. */
+.chart-svg {
+  overflow: visible;
+}
+
+/*
+ * Embedded in the dashboard shell. The shell sets data-ss-embedded on html before first paint.
+ * The shell keeps its own rail. This page hides its rail and its user panel.
+ * The channel sidebar stays: it holds the view switcher (Sessions, Bench).
+ * The drawer toggle stays too: narrow widths still use the drawer.
+ */
+html[data-ss-embedded] .ss-rail,
+html[data-ss-embedded] .ss-userpanel {
+  display: none;
+}
+
+/*
+ * Wide widths only. Drop the rail column and keep the sidebar column.
+ * The areas follow the shell pattern, minus "rail". Narrow widths keep the shell rules,
+ * so the sidebar stays a drawer.
+ */
+@media (min-width: 768px) {
+  html[data-ss-embedded] .ss-app {
+    grid-template-columns: var(--ss-shell-sidebar-w) minmax(0, 1fr);
+    grid-template-areas:
+      "search search"
+      "sidebar main";
+  }
+}
+
+/*
+ * Narrow widths. The shell drawer puts the sidebar next to the rail.
+ * The rail is hidden here, so the sidebar goes to the left edge.
+ */
+@media (max-width: 767px) {
+  html[data-ss-embedded] .ss-sidebar {
+    left: 0;
+  }
+}
+
+/*
+ * ── Intersection (RoadState) ──
+ * The panel is hidden until a road state arrives. Red is a fill, never text.
+ * An unlit lamp is dim. The phase word and the advice name each state.
+ * A flashing lamp blinks. Reduced motion keeps it steady and lit.
+ */
+.road-stop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.road-octagon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  background: var(--bad-fill);
+  color: var(--on-fill);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+.road-stop-text {
+  margin: 0;
+  color: var(--ss-text-header);
+  font-weight: 700;
+}
+
+.road-heads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+}
+.road-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px;
+  background: var(--ss-bg-input);
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-md);
+}
+.road-lamps {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: var(--ss-bg-floating);
+  border: 2px solid var(--ss-border-strong);
+  border-radius: 14px;
+}
+.road-lamp {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  opacity: 0.2;
+}
+.road-lamp--red {
+  background: var(--busy-fill);
+}
+.road-lamp--yellow {
+  background: var(--warn-fill);
+}
+.road-lamp--green {
+  background: var(--ok-fill);
+}
+.road-lamp.is-lit {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--ss-text-header);
+}
+.road-lamp.is-flash {
+  animation: road-blink 1s linear infinite;
+}
+@keyframes road-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .road-lamp.is-flash {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.road-head-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+.road-lane {
+  color: var(--ss-text-header);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.road-arrow {
+  color: var(--ss-text-header);
+  font-size: var(--ss-fs-lg);
+  line-height: 1;
+}
+.road-movement,
+.road-slots,
+.road-reason {
+  color: var(--ss-text-muted);
+}
+.road-advice {
+  color: var(--ss-text-normal);
+  font-weight: 700;
+}
+.ss-badge.road-phase-red {
+  background: var(--bad-fill);
+  color: var(--on-fill);
+}
+
+.road-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.road-crosswalk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 8px;
+  background: var(--ss-bg-input);
+  border: 1px solid var(--ss-border-subtle);
+  border-radius: var(--ss-radius-md);
+}
+.road-walk-icon {
+  font-size: var(--ss-fs-lg);
+  line-height: 1;
+}
+.road-walk-reason {
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+.road-holding-box {
+  min-width: 0;
+}
+.road-sub {
+  margin: 4px 0 0;
+  color: var(--ss-text-muted);
+  font-size: var(--ss-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.road-holding,
+.road-strips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.road-hold-line {
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+.road-strips {
+  display: grid;
+  gap: 4px;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.road-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 4px 8px;
+  background: var(--ss-bg-input);
+  border-left: 4px solid var(--ss-border-strong);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+}
+.road-strip--airborne {
+  border-left-color: var(--busy-fill);
+}
+.road-strip--holding {
+  border-left-color: var(--warn-fill);
+}
+.road-strip--taxi {
+  border-left-color: var(--ok-fill);
+}
+.road-strip-call {
+  color: var(--ss-text-header);
+  font-weight: 700;
+}
+.road-strip-eta {
+  margin-left: auto;
+}
+.road-empty {
+  color: var(--ss-text-muted);
+}
+
+@media (max-width: 767px) {
+  .road-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.live-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ss-space-sm) var(--ss-space-md);
+  margin-top: var(--ss-space-md);
+  padding-top: var(--ss-space-md);
+  border-top: 1px solid var(--ss-border-subtle);
+  font-size: var(--ss-fs-sm);
+}
+
+.live-slots-label {
+  color: var(--ss-text-normal);
+  font-weight: 600;
+}
+
+.live-slots-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ss-space-sm);
+}
+
+.live-slots-btn {
+  min-width: 32px;
+  height: 32px;
+  background: var(--ss-bg-input);
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-sm);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-md);
+  cursor: pointer;
+}
+
+.live-slots-btn:hover:not(:disabled) {
+  background: var(--ss-bg-hover);
+}
+
+.live-slots-btn:focus-visible {
+  outline: 2px solid var(--ss-text-link);
+  outline-offset: 2px;
+}
+
+.live-slots-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.live-slots-value {
+  min-width: 2ch;
+  text-align: center;
+  color: var(--ss-text-header);
+  font-family: var(--ss-font-mono);
+  font-weight: 600;
+}
+
+.live-slots-note,
+.live-slots-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--ss-fs-xs);
+}
+
+.live-slots-note {
+  color: var(--ss-text-muted);
+}
+
+.live-slots-error {
+  color: var(--ss-text-normal);
+}

@@ -1,0 +1,64 @@
+# {{.Project.Name}}
+
+{{.Project.Title}}: a dashboard plugin for ssg. It is plain HTML, CSS, and JavaScript.
+It is one project of the {{.Repo.Name}} monorepo. Read the root `CLAUDE.md` for the repo rules.
+The `ssg plugins init` scaffold wrote the plugin files. `ssg mono add` added the rest.
+
+## Layout
+
+- `plugin.toml` is the plugin manifest. It sets the id, the version, the name, and the sidebar entry.
+- `src/index.html` is the entry page. `src/app.js` and `src/style.css` are the code and the style.
+- `README.md` comes from the scaffold. It explains how to build and how to load the plugin.
+- `tools/{{.Project.Slug}}-cli.ts` is a read-only helper CLI for agents. It runs on Bun.
+- `tools/{{.Project.Slug}}-mcp.ts` is the read-only MCP server for agents. It runs on Bun.
+- `test/tools.test.ts` tests the CLI and the MCP server.
+- `test/<kind>/` holds the other tests by kind: `api`, `integration`, `regression`, `chaos`, `configuration`, `sast`, `dependencies`.
+- `test/support/page.ts` runs `src/app.js` in a fake page with a fake daemon. The `api`, `configuration`, `regression`, `sast`, and `chaos` tests use it.
+- `.claude/agents/{{.Project.Slug}}-principal-engineer.md` is the agent that owns this folder.
+- `package.json` has the scripts `dev`, `build`, `test`, and `typecheck`. It also has `format`, `lint`, and `coverage`.
+- `tsconfig.json` and `biome.json` cover `tools/` and `test/`. `docs/`, `RUNBOOK.md`, `.security.toml`, and `sbom.spdx.json` are the certification documents.
+
+## Commands
+
+Run these from the repo root. Run the test through the gate on a shared box.
+
+- `bun run {{.Project.Slug}}:build` runs `ssg plugins build`. It writes the bundle to `dist/`.
+- `bun run {{.Project.Slug}}:dev` also runs `ssg plugins build`. It does not watch files.
+- `bun run {{.Project.Slug}}:typecheck` runs `tsc` on `tools/` and `test/`. Then it runs a syntax check of `src/app.js`. The script `src/app.js` is plain JavaScript, so nobody checks its types.
+- `bun run {{.Project.Slug}}:test` runs `bun test`.
+- `bun run gate:test bun run {{.Project.Slug}}:test` runs the tests through the gate.
+
+## Plugin facts
+
+- The plugin id is `{{.Project.Slug}}`. The page path in `plugin.toml` starts with `/plugins/{{.Project.Slug}}/`.
+- `ssg plugins build` needs the `ssg` binary on the PATH. It also needs a signing key. When the build says `Run ssg keys generate`, run `ssg keys generate` once.
+- `dist/` holds the build output. Git ignores it.
+- Publishing is a human step. Do not run `ssg plugins publish` without the repo owner's approval.
+
+## Agent tools
+
+An agent reads this project with the helper CLI or with the MCP server. Both are read-only.
+
+- CLI: `bun {{.Project.Slug}}/tools/{{.Project.Slug}}-cli.ts info --json` prints the slug, the kind, the scripts, and the docs.
+  The commands are `info`, `scripts`, `doc`, and `help`.
+- MCP: `claude mcp add {{.Project.Slug}} -- bun {{.Project.Slug}}/tools/{{.Project.Slug}}-mcp.ts` registers the server.
+  The tools are `project_info`, `list_scripts`, and `read_doc`.
+  `read_doc` accepts only `CLAUDE.md` and `README.md`.
+
+## Checks and certification
+
+- `bun run verify {{.Project.Slug}}` runs format, lint, typecheck, tests with coverage, the chaos tests, the dependency audit, and the build.
+  The build needs `ssg` on the PATH. It writes one `.last-*-result` file for each check. Git ignores these files.
+  Run it at least once each week, because a result goes stale after 7 days.
+- `ssg mono check {{.Project.Slug}}` scores the project as an AI-native project and as a certified project. The target is native and gold.
+- The coverage floor is 90 percent for lines and functions.
+- Two results stay unknown on purpose: the last deploy (nothing is published yet) and the sync with `origin/main` (a new repo has no remote).
+- The first verify run sets `last_review` in `.security.toml`. A later run changes that line and `sbom.spdx.json` only when the dependencies changed or the date is old. Commit these two files after such a run, because a dirty tree lowers the source score.
+- Do not edit a `.last-*-result` file by hand. A hand-written result is false evidence.
+
+## Rules for agents
+
+- Edit `plugin.toml` and `src/`. Do not edit `dist/`.
+- Keep the plugin free of runtime dependencies. It runs in the browser.
+- Edit only files in this folder. Do not touch other projects.
+- Run `bun run {{.Project.Slug}}:build` before you report done.

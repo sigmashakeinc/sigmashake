@@ -1,0 +1,6 @@
+import {handle, portFromEnv} from './server.ts';
+
+const port = portFromEnv(process.env);
+
+const server = Bun.serve({hostname: '127.0.0.1', port, fetch: handle});
+console.log(`{{.Project.Slug}} listening on http://${server.hostname}:${server.port}`);

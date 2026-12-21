@@ -1,0 +1,22 @@
+# {{.Project.Slug}} data subject request runbook
+
+A data subject request (DSAR) asks the project to find, export, or delete the personal data of one person.
+
+## Starting state
+
+The project stores no personal data. See `docs/privacy/pii-inventory.toml`.
+The answer to every request is: the project holds no data about this person.
+
+## Steps for a request
+
+1. Confirm who sent the request. Do not act on a request that you cannot link to the person.
+2. Read `docs/privacy/pii-inventory.toml`. List every store.
+3. Find: search each store for the identifier of the person.
+4. Export: write the found rows to a file and send it to the person.
+5. Delete: remove the found rows from each store. Check that a second search finds nothing.
+6. Reply to the person. Keep a short record of the request and the date. Do not keep the data.
+
+## When you add storage
+
+Add the store to the inventory first. Then add a find step, an export step, and a delete step for it here.
+Add a test that deletes a test person and checks that no row remains.

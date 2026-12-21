@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rigs — SigmaShake</title>
+  <!-- Paths are relative. ssg serves this page at /plugins/openrig/. -->
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <a class="skip" href="#view">Skip to the rigs</a>
+  <header>
+    <h1>Rigs</h1>
+    <p class="note">Teams of Claude Code seats. This page is read-only.</p>
+    <!-- The only live region. It changes when the connection changes and when a command is copied. -->
+    <p id="live" role="status">Connecting…</p>
+  </header>
+  <main id="view" tabindex="-1">
+    <noscript>This page needs JavaScript. You can run `rig ps` in a terminal instead.</noscript>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

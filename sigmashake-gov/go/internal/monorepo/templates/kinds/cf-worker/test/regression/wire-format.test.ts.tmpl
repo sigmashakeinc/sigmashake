@@ -1,0 +1,23 @@
+import {expect, test} from 'bun:test';
+import worker from '../../src/index.ts';
+
+const call = (path: string) => worker.fetch(new Request(`http://localhost${path}`));
+
+test('the /healthz body is exactly this text', async () => {
+  const expected = '{"ok":true,"service":"{{.Project.Slug}}"}';
+  expect(await (await call('/healthz')).text()).toBe(expected);
+});
+
+test('the 404 body is exactly "not found" and has no stack trace', async () => {
+  const text = await (await call('/nope')).text();
+  expect(text).toBe('not found');
+  expect(text).not.toContain('at ');
+});
+
+test('the trailing slash is not the same route', async () => {
+  expect((await call('/healthz/')).status).toBe(404);
+});
+
+test('the path is case sensitive', async () => {
+  expect((await call('/HEALTHZ')).status).toBe(404);
+});

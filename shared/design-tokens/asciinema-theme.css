@@ -1,0 +1,68 @@
+/*
+ * @sigmashake/design-tokens — asciinema-player theme "sigmashake".
+ * One theme for every product that embeds the player (docs, web). Pass theme: "sigmashake" to
+ * AsciinemaPlayer.create(); the player adds the class asciinema-player-theme-sigmashake.
+ * Needs tokens.css (the --ss-* custom properties) loaded on the page.
+ *
+ * The terminal is a fixed dark surface in every site theme, like the code field in the docs.
+ * So it uses the roles that stay dark and light in dark, light, and contrast:
+ *   background  --ss-bg-sidebar          (#0a0a0a; the always-dark surface)
+ *   foreground  --ss-text-sidebar-header (#ffffff)
+ *   colours     --ss-decision-* (the decision palette), --ss-text-sidebar, --ss-brand-edge.
+ * No raw colour here. Every value is a plain var(--ss-*).
+ *
+ * Plain var() only. The player reads each --term-color-N with getComputedStyle and accepts only a
+ * hex value. A colour-mix() or an rgb() value is dropped and the colour falls back to black, so the
+ * text with that colour is invisible. Every ss colour token is a hex value.
+ *
+ * Red. The brand red (--ss-brand, --ss-accent) is never text and is not used. ANSI red (1, 9) is
+ * the decision "block" colour, --ss-decision-block. It is the deny colour of the terminal output
+ * (a blocked call), not page text. It is 5.6:1 on the field.
+ *
+ * Blue and cyan. The token set has one cool hue, --ss-decision-force. Blue (4, 12) and cyan (6, 14)
+ * both use it. Bright 9-14 repeat the normal hues. Bright black (8) is --ss-decision-shadow and
+ * bright white (15) is the sigma edge. Black (0) is the field itself: the player uses it as a
+ * background, and black text on a coloured cell is the intended use.
+ *
+ * Specificity. The player CSS loads late and sets --term-color-N on .ap-player. The extra
+ * .ap-player class makes this theme win whatever the load order.
+ *
+ * Contrast on --ss-bg-sidebar (checked by sigmashake-docs/test/regression/asciinema-theme.test.ts):
+ * foreground 19.8:1, and every colour 1-15 is 4.5:1 or more.
+ */
+.ap-player.asciinema-player-theme-sigmashake {
+  --term-color-foreground: var(--ss-text-sidebar-header);
+  --term-color-background: var(--ss-bg-sidebar);
+
+  /* Normal 0-7. */
+  --term-color-0: var(--ss-brand-field);
+  --term-color-1: var(--ss-decision-block);
+  --term-color-2: var(--ss-decision-allow);
+  --term-color-3: var(--ss-decision-ask);
+  --term-color-4: var(--ss-decision-force);
+  --term-color-5: var(--ss-decision-log);
+  --term-color-6: var(--ss-decision-force);
+  --term-color-7: var(--ss-text-sidebar);
+
+  /* Bright 8-15. */
+  --term-color-8: var(--ss-decision-shadow);
+  --term-color-9: var(--ss-decision-block);
+  --term-color-10: var(--ss-decision-allow);
+  --term-color-11: var(--ss-decision-ask);
+  --term-color-12: var(--ss-decision-force);
+  --term-color-13: var(--ss-decision-log);
+  --term-color-14: var(--ss-decision-force);
+  --term-color-15: var(--ss-brand-edge);
+}
+
+/*
+ * Play glyph of the start overlay. The player draws it with fill="white" and stroke="white".
+ * Set from the theme foreground so it is the light ink on the dark field in every site theme
+ * (19.8:1). The control-bar icons already use --term-color-foreground.
+ */
+.ap-player.asciinema-player-theme-sigmashake .ap-overlay-start .ap-play-button svg .ap-play-btn-fill {
+  fill: var(--term-color-foreground);
+}
+.ap-player.asciinema-player-theme-sigmashake .ap-overlay-start .ap-play-button svg .ap-play-btn-stroke {
+  stroke: var(--term-color-foreground);
+}

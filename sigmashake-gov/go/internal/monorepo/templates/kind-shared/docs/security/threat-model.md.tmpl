@@ -1,0 +1,43 @@
+{{- $http := or (eq .Project.Kind "bun-service") (eq .Project.Kind "cf-worker") -}}
+# {{.Project.Slug}} threat model
+
+This file lists what can go wrong with the starting code and what stops it.
+It uses the STRIDE list: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege.
+It covers the code that `ssg mono add` wrote. Update it when you add a feature.
+
+## Assets
+
+- The source code of the project.
+- The build output and the check result files.
+{{- if $http}}
+- The availability of the HTTP route.
+{{- end}}
+
+## Surfaces
+
+{{if eq .Project.Kind "bun-service" -}}
+- One HTTP listener on 127.0.0.1. The port comes from `{{.Project.EnvPrefix}}_PORT`. It has one route: `GET /healthz`.
+{{- else if eq .Project.Kind "cf-worker" -}}
+- One public HTTP entry: the `fetch` function in `src/index.ts`. It has one route: `GET /healthz`.
+{{- else if eq .Project.Kind "go-cli" -}}
+- The command line: `{{.Project.Slug}} --version` and `{{.Project.Slug}} hello [name]`. The program reads its arguments only.
+{{- else -}}
+- A page that runs in the dashboard of ssg. It reads the status of the daemon with a token that the daemon gives to the page.
+{{- end}}
+- The agent helpers `tools/{{.Project.Slug}}-cli.ts` and `tools/{{.Project.Slug}}-mcp.ts`. They read `CLAUDE.md` and `README.md` and `package.json`. They write nothing.
+
+## STRIDE
+
+| Threat | Risk | Control |
+| --- | --- | --- |
+| Spoofing | {{if $http}}The route has no sign-in. Anyone who reaches {{if eq .Project.Kind "cf-worker"}}the Worker URL{{else}}the port{{end}} can call it. The route returns no secret.{{else}}The project has no sign-in and no identity.{{end}} | {{if eq .Project.Kind "bun-service"}}The server binds to 127.0.0.1 only. See `src/index.ts`.{{else if eq .Project.Kind "cf-worker"}}The route returns only a fixed answer. Add auth before you add a route with data.{{else if eq .Project.Kind "ssg-plugin"}}The daemon gives the token. The page never stores it.{{else}}No control is needed. The program holds no secret.{{end}} |
+| Tampering | An attacker changes a dependency or the build. | Dependencies are pinned. `test/dependencies` checks the pins. Git history shows each change. |
+| Repudiation | An action cannot be traced. | The project performs no action that needs a trace. Add an audit log when it does. |
+| Information disclosure | A secret leaks from the repo or from an answer. | The project holds no secret. `test/sast` fails on a secret-like string. Git ignores `.env*`. |
+| Denial of service | Bad input or many requests stop the service. | {{if $http}}`test/chaos` sends bad requests. The handler has no state, no I/O, and no loop. Put a rate limit in front of the service when it goes public.{{else if eq .Project.Kind "go-cli"}}`test/chaos` sends bad arguments. The program has no loop and reads no input stream.{{else}}`test/chaos` breaks the answers of the daemon and floods the MCP server with garbage. The page keeps running.{{end}} |
+| Elevation of privilege | Input makes the code run a command. | {{if eq .Project.Kind "go-cli"}}`test/sast` fails when the program imports `os/exec`, `unsafe`, or `plugin`.{{else}}`test/sast` fails when the source uses `eval`, `new Function`, or a shell call.{{end}} |
+
+## Residual risk
+
+- {{if $http}}The route has no rate limit and no sign-in.{{else}}The project has no known open risk.{{end}} Review this list before the first release.
+- A human has not reviewed this file yet. See `docs/adr/_review.md`.

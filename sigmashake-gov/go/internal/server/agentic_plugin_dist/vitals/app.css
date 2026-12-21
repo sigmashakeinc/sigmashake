@@ -1,0 +1,1648 @@
+/* sigmashake-vitals dashboard. It sits in the ss-app shell. Colors come from tokens.css only. */
+
+/* Local names map to the shared --ss-* tokens. The theme comes from tokens.css. */
+:root {
+  --bg: var(--ss-bg-main);
+  --bg2: var(--ss-bg-floating);
+  --bg3: var(--ss-bg-selected);
+  --border: var(--ss-border-subtle);
+  --text: var(--ss-text-normal);
+  --text-dim: var(--ss-text-muted);
+  --text-faint: var(--ss-text-muted);
+  /* State fills. Text on a fill is --ss-text-on-accent. Red is a fill, never text. */
+  --ok-fill: var(--ss-presence-online);
+  --warn-fill: var(--ss-presence-idle);
+  --bad-fill: var(--ss-accent);
+  --on-fill: var(--ss-text-on-accent);
+  /* State text. It is plain header text with a shape cue (underline, glyph). No hue, so AA holds on every surface. */
+  --warn-text: var(--ss-text-header);
+  --strong: var(--ss-text-header);
+  /* Neutral accents for non-state bars and links. */
+  --blue: var(--ss-interactive-normal);
+  --purple: var(--ss-interactive-muted);
+  --radius: var(--ss-radius-md);
+  --mono: var(--ss-font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+/* The hidden attribute must win over any display value in this file and in shell.css. The CSP forbids style attributes.
+   Specificity cannot do this alone. Each selector is written as (id, class, type):
+   - :root [hidden] is 0,2,0 (:root is a pseudo-class, [hidden] an attribute).
+   - .ss-app[data-detail="open"] .ss-detail in shell.css is 0,3,0 (three class-level parts: .ss-app, [data-detail="open"], .ss-detail).
+   A 0,2,0 rule loses to a 0,3,0 rule, so a hidden .ss-detail element showed when the detail pane was open.
+   !important makes this rule win over every non-important display rule, whatever its specificity or source order. */
+:root [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: Only !important beats a display rule with higher specificity (0,3,0 in shell.css). */
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--ss-bg-main);
+  color: var(--ss-text-normal);
+  font-family: var(--ss-font-ui);
+}
+a {
+  color: var(--ss-text-link);
+  text-decoration: underline;
+}
+
+/* ── Header extras (inside ss-header) ── */
+.status-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+}
+
+.enforce-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  background: var(--bad-fill);
+  border-radius: var(--ss-radius-pill);
+  color: var(--on-fill);
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.ext-link {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-family: var(--mono);
+  text-decoration: none;
+}
+.ext-link:hover {
+  color: var(--strong);
+  border-color: var(--ss-border-strong);
+}
+@media (max-width: 767px) {
+  .ext-link {
+    display: none;
+  }
+}
+
+/* ── Alert banner ── */
+.alert-banner {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  background: var(--bg2);
+  border-left: 4px solid var(--bad-fill);
+}
+
+.alert-banner.level-watch {
+  border-left-color: var(--warn-fill);
+}
+.alert-banner.level-risk {
+  border-left-color: var(--bad-fill);
+}
+.alert-banner.level-critical {
+  border-left-color: var(--bad-fill);
+  border-left-width: 8px;
+  animation: flash 1.2s ease-in-out infinite;
+}
+.alert-banner.level-ok {
+  border-left-color: var(--ok-fill);
+}
+
+@keyframes flash {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* The icon is a filled chip with a glyph. The glyph differs per level. Text on the fill is black. */
+.alert-icon {
+  min-width: 24px;
+  padding: 0 6px;
+  background: var(--bad-fill);
+  border-radius: var(--ss-radius-pill);
+  color: var(--on-fill);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.alert-banner.level-watch .alert-icon {
+  background: var(--warn-fill);
+}
+.alert-banner.level-ok .alert-icon {
+  background: var(--ok-fill);
+}
+
+/* min-width: 0 lets the content shrink inside the flex row. Without it, a wide table pushes out of the banner. */
+.alert-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The parts of one alert wrap. On a narrow pane the steps and the table go to their own lines. */
+.alert-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.alert-title {
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.alert-detail {
+  color: var(--text-dim);
+  font-size: 11px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* "Why:" line + details button on alerts that name a session */
+.alert-why {
+  font-size: 11px;
+  color: var(--text-dim);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.alert-why-label {
+  color: var(--text);
+  font-weight: 600;
+}
+.alert-details-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 0 8px;
+  min-height: 24px;
+  min-width: 24px;
+  cursor: pointer;
+}
+.alert-details-btn:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+.alert-details-btn:focus-visible {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Alert action steps */
+.alert-actions {
+  list-style: none;
+  padding: 4px 0 0 0;
+  margin: 0;
+  display: flex;
+  flex: 1 1 280px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.alert-actions li {
+  font-size: 11px;
+  color: var(--text-dim);
+  padding-left: 12px;
+  position: relative;
+}
+
+.alert-actions li::before {
+  content: "›";
+  position: absolute;
+  left: 0;
+  color: var(--text-faint);
+}
+
+/* Alert consumer table. The wrapper scrolls, so the table never leaves the banner. */
+.alert-consumers-wrap {
+  flex: 1 1 340px;
+  min-width: 0;
+  max-width: 540px;
+  margin-top: 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.alert-consumers {
+  border-collapse: collapse;
+  font-size: 11px;
+  font-family: var(--mono);
+  width: 100%;
+}
+
+.alert-consumers th {
+  color: var(--text-faint);
+  font-weight: 500;
+  text-align: left;
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.alert-consumers td {
+  color: var(--text-dim);
+  padding: 2px 8px 2px 0;
+  white-space: nowrap;
+}
+
+/* A long process name ends with an ellipsis. The cell has the full name in its title. */
+.alert-consumers td:first-child {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alert-consumers tr:hover td {
+  color: var(--text);
+}
+
+.consumer-tag {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+.consumer-tag-session {
+  background: var(--ss-bg-active);
+  color: var(--text);
+}
+
+.consumer-tag-process {
+  background: var(--ss-bg-hover);
+  color: var(--text-dim);
+}
+
+/* ── Main grid ── */
+.dash {
+  padding: 12px 16px;
+  max-width: 1640px;
+  width: 100%;
+  margin: 0 auto;
+
+  display: grid;
+  gap: 8px;
+  /*
+   * 12 columns, 4 rows:
+   *   row1: cpu(3) + mem(3) + gpu(3) + load/psi(3)  ~148px
+   *   row2: pressure-driver chips (full width)      auto
+   *   row3: sessions table (full width)             1fr
+   * The four gate panels (build, test, push, light) are in the detail pane (aside.ss-detail).
+   */
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: minmax(148px, auto) auto minmax(240px, auto);
+  grid-template-areas:
+    "cpu  cpu  cpu  mem  mem  mem  gpu  gpu  gpu  load load load"
+    "pres pres pres pres pres pres pres pres pres pres pres pres"
+    "sess sess sess sess sess sess sess sess sess sess sess sess";
+}
+
+.bento-cell {
+  min-height: 0;
+  overflow: hidden;
+  scroll-margin-top: 8px;
+}
+#cpu-panel,
+#mem-panel,
+#gpu-panel,
+#load-panel {
+  overflow: visible;
+}
+
+#cpu-panel {
+  grid-area: cpu;
+}
+#mem-panel {
+  grid-area: mem;
+}
+#gpu-panel {
+  grid-area: gpu;
+}
+#load-panel {
+  grid-area: load;
+}
+#pressure-strip {
+  grid-area: pres;
+}
+#sessions-panel {
+  grid-area: sess;
+}
+
+/* ── Panel base ── */
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel h2 {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.empty-msg {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* ── CPU panel ── */
+.cpu-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
+}
+
+.big-num-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.big-num {
+  font-size: 34px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--text);
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.big-num-unit {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+/* Per-core mini bars */
+.per-core-bars {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 28px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.core-bar {
+  width: 5px;
+  min-height: 2px;
+  border-radius: 1px;
+  background: var(--blue);
+  flex-shrink: 0;
+  transition:
+    height 0.4s,
+    background 0.3s;
+}
+
+.core-bar.core-warn {
+  background: var(--warn-fill);
+}
+.core-bar.core-critical {
+  background: var(--bad-fill);
+  box-shadow: 0 0 0 1px var(--strong);
+}
+.big-num[data-level="warn"] {
+  color: var(--warn-text);
+  text-decoration: underline dotted;
+  text-decoration-thickness: 3px;
+}
+.big-num[data-level="critical"] {
+  color: var(--strong);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+/* ── Mem panel ── */
+.mem-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* A row wraps. If the text does not fit beside the bar, it goes under the bar. */
+.usage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.usage-label {
+  width: 32px;
+  font-size: 11px;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.usage-bar-wrap {
+  flex: 1 1 48px;
+  height: 12px;
+  background: var(--bg3);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.usage-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--blue);
+  border-radius: 3px;
+  transition:
+    width 0.5s,
+    background 0.3s;
+}
+
+.swap-bar {
+  background: var(--purple);
+}
+
+.usage-bar.warn {
+  background: var(--warn-fill);
+}
+.usage-bar.critical {
+  background-color: var(--bad-fill);
+  background-image: repeating-linear-gradient(45deg, var(--on-fill) 0 2px, transparent 2px 6px);
+}
+
+/* The text keeps its full length when it can. If the card is too narrow, it wraps under the bar,
+   and the last resort is an ellipsis. app.js sets the title to the full text. */
+.usage-text {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 100px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Windows VM line (authoritative virsh state) ── */
+.vm-status {
+  font-size: 0.82rem;
+  margin-top: 6px;
+  color: var(--text-dim);
+}
+.vm-status::before {
+  margin-right: 6px;
+}
+.vm-running {
+  color: var(--strong);
+  font-weight: 700;
+} /* VM is using RAM */
+.vm-running::before {
+  content: "\25B2";
+} /* triangle */
+.vm-off::before {
+  content: "\25CF";
+} /* filled dot: VM is off, RAM is free */
+.vm-unknown::before {
+  content: "\25CB";
+} /* ring: probe pending or failed */
+
+/* ── GPU panel ── */
+.gpu-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-height: 0;
+}
+
+.gpu-name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gpu-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gpu-count {
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.gpu-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.gpu-status.gpu-stale {
+  color: var(--warn-text);
+  text-decoration: underline dotted;
+}
+.gpu-status.gpu-error {
+  color: var(--text-dim);
+}
+
+.gpu-row {
+  gap: 6px;
+}
+.gpu-row .usage-label {
+  width: 34px;
+}
+.gpu-row .usage-text {
+  min-width: 72px;
+}
+.gpu-util-bar {
+  background: var(--ok-fill);
+}
+.gpu-mem-bar {
+  background: var(--blue);
+}
+
+.gpu-stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.gpu-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-faint);
+  font-size: 10px;
+}
+
+.gpu-stat-row span,
+.gpu-detail-row span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Load / PSI panel ── */
+.load-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The load row wraps. The core count goes to the next line when the card is narrow. */
+.load-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.psi-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.psi-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  white-space: nowrap;
+  width: 76px;
+  flex-shrink: 0;
+}
+
+.stat-val {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.stat-sub {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+/* PSI severity coloring */
+.psi-warn {
+  color: var(--warn-text);
+  text-decoration: underline dotted;
+}
+.psi-critical {
+  color: var(--strong);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.psi-critical::before {
+  content: "! ";
+}
+
+/* ── Pressure drivers strip ── */
+.pressure-strip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.pressure-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+.pressure-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 1px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-family: var(--mono);
+  /* A long chip text wraps inside the chip. It never leaves the strip. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--text-dim);
+  background: var(--bg3);
+}
+.chip-glyph {
+  font-weight: 700;
+}
+.chip-ok {
+  color: var(--text);
+  border-color: var(--ok-fill);
+}
+.chip-warn {
+  color: var(--text);
+  border-color: var(--warn-fill);
+  border-width: 2px;
+}
+.chip-crit {
+  color: var(--on-fill);
+  border-color: var(--bad-fill);
+  background: var(--bad-fill);
+  font-weight: 700;
+}
+.chip-na {
+  color: var(--text-dim);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Inline sparklines (mini SVG) ── */
+.sparkline-box {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.sparkline-gap-6 {
+  margin-top: 6px;
+}
+.sparkline-gap-4 {
+  margin-top: 4px;
+}
+
+/* ── Sessions panel ── */
+#sessions-panel {
+  overflow: hidden;
+}
+
+.sessions-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.sessions-header h2 {
+  margin-bottom: 0;
+}
+
+.sessions-count {
+  font-size: 11px;
+  color: var(--text-faint);
+  font-family: var(--mono);
+}
+
+.sort-btn {
+  margin-left: auto;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 2px 8px;
+  min-height: 24px;
+  min-width: 24px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.sort-btn:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+.sort-btn:focus-visible {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 2px;
+}
+
+#sessions-table-wrap {
+  max-height: 440px;
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+#sessions-table-wrap::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+#sessions-table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+#sessions-table-wrap::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+#sessions-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+#sessions-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg2);
+  text-align: left;
+  padding: 5px 10px;
+  color: var(--text-faint);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  z-index: 1;
+  font-size: 11px;
+}
+
+#sessions-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+#sessions-table tr:last-child td {
+  border-bottom: none;
+}
+#sessions-table tr:hover td {
+  background: var(--ss-bg-hover);
+}
+
+/* De-emphasize idle/unmatched rows */
+#sessions-table tr.row-dim td {
+  color: var(--text-faint);
+}
+
+/* Critical row — unmistakable */
+#sessions-table tr.row-critical td {
+  background: var(--ss-bg-selected);
+}
+#sessions-table tr.row-critical:hover td {
+  background: var(--ss-bg-active);
+}
+#sessions-table tr.row-critical td:first-child {
+  border-left: 4px solid var(--bad-fill);
+  padding-left: 6px;
+}
+
+/* Risk band pills */
+.band-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+#sessions-table tr.row-dim .band-pill {
+  opacity: 0.6;
+}
+
+/* A band is a fill with black text. The band name is the text, so color is not the only cue. */
+.band-ok {
+  background: var(--ok-fill);
+  color: var(--on-fill);
+}
+.band-watch {
+  background: var(--warn-fill);
+  color: var(--on-fill);
+}
+.band-risk {
+  background: var(--bad-fill);
+  color: var(--on-fill);
+}
+.band-critical {
+  background: var(--bad-fill);
+  color: var(--on-fill);
+  box-shadow: 0 0 0 2px var(--strong);
+  text-transform: uppercase;
+}
+.band-dim {
+  background: var(--ss-bg-hover);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+/* Reason tooltip container */
+/* min-width keeps room for the cause under the pill. The cause is cut by an ellipsis, not by the pane. */
+.risk-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 10.5rem;
+}
+
+.risk-score {
+  font-size: 13px;
+  font-weight: 700;
+}
+/* Score tiers. Red is never text, so a high score is bold white. */
+.risk-score.score-high {
+  color: var(--strong);
+}
+.risk-score.score-warn {
+  color: var(--warn-text);
+}
+.risk-score.score-mid {
+  color: var(--text);
+}
+.risk-score.score-low {
+  color: var(--text-dim);
+}
+
+/* Dominant cause, one line under the band pill */
+/* contain: inline-size makes the intrinsic width zero. The cause fills the column up to 260px, so the
+   table gets no extra width from it. The cause ends with an ellipsis. Its title has the full text. */
+.risk-cause {
+  flex: 1 1 100%;
+  contain: inline-size;
+  color: var(--text-dim);
+  font-size: 11px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#sessions-table tr.row-dim .risk-cause {
+  color: var(--text-faint);
+}
+
+/* Expand control (one per session row) */
+.proj-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.expand-btn {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+  line-height: 1;
+  font-size: 14px;
+  font-family: var(--mono);
+}
+.expand-btn:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+.expand-btn:focus-visible {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 2px;
+}
+.expand-btn .chev {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+.expand-btn[aria-expanded="true"] .chev {
+  transform: rotate(90deg);
+}
+
+/* Detail row (risk explanation) */
+#sessions-table tr.session-detail > td {
+  background: var(--ss-bg-detail);
+  padding: 10px 14px 12px 38px;
+  white-space: normal;
+  font-family: var(--ss-font-ui);
+  border-bottom: 1px solid var(--border);
+}
+#sessions-table tr.session-detail:hover > td {
+  background: var(--ss-bg-detail);
+}
+.detail-score {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.detail-section h3 {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+.detail-empty {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Composition bar */
+.comp-bar {
+  position: relative;
+  display: flex;
+  height: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  max-width: 640px;
+}
+.comp-seg {
+  height: 100%;
+  flex-shrink: 0;
+}
+.comp-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+  opacity: 0.8;
+}
+.comp-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.comp-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: baseline;
+}
+.fc-cpu {
+  background: var(--blue);
+}
+.fc-rss {
+  background: var(--purple);
+}
+.fc-gate {
+  background: var(--warn-fill);
+}
+.fc-tree {
+  background: var(--ok-fill);
+}
+.fc-sus {
+  background: var(--bad-fill);
+}
+.fc-x {
+  background: var(--text-dim);
+}
+
+/* Nested detail tables. Reset the sticky header + padding of the session table. */
+#sessions-table .detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+#sessions-table .detail-table th {
+  position: static;
+  padding: 3px 10px 3px 0;
+  background: transparent;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--border);
+}
+#sessions-table .detail-table td {
+  padding: 3px 10px 3px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+#sessions-table .detail-table tr.factor-off td {
+  color: var(--text-faint);
+}
+#sessions-table .detail-table td.formula {
+  color: var(--text-dim);
+  white-space: normal;
+  max-width: 460px;
+}
+#sessions-table .detail-table tr.factor-off td.formula {
+  color: var(--text-faint);
+}
+.factor-state {
+  font-style: italic;
+  color: var(--text-faint);
+}
+.cmd {
+  font-family: var(--mono);
+  max-width: 480px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* In the detail table the command wraps, so keyboard and touch users can read it. */
+#sessions-table .detail-table .cmd {
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow: visible;
+  text-overflow: clip;
+}
+.detail-ctx {
+  font-size: 12px;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.detail-ctx .mono {
+  color: var(--text);
+}
+.idle-warn {
+  margin-bottom: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--warn-fill);
+  border-left: 4px solid var(--warn-fill);
+  border-radius: 4px;
+  background: var(--ss-bg-selected);
+  color: var(--text);
+}
+.detail-reasons {
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* Expandable reasons */
+.reasons-tip {
+  display: none;
+  position: absolute;
+  z-index: 100;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+  max-width: 280px;
+  box-shadow: var(--ss-shadow-high);
+  white-space: normal;
+  line-height: 1.5;
+}
+
+.reasons-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.reasons-wrap:hover .reasons-tip,
+.reasons-wrap:focus-within .reasons-tip {
+  display: block;
+}
+
+/* Tag on a gate badge. A fill with black text, or a plain muted tag. */
+.badge-dim,
+.badge-bad,
+.badge-ok {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: var(--ss-radius-pill);
+  font-size: 10px;
+  font-weight: 700;
+}
+.badge-dim {
+  background: var(--ss-bg-hover);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.badge-bad {
+  background: var(--bad-fill);
+  color: var(--on-fill);
+}
+.badge-ok {
+  background: var(--ok-fill);
+  color: var(--on-fill);
+}
+.proj-cwd {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* ── Traffic light gate sections ── */
+/* The gate panels are stacked in the detail pane. */
+.gates-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+#detail-toggle[aria-pressed="true"] {
+  color: var(--strong);
+}
+
+.traffic-light-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.gate-label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.gate-caption {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.gate-caption-sub {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.tl-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.traffic-light {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  background: var(--ss-bg-input);
+  border-radius: 32px;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+
+.light {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  opacity: 0.18;
+  transition:
+    opacity 0.3s,
+    box-shadow 0.3s;
+}
+
+.light.red {
+  background: var(--bad-fill);
+}
+.light.green {
+  background: var(--ok-fill);
+}
+
+.traffic-light.busy .light.red {
+  opacity: 1;
+  box-shadow:
+    0 0 12px var(--bad-fill),
+    0 0 0 2px var(--strong);
+}
+.traffic-light.busy .light.green {
+  opacity: 0.18;
+  box-shadow: none;
+}
+.traffic-light.idle .light.red {
+  opacity: 0.18;
+  box-shadow: none;
+}
+.traffic-light.idle .light.green {
+  opacity: 1;
+  box-shadow:
+    0 0 12px var(--ok-fill),
+    0 0 0 2px var(--strong);
+}
+
+.traffic-light.stale .light.red {
+  opacity: 0.18;
+  box-shadow: none;
+}
+.traffic-light.stale .light.green {
+  opacity: 0.18;
+  box-shadow: none;
+}
+
+.light-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.light-text {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.light-text {
+  color: var(--strong);
+}
+.traffic-light.stale .light-text {
+  color: var(--text-dim);
+}
+
+.slots-text {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  word-break: break-word;
+}
+
+/* Slot list inside gate panels */
+.slot-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.gates-body .traffic-light-section {
+  flex: none;
+}
+.gates-body .slot-list {
+  max-height: 180px;
+}
+
+.slot-item {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 2px 0;
+  border-bottom: 1px solid var(--border);
+}
+.slot-item:last-child {
+  border-bottom: none;
+}
+
+.slot-n {
+  color: var(--text-faint);
+  flex-shrink: 0;
+}
+.slot-label {
+  color: var(--text);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slot-held {
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+.slot-free {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+/* ── Footer ── */
+footer {
+  padding: 8px 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.footer-health {
+  font-family: var(--mono);
+}
+
+.footer-health::before {
+  margin-right: 4px;
+}
+.footer-health.health-ok::before {
+  content: "\25CF";
+}
+.footer-health.health-degraded {
+  color: var(--warn-text);
+}
+.footer-health.health-degraded::before {
+  content: "\25B2";
+}
+.footer-health.health-wedged {
+  color: var(--strong);
+  font-weight: 700;
+}
+.footer-health.health-wedged::before {
+  content: "\25A0";
+}
+/* Starting is a short, normal state, not a fault. It has a hollow glyph and the muted text colour. */
+.footer-health.health-starting {
+  color: var(--text-dim);
+  font-style: italic;
+}
+.footer-health.health-starting::before {
+  content: "\25CB";
+}
+.footer-health.health-refused {
+  color: var(--strong);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.footer-health.health-refused::before {
+  content: "\25A0";
+}
+.footer-health.health-error {
+  color: var(--strong);
+  font-weight: 700;
+}
+.footer-health.health-error::before {
+  content: "\2716";
+}
+.footer-health.health-not-running {
+  color: var(--text-dim);
+  font-style: italic;
+}
+.footer-health.health-not-running::before {
+  content: "\25A1";
+}
+
+/* ── Narrow content pane ── */
+/* Four cards in a row need about 1100px. A narrower pane gets two cards per row. This is the case when
+   the sidebar and the build-gate pane are both open, or at 1280px with the build-gate pane closed.
+   The width of .ss-content decides, not the width of the window. */
+.ss-content {
+  container-type: inline-size;
+  container-name: vitals-pane;
+}
+
+@container vitals-pane (max-width: 1100px) {
+  .dash {
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "cpu  cpu  cpu  cpu  cpu  cpu  mem  mem  mem  mem  mem  mem"
+      "gpu  gpu  gpu  gpu  gpu  gpu  load load load load load load"
+      "pres pres pres pres pres pres pres pres pres pres pres pres"
+      "sess sess sess sess sess sess sess sess sess sess sess sess";
+  }
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px), (max-height: 700px) {
+  .dash {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .bento-cell {
+    overflow: visible;
+  }
+
+  #sessions-table-wrap {
+    max-height: 320px;
+  }
+
+  .per-core-bars {
+    flex-wrap: wrap;
+    height: auto;
+  }
+}
+
+/* Reduced motion: stop the critical banner pulse and every transition. */
+@media (prefers-reduced-motion: reduce) {
+  .alert-banner.level-critical {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: The * selector has no weight. Only !important beats the component transitions. */
+    transition: none !important;
+  }
+}
+
+/* ── Offline state and "n/a on this OS" cells ── */
+.offline-state {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  border-left: 4px solid var(--warn-fill);
+}
+.offline-state[hidden] {
+  display: none;
+}
+.offline-state code {
+  padding: 0 4px;
+  background: var(--bg3);
+  border-radius: 3px;
+}
+
+/* A metric that this OS cannot measure. It is never a zero. */
+.na-note {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.gate-note {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn-fill);
+  border-radius: 4px;
+}
+.gate-note[hidden] {
+  display: none;
+}
+
+/* Embedded in the dashboard shell: the shell draws the rail and the user panel.
+   A framed page hides its own copies. The page keeps its sidebar and drawer toggle.
+   Without the attribute nothing changes. */
+html[data-ss-embedded] .ss-rail,
+html[data-ss-embedded] .ss-userpanel {
+  display: none;
+}
+
+/* The shell grid without the rail column. */
+html[data-ss-embedded] .ss-app {
+  grid-template-columns: var(--ss-shell-sidebar-w) minmax(0, 1fr);
+  grid-template-areas:
+    "search search"
+    "sidebar main";
+}
+
+html[data-ss-embedded] .ss-app[data-detail="open"] {
+  grid-template-columns: var(--ss-shell-sidebar-w) minmax(0, 1fr) var(--ss-shell-detail-w);
+  grid-template-areas:
+    "search search search"
+    "sidebar main detail";
+}
+
+/* Medium screens: the detail pane is an overlay, as in the shell. */
+@media (max-width: 1199px) {
+  html[data-ss-embedded] .ss-app[data-detail="open"] {
+    grid-template-columns: var(--ss-shell-sidebar-w) minmax(0, 1fr);
+    grid-template-areas:
+      "search search"
+      "sidebar main";
+  }
+}
+
+/* A narrow screen: the sidebar is a drawer, as in the shell. */
+@media (max-width: 767px) {
+  html[data-ss-embedded] .ss-app,
+  html[data-ss-embedded] .ss-app[data-detail="open"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "search"
+      "main";
+  }
+
+  /* The shell drawer offsets the sidebar by the rail width. The rail is hidden here. */
+  html[data-ss-embedded] .ss-sidebar {
+    left: 0;
+  }
+}

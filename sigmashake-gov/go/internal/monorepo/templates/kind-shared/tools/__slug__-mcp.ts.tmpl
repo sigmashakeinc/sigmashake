@@ -1,0 +1,142 @@
+#!/usr/bin/env bun
+import {createInterface} from 'node:readline';
+import {SLUG, info, listScripts, readProjectFile} from './{{.Project.Slug}}-cli.ts';
+
+const DEFAULT_PROTOCOL_VERSION = '2025-06-18';
+const DOC_NAMES = ['CLAUDE.md', 'README.md'];
+
+export interface RpcRequest {
+  jsonrpc: '2.0';
+  id?: number | string | null;
+  method: string;
+  params?: Record<string, unknown>;
+}
+
+export interface RpcResponse {
+  jsonrpc: '2.0';
+  id: number | string | null;
+  result?: unknown;
+  error?: {code: number; message: string};
+}
+
+const NO_ARGUMENTS = {type: 'object', properties: {}, additionalProperties: false};
+
+export const TOOLS = [
+  {
+    name: 'project_info',
+    description: 'Return the slug, the kind, the scripts, and the docs of this project.',
+    inputSchema: NO_ARGUMENTS,
+    annotations: {readOnlyHint: true},
+  },
+  {
+    name: 'list_scripts',
+    description: 'Return the package.json scripts of this project.',
+    inputSchema: NO_ARGUMENTS,
+    annotations: {readOnlyHint: true},
+  },
+  {
+    name: 'read_doc',
+    description: 'Return the text of CLAUDE.md or README.md.',
+    inputSchema: {
+      type: 'object',
+      properties: {name: {type: 'string', enum: DOC_NAMES}},
+      required: ['name'],
+      additionalProperties: false,
+    },
+    annotations: {readOnlyHint: true},
+  },
+];
+
+function textResult(text: string, isError = false): {content: {type: 'text'; text: string}[]; isError: boolean} {
+  return {content: [{type: 'text', text}], isError};
+}
+
+function callTool(name: string, args: Record<string, unknown>) {
+  switch (name) {
+    case 'project_info':
+      return textResult(JSON.stringify(info(), null, 2));
+    case 'list_scripts':
+      return textResult(JSON.stringify(listScripts(), null, 2));
+    case 'read_doc': {
+      const docName = String(args.name ?? '');
+      if (!DOC_NAMES.includes(docName)) {
+        return textResult(`name must be one of: ${DOC_NAMES.join(', ')}`, true);
+      }
+      const text = readProjectFile(docName);
+      return text === null ? textResult(`${docName} not found`, true) : textResult(text);
+    }
+    default:
+      return null;
+  }
+}
+
+export function handle(msg: RpcRequest): RpcResponse | null {
+  if (msg.id === undefined) {
+    return null;
+  }
+  const id = msg.id;
+  switch (msg.method) {
+    case 'initialize': {
+      const asked = msg.params?.protocolVersion;
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          protocolVersion: typeof asked === 'string' ? asked : DEFAULT_PROTOCOL_VERSION,
+          capabilities: {tools: {}},
+          serverInfo: {name: `${SLUG}-mcp`, version: '0.1.0'},
+        },
+      };
+    }
+    case 'ping':
+      return {jsonrpc: '2.0', id, result: {}};
+    case 'tools/list':
+      return {jsonrpc: '2.0', id, result: {tools: TOOLS}};
+    case 'tools/call': {
+      const args = msg.params?.arguments;
+      const result = callTool(
+        String(msg.params?.name ?? ''),
+        typeof args === 'object' && args !== null ? (args as Record<string, unknown>) : {}
+      );
+      if (result === null) {
+        return {jsonrpc: '2.0', id, error: {code: -32602, message: 'unknown tool'}};
+      }
+      return {jsonrpc: '2.0', id, result};
+    }
+    default:
+      return {jsonrpc: '2.0', id, error: {code: -32601, message: `method not found: ${msg.method}`}};
+  }
+}
+
+export function handleLine(line: string, send: (res: RpcResponse) => void): void {
+  if (line.trim() === '') {
+    return;
+  }
+  let msg: unknown;
+  try {
+    msg = JSON.parse(line);
+  } catch {
+    send({jsonrpc: '2.0', id: null, error: {code: -32700, message: 'parse error'}});
+    return;
+  }
+  if (typeof msg !== 'object' || msg === null || Array.isArray(msg)) {
+    send({jsonrpc: '2.0', id: null, error: {code: -32600, message: 'invalid request'}});
+    return;
+  }
+  const res = handle(msg as RpcRequest);
+  if (res !== null) {
+    send(res);
+  }
+}
+
+export function writeResponse(res: RpcResponse): void {
+  process.stdout.write(`${JSON.stringify(res)}\n`);
+}
+
+export function onStdinLine(line: string): void {
+  handleLine(line, writeResponse);
+}
+
+if (import.meta.main) {
+  createInterface({input: process.stdin}).on('line', onStdinLine);
+}

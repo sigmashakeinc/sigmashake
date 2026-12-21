@@ -1,0 +1,59 @@
+import {afterEach, expect, test} from 'bun:test';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {loadPage, resetPage} from '../support/page.ts';
+
+const PROJECT = join(import.meta.dir, '..', '..');
+const manifest = Bun.TOML.parse(readFileSync(join(PROJECT, 'plugin.toml'), 'utf8')) as unknown as {
+  id: string;
+  entry: string;
+  nav: {path: string}[];
+};
+const answer = () => Promise.resolve({json: () => Promise.resolve({})});
+
+afterEach(resetPage);
+
+function entryScript(): string {
+  const html = readFileSync(join(PROJECT, 'src', manifest.entry), 'utf8');
+  const script = html.match(/<script[^>]*\ssrc="([^"/:]+)"/)?.[1];
+  if (script === undefined) {
+    throw new Error(`${manifest.entry} has no <script src="file.js">. The src value must be a plain file name.`);
+  }
+  return script;
+}
+
+test('the entry page of the manifest runs a script that calls the daemon at the origin of the boot config', async () => {
+  const script = entryScript();
+  for (const origin of ['http://127.0.0.1:7777', 'http://127.0.0.1:7778']) {
+    const page = await loadPage({origin, token: 'tkn-for-tests'}, answer, script);
+    expect(page.calls.length).toBeGreaterThan(0);
+    for (const call of page.calls) {
+      expect(call.url.startsWith(`${origin}/`)).toBe(true);
+    }
+  }
+});
+
+test('the script of the entry page sends the token of the boot config only when the token is set', async () => {
+  const script = entryScript();
+  const withToken = await loadPage({origin: 'http://127.0.0.1:7777', token: 'tkn-for-tests'}, answer, script);
+  expect(withToken.calls[0]?.headers.Authorization).toBe('Bearer tkn-for-tests');
+  const withoutToken = await loadPage({origin: 'http://127.0.0.1:7777', token: ''}, answer, script);
+  expect(withoutToken.calls[0]?.headers.Authorization).toBeUndefined();
+});
+
+test('the plugin id is the project slug', () => {
+  expect(manifest.id).toBe('{{.Project.Slug}}');
+});
+
+test('the first sidebar entry points to the plugin root path', () => {
+  expect(manifest.nav[0]?.path).toBe('/plugins/{{.Project.Slug}}/');
+});
+
+test('the entry page is index.html', () => {
+  expect(manifest.entry).toBe('index.html');
+});
+
+test('the dev script does the same as the build script', () => {
+  const scripts = JSON.parse(readFileSync(join(PROJECT, 'package.json'), 'utf8')).scripts as Record<string, string>;
+  expect(scripts.dev).toBe(scripts.build);
+});

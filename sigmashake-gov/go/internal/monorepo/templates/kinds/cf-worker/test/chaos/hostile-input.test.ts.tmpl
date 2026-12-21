@@ -1,0 +1,91 @@
+import {expect, test} from 'bun:test';
+import {join} from 'node:path';
+import worker from '../../src/index.ts';
+import {handleLine, type RpcResponse} from '../../tools/{{.Project.Slug}}-mcp.ts';
+
+const MCP = join(import.meta.dir, '..', '..', 'tools', '{{.Project.Slug}}-mcp.ts');
+
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const PIECES = [
+  '',
+  '/',
+  '//',
+  'healthz',
+  'HEALTHZ',
+  '%00',
+  '%2e%2e',
+  '..',
+  '\u202e',
+  'é',
+  '?x=1',
+  '#frag',
+  ' ',
+  'a'.repeat(5000),
+];
+const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
+
+test('three hundred hostile requests never reject and only /healthz answers 200', async () => {
+  const next = seeded(20260101);
+  for (let i = 0; i < 300; i++) {
+    const count = 1 + Math.floor(next() * 4);
+    let path = '/';
+    for (let j = 0; j < count; j++) {
+      path += PIECES[Math.floor(next() * PIECES.length)];
+    }
+    const method = METHODS[Math.floor(next() * METHODS.length)] ?? 'GET';
+    const res = await worker.fetch(new Request(`http://localhost${path}`, {method}));
+    const isHealth = method === 'GET' && new URL(`http://localhost${path}`).pathname === '/healthz';
+    expect(res.status).toBe(isHealth ? 200 : 404);
+  }
+});
+
+test('the MCP line handler never throws on hostile lines', () => {
+  const hostile = [
+    'null',
+    '1',
+    '"text"',
+    '[]',
+    '[1,2]',
+    '{}',
+    '{"id":1}',
+    '{"id":1,"method":5}',
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":"x"}',
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":{},"arguments":[]}}',
+    '{"jsonrpc":"2.0","id":{"a":1},"method":"ping"}',
+    '{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":7}}',
+    '{'.repeat(4),
+    '\u0000\u0001\u0002',
+    `${'['.repeat(2000)}${']'.repeat(2000)}`,
+    ' ',
+    '',
+  ];
+  for (const line of hostile) {
+    const sent: RpcResponse[] = [];
+    expect(() => handleLine(line, (res) => sent.push(res))).not.toThrow();
+    for (const res of sent) {
+      expect(res.jsonrpc).toBe('2.0');
+    }
+  }
+});
+
+test('the MCP server still answers a ping after a flood of garbage', async () => {
+  const proc = Bun.spawn([process.execPath, MCP], {stdin: 'pipe', stdout: 'pipe', stderr: 'pipe'});
+  const garbage = ['null', '[', '}{', '42', '"x"', '{"id":1}', '\u0000'];
+  const ping = JSON.stringify({jsonrpc: '2.0', id: 99, method: 'ping'});
+  proc.stdin.write(`${[...garbage, ping].join('\n')}\n`);
+  await proc.stdin.end();
+  const lines = (await new Response(proc.stdout).text()).split('\n').filter((line) => line !== '');
+  await proc.exited;
+  const last = JSON.parse(lines[lines.length - 1] ?? '{}');
+  expect(last.id).toBe(99);
+  expect(last.result).toEqual({});
+});

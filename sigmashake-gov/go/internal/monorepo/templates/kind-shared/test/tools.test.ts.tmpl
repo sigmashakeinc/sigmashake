@@ -1,0 +1,124 @@
+import {expect, test} from 'bun:test';
+import {info, listScripts, run} from '../tools/{{.Project.Slug}}-cli.ts';
+import {handle, handleLine, onStdinLine, TOOLS} from '../tools/{{.Project.Slug}}-mcp.ts';
+import type {RpcResponse} from '../tools/{{.Project.Slug}}-mcp.ts';
+
+function runCli(...argv: string[]): {code: number; text: string} {
+  let text = '';
+  const code = run(argv, (chunk) => {
+    text += chunk;
+  });
+  return {code, text};
+}
+
+test('info names the project', () => {
+  expect(info().slug).toBe('{{.Project.Slug}}');
+  expect(info().kind).toBe('{{.Project.Kind}}');
+  expect(info().docs).toContain('CLAUDE.md');
+});
+
+test('package.json has the four scripts', () => {
+  const scripts = listScripts();
+  for (const name of ['test', 'build', 'dev', 'typecheck']) {
+    expect(scripts[name]).toBeString();
+  }
+});
+
+test('cli info --json prints JSON', () => {
+  const {code, text} = runCli('info', '--json');
+  expect(code).toBe(0);
+  expect(JSON.parse(text).slug).toBe('{{.Project.Slug}}');
+});
+
+test('cli scripts and doc succeed', () => {
+  expect(runCli('scripts').text).toContain('test:');
+  expect(runCli('doc').code).toBe(0);
+});
+
+test('cli rejects an unknown command', () => {
+  expect(runCli('nope').code).toBe(2);
+  expect(runCli().code).toBe(0);
+});
+
+test('mcp lists three read-only tools', () => {
+  const res = handle({jsonrpc: '2.0', id: 1, method: 'tools/list'});
+  expect(res?.error).toBeUndefined();
+  expect(TOOLS).toHaveLength(3);
+  for (const tool of TOOLS) {
+    expect(tool.annotations.readOnlyHint).toBe(true);
+  }
+});
+
+test('mcp answers initialize and ping', () => {
+  const init = handle({jsonrpc: '2.0', id: 1, method: 'initialize', params: {protocolVersion: '2025-03-26'}});
+  expect(JSON.stringify(init?.result)).toContain('2025-03-26');
+  expect(handle({jsonrpc: '2.0', id: 2, method: 'ping'})?.result).toEqual({});
+  expect(handle({jsonrpc: '2.0', method: 'notifications/initialized'})).toBeNull();
+});
+
+test('mcp read_doc returns CLAUDE.md and refuses other names', () => {
+  const ok = handle({
+    jsonrpc: '2.0',
+    id: 3,
+    method: 'tools/call',
+    params: {name: 'read_doc', arguments: {name: 'CLAUDE.md'}},
+  });
+  expect(JSON.stringify(ok?.result)).toContain('{{.Project.Slug}}');
+  const bad = handle({
+    jsonrpc: '2.0',
+    id: 4,
+    method: 'tools/call',
+    params: {name: 'read_doc', arguments: {name: '../package.json'}},
+  });
+  expect(JSON.stringify(bad?.result)).toContain('"isError":true');
+});
+
+function lineReplies(line: string): RpcResponse[] {
+  const sent: RpcResponse[] = [];
+  handleLine(line, (res) => sent.push(res));
+  return sent;
+}
+
+test('mcp line handler answers a valid line and skips a blank line', () => {
+  const sent = lineReplies('{"jsonrpc":"2.0","id":7,"method":"ping"}');
+  expect(sent).toEqual([{jsonrpc: '2.0', id: 7, result: {}}]);
+  expect(lineReplies('   ')).toEqual([]);
+  expect(lineReplies('{"jsonrpc":"2.0","method":"notifications/initialized"}')).toEqual([]);
+});
+
+test('mcp line handler reports a parse error and an invalid request', () => {
+  expect(lineReplies('{bad')[0]?.error?.code).toBe(-32700);
+  for (const line of ['null', '7', '"x"', '[1]']) {
+    expect(lineReplies(line)[0]?.error?.code).toBe(-32600);
+  }
+});
+
+test('mcp writes one JSON line on stdout for each response', () => {
+  const written: string[] = [];
+  const original = process.stdout.write;
+  process.stdout.write = ((chunk: string) => {
+    written.push(chunk);
+    return true;
+  }) as typeof process.stdout.write;
+  try {
+    onStdinLine('{"jsonrpc":"2.0","id":5,"method":"ping"}');
+  } finally {
+    process.stdout.write = original;
+  }
+  expect(written).toEqual(['{"jsonrpc":"2.0","id":5,"result":{}}\n']);
+});
+
+function callTool(name: string): string {
+  const res = handle({jsonrpc: '2.0', id: 8, method: 'tools/call', params: {name, arguments: {}}});
+  return JSON.stringify(res?.result);
+}
+
+test('mcp project_info and list_scripts return the facts of the project', () => {
+  expect(callTool('project_info')).toContain('{{.Project.Slug}}');
+  expect(callTool('list_scripts')).toContain('typecheck');
+});
+
+test('mcp reports an unknown tool and an unknown method', () => {
+  expect(handle({jsonrpc: '2.0', id: 5, method: 'tools/call', params: {name: 'nope'}})?.error?.code).toBe(-32602);
+  expect(handle({jsonrpc: '2.0', id: 6, method: 'nope'})?.error?.code).toBe(-32601);
+});

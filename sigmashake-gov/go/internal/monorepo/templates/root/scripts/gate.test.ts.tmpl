@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { acquire, gateDir, parseArgs, release, tryAcquire } from "./gate.ts";
+
+let base: string;
+
+beforeEach(() => {
+  base = mkdtempSync(join(tmpdir(), "gate-test-"));
+});
+
+afterEach(() => {
+  rmSync(base, { recursive: true, force: true });
+});
+
+describe("parseArgs", () => {
+  test("defaults: name build, slots from cpus", () => {
+    const o = parseArgs(["--", "echo", "hi"], {}, 32);
+    expect(o).toEqual({ name: "build", slots: 4, command: ["echo", "hi"] });
+  });
+
+  test("slots is at least 1", () => {
+    expect(parseArgs(["--", "x"], {}, 4).slots).toBe(1);
+  });
+
+  test("MONO_GATE_SLOTS and --slots override the default", () => {
+    expect(parseArgs(["--", "x"], { MONO_GATE_SLOTS: "5" }, 64).slots).toBe(5);
+    expect(parseArgs(["--slots", "2", "--", "x"], { MONO_GATE_SLOTS: "5" }, 64).slots).toBe(2);
+  });
+
+  test("--name sets the class", () => {
+    expect(parseArgs(["--name", "test", "--", "x"], {}, 8).name).toBe("test");
+  });
+
+  test("rejects a missing command, a bad option, and a bad name", () => {
+    expect(() => parseArgs([], {}, 8)).toThrow();
+    expect(() => parseArgs(["--bogus", "--", "x"], {}, 8)).toThrow();
+    expect(() => parseArgs(["--name", "a/b", "--", "x"], {}, 8)).toThrow();
+  });
+
+  test("keeps option-like words after --", () => {
+    expect(parseArgs(["--", "go", "test", "--name", "x"], {}, 8).command).toEqual([
+      "go",
+      "test",
+      "--name",
+      "x",
+    ]);
+  });
+});
+
+describe("slots", () => {
+  test("gateDir joins base, slug, and class", () => {
+    expect(gateDir("demo", "test", base)).toBe(join(base, "demo-gate-test"));
+  });
+
+  test("a slot holds the pid of its owner", () => {
+    const dir = join(base, "g");
+    const file = tryAcquire(dir, 1);
+    expect(file).not.toBeNull();
+    expect(readFileSync(file!, "utf8")).toBe(String(process.pid));
+    release(file!);
+    expect(existsSync(file!)).toBe(false);
+  });
+
+  test("returns null when every slot is held by a live process", () => {
+    const dir = join(base, "g");
+    const a = tryAcquire(dir, 2);
+    const b = tryAcquire(dir, 2);
+    expect(a).not.toBe(b);
+    expect(tryAcquire(dir, 2)).toBeNull();
+    release(a!);
+    expect(tryAcquire(dir, 2)).toBe(a);
+  });
+
+  test("reclaims a lock whose owner is gone", () => {
+    const dir = join(base, "g");
+    const file = tryAcquire(dir, 1)!;
+    writeFileSync(file, "999999999");
+    expect(tryAcquire(dir, 1)).toBe(file);
+    expect(readFileSync(file, "utf8")).toBe(String(process.pid));
+  });
+
+  test("acquire waits until a slot frees", async () => {
+    const dir = join(base, "g");
+    const held = tryAcquire(dir, 1)!;
+    let sleeps = 0;
+    const got = await acquire(dir, 1, async () => {
+      sleeps++;
+      if (sleeps === 2) release(held);
+    });
+    expect(got).toBe(held);
+    expect(sleeps).toBe(2);
+  });
+
+  test("acquire gives up after the maximum wait", async () => {
+    const dir = join(base, "g");
+    tryAcquire(dir, 1);
+    await expect(acquire(dir, 1, async () => {}, 100)).rejects.toThrow("timed out");
+  });
+});

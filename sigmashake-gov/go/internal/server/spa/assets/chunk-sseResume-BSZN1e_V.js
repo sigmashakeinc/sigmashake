@@ -1,0 +1,1 @@
+function e(e){let t=``;return{note(e){let n=e.lastEventId;typeof n==`string`&&n!==``&&(t=n)},url(){return t===``?e:`${e}${e.includes(`?`)?`&`:`?`}last_event_id=${encodeURIComponent(t)}`},reset(){t=``}}}export{e as t};

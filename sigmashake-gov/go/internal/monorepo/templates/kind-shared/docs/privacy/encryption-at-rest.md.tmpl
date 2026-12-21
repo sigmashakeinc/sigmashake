@@ -1,0 +1,18 @@
+# {{.Project.Slug}} encryption at rest
+
+## Starting state
+
+The project writes no data store of its own. No data at rest needs encryption.
+
+| Data at rest | Encryption by this project |
+| --- | --- |
+| Source code and docs | None. The code is not secret. Protect the git host with access control. |
+| Build output and check results | None. They hold no personal data and no secret. |
+| Secrets | The project holds none. Do not commit a `.env` file. Git ignores `.env*`. |
+
+## When you add storage
+
+1. Pick a store that encrypts data at rest. Use the encryption of the host, the disk, or the database.
+2. Write the store and the key owner in the table above.
+3. Keep keys outside the repo. Load them from the environment at run time.
+4. Add a test that fails when the config turns the encryption off.

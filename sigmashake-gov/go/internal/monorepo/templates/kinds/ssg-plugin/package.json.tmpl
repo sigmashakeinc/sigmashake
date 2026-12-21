@@ -1,0 +1,16 @@
+{
+  "name": "{{.Project.Slug}}",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "ssg plugins build",
+    "build": "ssg plugins build",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit && bun build ./src/app.js --target=browser --no-bundle --outdir=dist/.typecheck",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "coverage": "bun test --coverage",
+    "test:chaos": "bun test test/chaos"
+  }
+}

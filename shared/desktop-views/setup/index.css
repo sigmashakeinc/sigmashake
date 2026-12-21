@@ -1,0 +1,225 @@
+/* Setup splash: the own rules of this view.
+   The tokens (design-tokens/tokens.css) and the components (design-tokens/views.css) come in at bundle time.
+   shared/desktop-views/scripts/build-view-css.ts writes the final index.css. Do not paste tokens here. */
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The splash is one centered column in the fixed window. */
+.splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  height: 100%;
+  padding: 28px 40px 24px;
+  text-align: center;
+  background: var(--ss-bg-floating);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--ss-text-header);
+}
+.brand-mark {
+  display: block;
+  width: 56px;
+  height: 56px;
+  animation: brand-pulse 2.6s ease-in-out infinite;
+}
+@keyframes brand-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+/* Status copy. The chip names the state in words and in a glyph. */
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 60px;
+}
+.protection-chip[data-tone="loading"] {
+  --ssv-glyph: "\2026";
+}
+.protection-chip[data-tone="protected"] {
+  --ssv-tone: var(--ss-decision-allow);
+  --ssv-glyph: "\2713";
+}
+.protection-chip[data-tone="attention"] {
+  --ssv-tone: var(--ss-decision-ask);
+  --ssv-glyph: "\25B2";
+}
+.protection-chip[data-tone="offline"] {
+  --ssv-tone: var(--ss-decision-block);
+  --ssv-glyph: "\2715";
+}
+.status-title {
+  font-size: var(--ss-fs-xl);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ss-text-header);
+}
+.status-stage {
+  max-width: 380px;
+  color: var(--ss-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.status-next {
+  max-width: 400px;
+  color: var(--ss-text-muted);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Progress. The fill moves from the left; the view sets its transform. */
+.progress {
+  width: 100%;
+  max-width: 340px;
+}
+.progress-bar {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ss-ease);
+}
+body[data-state="loading"] .progress-bar {
+  animation: progress-indet 1.6s var(--ss-ease) infinite;
+}
+@keyframes progress-indet {
+  0% {
+    transform: translateX(-110%) scaleX(0.4);
+  }
+  60% {
+    transform: translateX(30%) scaleX(0.55);
+  }
+  100% {
+    transform: translateX(125%) scaleX(0.4);
+  }
+}
+
+/* Steps. Active and done have a glyph, so the colour is not the only cue. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+}
+.steps li[data-active="1"] {
+  --ssv-tone: var(--ss-accent);
+  --ssv-glyph: "\25B8";
+  background: var(--ss-bg-selected);
+  color: var(--ss-text-header);
+}
+.steps li[data-done="1"] {
+  --ssv-tone: var(--ss-decision-allow);
+  --ssv-glyph: "\2713";
+}
+
+/* Error panel. */
+.error-detail {
+  width: 100%;
+  max-width: 440px;
+}
+/* The help text says what happened and what to do next. The glyph and the border mark it; colour is not the only cue.
+   The panel holds the sign-in help too, so the neutral border applies there; the red bar and the glyph show for an error. */
+.error-detail {
+  padding: 12px 14px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-md);
+  background: var(--ss-bg-main);
+}
+body[data-state="error"] .error-detail {
+  border-left: 4px solid var(--ss-decision-block);
+}
+body[data-state="error"] .error-help::before {
+  content: "\2715\00a0";
+  font-weight: 700;
+}
+.error-help {
+  margin-bottom: 12px;
+  color: var(--ss-text-normal);
+  line-height: 1.5;
+  text-align: left;
+  text-wrap: pretty;
+}
+.error-trace {
+  max-height: 110px;
+  padding: 10px 12px;
+  overflow: auto;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.version {
+  margin-top: 4px;
+  color: var(--ss-text-muted);
+  font-family: var(--ss-font-mono);
+  font-size: var(--ss-fs-xs);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.version:empty {
+  display: none;
+}
+
+/* State variants. */
+body[data-state="error"] .brand-mark {
+  animation: none;
+}
+body[data-state="error"] .progress,
+body[data-state="error"] .steps,
+body[data-state="error"] .status-next {
+  display: none; /* #error-help gives the guidance, so the generic hint would repeat it. */
+}
+body[data-state="ready"] .brand-mark {
+  animation: brand-ready 0.6s var(--ss-ease) forwards;
+}
+@keyframes brand-ready {
+  50% {
+    transform: scale(1.1);
+  }
+}
+body[data-state="ready"] .progress-bar {
+  background: var(--ss-decision-allow);
+  transform: scaleX(1);
+  animation: none;
+}
+
+/* With reduced motion the bar of the loading state is a still partial bar, not an empty one. */
+@media (prefers-reduced-motion: reduce) {
+  body[data-state="loading"] .progress-bar {
+    transform: scaleX(0.4);
+  }
+}

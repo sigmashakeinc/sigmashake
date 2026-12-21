@@ -1,0 +1,49 @@
+rule ask-rm-recursive-force {
+  enabled true
+  priority 95
+  severity error
+  CATEGORY destructive-ops
+  ASK execution
+  IF command REGEX "(^|[ |&;])rm\s+-[A-Za-z]*[rR][A-Za-z]*[fF]"
+  OR command REGEX "(^|[ |&;])rm\s+-[A-Za-z]*[fF][A-Za-z]*[rR]"
+  OR command REGEX "(^|[ |&;])rm\s+--recursive\s+--force"
+  MESSAGE "A recursive forced delete was detected. RISK: a wrong path deletes files that git cannot restore. FIX: name the exact path and list it first."
+  PROMPT "Which path is deleted? Did you list it first?"
+}
+
+rule ask-git-reset-hard {
+  enabled true
+  priority 95
+  severity error
+  CATEGORY version-control
+  ASK execution
+  IF command REGEX "\bgit\s+reset\s+--hard\b"
+  OR command REGEX "\bgit\s+checkout\s+--\s+\."
+  OR command REGEX "\bgit\s+restore\s+\.(\s|$)"
+  MESSAGE "A command that drops uncommitted work was detected. RISK: the changes are lost and git cannot restore them. FIX: commit or stash the work first."
+  PROMPT "Is the uncommitted work saved? Which changes are dropped?"
+}
+
+rule ask-git-clean-force {
+  enabled true
+  priority 90
+  severity error
+  CATEGORY version-control
+  ASK execution
+  IF command REGEX "\bgit\s+clean\s+-[A-Za-z]*[fF]"
+  OR command REGEX "\bgit\s+clean\s+--force\b"
+  MESSAGE "A forced git clean was detected. RISK: it deletes untracked files for good. FIX: run `git clean -n` first and check the list."
+  PROMPT "Did you run git clean -n first? Which files are deleted?"
+}
+
+rule ask-git-branch-force-delete {
+  enabled true
+  priority 85
+  severity warning
+  CATEGORY version-control
+  ASK execution
+  IF command REGEX "\bgit\s+branch\s+-D\b"
+  OR command REGEX "\bgit\s+branch\s+--delete\s+--force\b"
+  MESSAGE "A forced branch delete was detected. RISK: commits that no other branch holds become hard to find. FIX: check that the branch is merged."
+  PROMPT "Is the branch merged? Which branch is deleted?"
+}

@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "agent-os context 2>/dev/null || true" },
+          { "type": "command", "command": "messageboard digest --lines 12 2>/dev/null || true" },
+          { "type": "command", "command": "mailbox hook 2>/dev/null || true" }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      { "hooks": [{ "type": "command", "command": "mailbox hook 2>/dev/null || true" }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "mailbox hook 2>/dev/null || true" }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "mailbox hook 2>/dev/null || true" }] }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "headroom hook --client=claude 2>/dev/null || true" }
+        ]
+      }
+    ]
+  }
+}

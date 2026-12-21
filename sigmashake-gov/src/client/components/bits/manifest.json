@@ -1,0 +1,132 @@
+[
+	{
+		"name": "AnimatedList",
+		"url": "https://reactbits.dev/r/AnimatedList-TS-TW.json",
+		"sha256": "61f791dd05c5a4bfef407f4771b1f0e9a909f8700cdd78c84b6ebb9766e62ff0",
+		"hashedAt": "2026-11-12",
+		"deps": [],
+		"kind": "port",
+		"usedAs": "the enter of a bottom bar item: the enter values (scale 0.7 to 1, opacity 0 to 1, 200 ms) are taken from AnimatedList (components/bits/lib/animated-list-motion.ts); the stagger, the easing and the FLIP reorder are local (pages/barMotion.ts)",
+		"sha256Of": "sigmashake-gov/src/client/components/bits/AnimatedList.tsx"
+	},
+	{
+		"name": "ClickSpark",
+		"url": "https://reactbits.dev/r/ClickSpark-TS-TW.json",
+		"sha256": "90ead6308e24834a4ddd3a2cb56a9584e71a7fbc6e91369e83cbbe2b1f373019",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "ElectricBorder",
+		"url": "https://reactbits.dev/r/ElectricBorder-TS-TW.json",
+		"sha256": "b349b565cd0f3acc0c30b3968af08b6ccd2d07a139982fd1e39d3066fb71987f",
+		"deps": [],
+		"hashedAt": "2026-11-21",
+		"kind": "port",
+		"usedAs": "a flat static wrapper for the console skin: no canvas, no blur layers, no gradient halo. Props and the exports createBorderLoop and borderMotionAllowed stay. The state colour is the --ss-state-color custom property.",
+		"sha256Of": "sigmashake-gov/src/client/components/bits/ElectricBorder.tsx"
+	},
+	{
+		"name": "FuzzyText",
+		"url": "https://reactbits.dev/r/FuzzyText-TS-TW.json",
+		"sha256": "58b507612be42d979644868bd6afcd0fc284ae58f54111432bee81c00f1b4f5b",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "GlareHover",
+		"url": "https://reactbits.dev/r/GlareHover-TS-TW.json",
+		"sha256": "034acc82396e656031edc1a6203badfa431a7fbb2b646bd7f41a2be8d69eb25a",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "GradualBlur",
+		"url": "https://reactbits.dev/r/GradualBlur-TS-TW.json",
+		"sha256": "c94df770eddbb01a50517b39448a9718b28d831b50a0f2f67b6189f4a9c47bbe",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "LetterGlitch",
+		"url": "https://reactbits.dev/r/LetterGlitch-TS-TW.json",
+		"sha256": "d94c8813a4c9ae2bb1ab36667fadfc717401433c4b3aa166c2a2b1894bc103e0",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "LogoLoop",
+		"url": "https://reactbits.dev/r/LogoLoop-TS-TW.json",
+		"sha256": "3946d593f7031880b04c02ca98f941deaa17dd58a2a43ac51139a4da0f43e414",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "Magnet",
+		"url": "https://reactbits.dev/r/Magnet-TS-TW.json",
+		"sha256": "64c4c7c37803dc667d472ce0c208999c420541f47dd84481a2b1ba9b90e85c86",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "MagnetLines",
+		"url": "https://reactbits.dev/r/MagnetLines-TS-TW.json",
+		"sha256": "b500a3d136719fe8b1f148e64af5823c25681672d79e672e7e6adc5dc47a6110",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "Noise",
+		"url": "https://reactbits.dev/r/Noise-TS-TW.json",
+		"sha256": "22fb6807e76b8128f744c9958b6cf81445a62a991c786cec61c4940a25ffbbb2",
+		"deps": [],
+		"hashedAt": "2026-11-21",
+		"kind": "port",
+		"usedAs": "neutralised for the console skin: the component renders nothing and keeps its props",
+		"sha256Of": "sigmashake-gov/src/client/components/bits/Noise.tsx"
+	},
+	{
+		"name": "SpotlightCard",
+		"url": "https://reactbits.dev/r/SpotlightCard-TS-TW.json",
+		"sha256": "bdb165366d12b708d46de34fa481beaa964ab7eb082473b73004c56f879dfa66",
+		"deps": [],
+		"hashedAt": "2026-11-21",
+		"kind": "port",
+		"usedAs": "a flat wrapper for the console skin: no cursor-follow overlay; the default chrome is a small-radius bordered box",
+		"sha256Of": "sigmashake-gov/src/client/components/bits/SpotlightCard.tsx"
+	},
+	{
+		"name": "SquishSwitch",
+		"url": "https://reactbits.dev/r/SquishSwitch-JS-CSS.json",
+		"sha256": "0f8b4556dca06350769f03769a8b90caec1ef8943df23b14e36fa60575462044",
+		"hashedAt": "2026-11-12",
+		"deps": [],
+		"kind": "port",
+		"usedAs": "the press of a bottom bar button: a CSS port of the volume-preserving squash idea of SquishSwitch, with fixed values (scale: 1.04 0.96) and not the formula of the source (index.css, .home-terminal-shell-bar-body button:active)",
+		"sha256Of": "sigmashake-design/vendor/react-bits/micro/SquishSwitch/SquishSwitch.jsx"
+	},
+	{
+		"name": "StarBorder",
+		"url": "https://reactbits.dev/r/StarBorder-TS-TW.json",
+		"sha256": "24209ee74dec58d5aa4dbeafc3e70102b8440147574257458c2f91b1d56332a8",
+		"deps": [],
+		"hashedAt": "2026-11-21",
+		"kind": "port",
+		"usedAs": "a flat bordered button wrapper for the console skin: no animated radial border; as, style, className, innerClassName and rest props pass through",
+		"sha256Of": "sigmashake-gov/src/client/components/bits/StarBorder.tsx"
+	},
+	{
+		"name": "TextPressure",
+		"url": "https://reactbits.dev/r/TextPressure-TS-TW.json",
+		"sha256": "9d61ac93a9dd58c524259b2bbf48bd86ddd534323935bf6ffae56fe2c29f3d51",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	},
+	{
+		"name": "Waves",
+		"url": "https://reactbits.dev/r/Waves-TS-TW.json",
+		"sha256": "f829dcf0d80001034d9d414c75b41aac65d73146b22bc5008f768473fdedb6b0",
+		"fetchedAt": "2026-08-15",
+		"deps": []
+	}
+]

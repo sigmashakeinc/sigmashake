@@ -1,0 +1,37 @@
+import {expect, test} from 'bun:test';
+import {join} from 'node:path';
+
+const MCP = join(import.meta.dir, '..', '..', 'tools', '{{.Project.Slug}}-mcp.ts');
+
+async function exchange(lines: string[]): Promise<string[]> {
+  const proc = Bun.spawn([process.execPath, MCP], {stdin: 'pipe', stdout: 'pipe', stderr: 'pipe'});
+  proc.stdin.write(`${lines.join('\n')}\n`);
+  await proc.stdin.end();
+  const out = await new Response(proc.stdout).text();
+  await proc.exited;
+  return out.split('\n').filter((line) => line !== '');
+}
+
+test('the server lists three tools over stdio', async () => {
+  const out = await exchange([JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/list'})]);
+  expect(out).toHaveLength(1);
+  const res = JSON.parse(out[0] ?? '{}');
+  expect(res.id).toBe(1);
+  expect(res.result.tools.map((tool: {name: string}) => tool.name)).toEqual([
+    'project_info',
+    'list_scripts',
+    'read_doc',
+  ]);
+});
+
+test('the server returns the project facts over stdio', async () => {
+  const call = {jsonrpc: '2.0', id: 2, method: 'tools/call', params: {name: 'project_info', arguments: {}}};
+  const out = await exchange([JSON.stringify(call)]);
+  const res = JSON.parse(out[0] ?? '{}');
+  expect(res.result.content[0].text).toContain('{{.Project.Slug}}');
+});
+
+test('the server writes nothing for a notification', async () => {
+  const out = await exchange([JSON.stringify({jsonrpc: '2.0', method: 'notifications/initialized'})]);
+  expect(out).toEqual([]);
+});

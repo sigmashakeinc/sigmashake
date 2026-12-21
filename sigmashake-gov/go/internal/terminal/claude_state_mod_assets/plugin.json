@@ -1,0 +1,5 @@
+{
+  "name": "ssg-terminal-state",
+  "version": "1.0.0",
+  "description": "Reports Claude Code lifecycle state (turns, usage limits, background work, session end) to SS Terminal. Loaded by ssg serve on every claude it launches. It sends no prompt text and no tool input."
+}

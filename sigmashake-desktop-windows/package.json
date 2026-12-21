@@ -1,0 +1,35 @@
+{
+  "name": "sigmashake-desktop-windows",
+  "version": "1.0.23",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "SigmaShake Desktop — native Windows edition (C# / .NET 8 WinForms + WebView2). Canonical Windows desktop publish solution (native shells: linux=Wails, mac=Swift, windows=C#/WinForms).",
+  "homepage": "https://sigmashake.com/desktop",
+  "author": {
+    "name": "SigmaShake",
+    "email": "support@sigmashake.com"
+  },
+  "comment": "This is a C#/.NET project; the package.json exists only as the canonical VERSION source (so the publish lane has one place to read/bump) and to expose `bun run`-able wrappers + the agent CLI/MCP surfaces in tools/ (zero-dep Bun, outside the .sln so dotnet never compiles them). Keep `version` in lockstep with src/SigmaShake.Desktop/SigmaShake.Desktop.csproj <Version>. The real build is dotnet; see build/release.sh + RUNBOOK.md.",
+  "bin": {
+    "sigmashake-desktop-windows": "tools/sigmashake-desktop-windows-cli.ts"
+  },
+  "scripts": {
+    "bundle:views": "bun scripts/bundle-views.ts",
+    "stage:children": "bash build/stage-child-daemons.sh",
+    "build": "bun scripts/bundle-views.ts && dotnet build SigmaShakeDesktop.sln -c Release -m:4",
+    "format": "dotnet format SigmaShakeDesktop.sln whitespace && dotnet format SigmaShakeDesktop.sln style",
+    "lint": "dotnet format SigmaShakeDesktop.sln whitespace --verify-no-changes && dotnet format SigmaShakeDesktop.sln style --verify-no-changes",
+    "typecheck": "dotnet build SigmaShakeDesktop.sln -c Release -m:4",
+    "test": "bash scripts/run-tests.sh",
+    "test:chaos": "bash scripts/run-chaos-suite.sh chaos",
+    "test:failover": "bash scripts/run-chaos-suite.sh failover",
+    "test:chaos-wiring": "bun test test/chaos-failover-suite.test.ts",
+    "test:e2e-onboarding": "bun run --cwd test/e2e-onboarding test:e2e-onboarding",
+    "clean": "dotnet clean SigmaShakeDesktop.sln -c Release",
+    "publish": "bash build/release.sh",
+    "publish:fdd": "bash build/release.sh --framework-dependent-only",
+    "publish:sc": "bash build/release.sh --self-contained-only",
+    "publish:msix": "bash build/build-msix.sh",
+    "store:assets": "dotnet run --project build/store-assets/StoreAssets.csproj -c Release -- src/SigmaShake.Desktop/assets/icon-256.png packaging/msix/images"
+  }
+}

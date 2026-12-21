@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Gate — SigmaShake</title>
+  <!-- Paths are relative. The page works at /dashboard on the daemon and at /plugins/traffic/ in ssg. -->
+  <!-- Sets data-theme before the first paint. It is a file, not an inline script, because of the plugin CSP. -->
+  <script src="./theme-init.js"></script>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./shell.css" />
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <!-- Icon sprite. Inline SVG, no file. -->
+  <svg class="ss-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-gate" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="1.5"/><circle cx="12" cy="16" r="1.5"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><polyline points="3 12 8 12 10 5 14 19 16 12 21 12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></symbol>
+  </svg>
+
+  <div class="ss-app" id="app">
+    <nav class="ss-rail" aria-label="Products">
+      <a class="ss-rail-item" href="./" aria-current="page" title="Build Gate: cross-session traffic light">
+        <span class="ss-rail-icon"><svg class="ss-icon" aria-hidden="true"><use href="#i-gate"/></svg></span>
+        <span class="ss-rail-label">Build Gate</span>
+      </a>
+      <span class="ss-rail-sep" aria-hidden="true"></span>
+      <a class="ss-rail-item" id="rail-vitals" href="http://127.0.0.1:7914" title="Host Vitals dashboard">
+        <span class="ss-rail-icon"><svg class="ss-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span>
+        <span class="ss-rail-label">Vitals</span>
+      </a>
+    </nav>
+
+    <aside class="ss-sidebar" id="sidebar" aria-label="Sections">
+      <div class="ss-sidebar-header">Build Gate</div>
+      <div class="ss-sidebar-body">
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="true">Gates</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="#build-gate-panel" data-nav-target="build-gate-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Build</span></a>
+            <a class="ss-channel" href="#test-gate-panel" data-nav-target="test-gate-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Test</span></a>
+            <a class="ss-channel" href="#push-gate-panel" data-nav-target="push-gate-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Push</span></a>
+            <a class="ss-channel" href="#holders-panel" data-nav-target="holders-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Current holder</span></a>
+            <a class="ss-channel" href="#queue-panel" data-nav-target="queue-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Waiting queue</span></a>
+          </div>
+        </div>
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="true">AI-Native</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="#ai-native-header-panel" data-nav-target="ai-native-header-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Score</span></a>
+            <a class="ss-channel" href="#ai-native-panel" data-nav-target="ai-native-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Signals</span></a>
+          </div>
+        </div>
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="true">Analytics</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="#kpi-panel" data-nav-target="kpi-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">KPIs</span></a>
+            <a class="ss-channel" href="#throughput-panel" data-nav-target="throughput-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Throughput</span></a>
+            <a class="ss-channel" href="#history-panel" data-nav-target="history-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Recent runs</span></a>
+            <a class="ss-channel" href="#top-commands-panel" data-nav-target="top-commands-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Top commands</span></a>
+            <a class="ss-channel" href="#cloud-panel" data-nav-target="cloud-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Cloud offloads</span></a>
+            <a class="ss-channel" href="#docker-panel" data-nav-target="docker-panel"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Docker</span></a>
+          </div>
+        </div>
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="true">Sessions</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="#sessions-main" id="sessions-nav-item" data-view-target="sessions"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Live sessions</span></a>
+          </div>
+        </div>
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="true">Benchmark</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="#bench-main" id="bench-nav-item" data-view-target="bench"><span class="ss-channel-glyph" aria-hidden="true">#</span><span class="ss-channel-name">Gate bench</span></a>
+          </div>
+        </div>
+        <div class="ss-section">
+          <button class="ss-section-header" type="button" aria-expanded="false">API</button>
+          <div class="ss-section-list">
+            <a class="ss-channel" href="/api/state" data-api="/api/state" target="_blank" rel="noopener"><span class="ss-channel-glyph" aria-hidden="true">/</span><span class="ss-channel-name">state</span></a>
+            <a class="ss-channel" href="/api/test-state" data-api="/api/test-state" target="_blank" rel="noopener"><span class="ss-channel-glyph" aria-hidden="true">/</span><span class="ss-channel-name">test-state</span></a>
+            <a class="ss-channel" href="/api/push-state" data-api="/api/push-state" target="_blank" rel="noopener"><span class="ss-channel-glyph" aria-hidden="true">/</span><span class="ss-channel-name">push-state</span></a>
+            <a class="ss-channel" href="/api/analytics" data-api="/api/analytics" target="_blank" rel="noopener"><span class="ss-channel-glyph" aria-hidden="true">/</span><span class="ss-channel-name">analytics</span></a>
+            <a class="ss-channel" href="/api/checks" data-api="/api/checks" target="_blank" rel="noopener"><span class="ss-channel-glyph" aria-hidden="true">/</span><span class="ss-channel-name">checks</span></a>
+            <a class="ss-channel" href="/api/sessions" data-api="/api/sessions" target="_blank" rel="noopener"><span class="ss-channel-glyph" aria-hidden="true">/</span><span class="ss-channel-name">sessions</span></a>
+            <a class="ss-channel" href="/api/bench" data-api="/api/bench" target="_blank" rel="noopener"><span class="ss-channel-glyph" aria-hidden="true">/</span><span class="ss-channel-name">bench</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="ss-userpanel">
+        <span class="ss-presence ss-presence--offline" id="daemon-presence" role="img" aria-label="Daemon status: connecting"></span>
+        <span class="ss-userpanel-text">
+          <span class="ss-userpanel-name">sigmashake-traffic</span>
+          <span class="ss-userpanel-status" id="daemon-where">127.0.0.1:7912</span>
+        </span>
+      </div>
+    </aside>
+
+    <div class="ss-main">
+      <div class="ss-header">
+        <button id="drawer-toggle" class="ss-iconbtn ss-drawer-toggle" type="button" aria-label="Open navigation" aria-expanded="false" title="Open navigation"><svg class="ss-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <h1 class="ss-header-title" id="toolbar-title">Build Gate</h1>
+        <p class="ss-header-topic" id="header-topic">Cross-session test and build traffic light</p>
+        <div class="ss-header-actions">
+          <span id="status-label" class="status-pill" data-status="connecting" role="status">
+            <span id="status-label-text">connecting…</span>
+          </span>
+          <button id="theme-toggle" class="ss-iconbtn" type="button" aria-label="Switch theme: dark" title="Switch theme: dark"><svg class="ss-icon" aria-hidden="true"><use href="#i-theme"/></svg></button>
+        </div>
+      </div>
+
+      <div class="ss-content">
+        <!-- Daemon offline. JS shows it when no request succeeds. -->
+        <section class="notice" id="offline-state" role="status" hidden>
+          <h2 class="notice-title">Traffic daemon is not reachable</h2>
+          <p id="traffic-down-text"></p>
+          <p>The traffic service is not running on this computer. No answer from <code id="offline-where">127.0.0.1:7912</code>. The build gate itself is not affected.</p>
+          <p>In the SigmaShake workspace, run in <code>sigmashake-traffic/</code>:</p>
+          <ul class="cmd-list">
+            <li><code>bun run start</code> <span class="notice-sub">run it in this shell</span></li>
+            <li><code>bun src/cli.ts install-service</code> <span class="notice-sub">keep it running as a systemd user unit</span></li>
+          </ul>
+        </section>
+
+        <!-- No gate on this host (host.gatePresent is false). -->
+        <section class="notice" id="host-note" role="status" hidden>
+          <h2 class="notice-title"><span class="ss-presence ss-presence--offline" aria-hidden="true"></span> <span id="host-note-title">No build gate on this host</span></h2>
+          <p id="host-note-text"></p>
+        </section>
+
+        <main class="dash" id="gates-main">
+          <!-- Row 1: three traffic lights + AI-Native score -->
+          <section class="panel traffic-light-section" id="build-gate-panel" aria-label="Build gate">
+            <div class="gate-label-row">
+              <span class="gate-caption">Build Gate</span>
+              <span class="gate-caption-sub">serializes heavy builds</span>
+            </div>
+            <div class="tl-body">
+              <div id="traffic-light" class="traffic-light idle" role="img" aria-label="Build gate light">
+                <div class="light red"></div>
+                <div class="light green"></div>
+              </div>
+              <div class="light-legend">
+                <span id="light-text" class="light-text">Idle</span>
+                <span id="slots-text" class="slots-text"></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel traffic-light-section" id="test-gate-panel" aria-label="Test gate">
+            <div class="gate-label-row">
+              <span class="gate-caption">Test Gate</span>
+              <span class="gate-caption-sub">serializes heavy test runs</span>
+            </div>
+            <div class="tl-body">
+              <div id="test-traffic-light" class="traffic-light idle" role="img" aria-label="Test gate light">
+                <div class="light red"></div>
+                <div class="light green"></div>
+              </div>
+              <div class="light-legend">
+                <span id="test-light-text" class="light-text">Idle</span>
+                <span id="test-slots-text" class="slots-text"></span>
+              </div>
+            </div>
+            <section class="live-slots" id="live-slots" aria-labelledby="live-slots-label">
+              <span class="live-slots-label" id="live-slots-label">Live test slots</span>
+              <div class="live-slots-stepper">
+                <button type="button" class="live-slots-btn" id="live-slots-dec" aria-label="Decrease live test slots">&minus;</button>
+                <output class="live-slots-value" id="live-slots-value" aria-live="polite">&hellip;</output>
+                <button type="button" class="live-slots-btn" id="live-slots-inc" aria-label="Increase live test slots">+</button>
+              </div>
+              <p class="live-slots-note">Slots above 2 still need the gate memory checks; applies to the next test job while the stream is live.</p>
+              <p class="live-slots-error" id="live-slots-error" role="alert" hidden></p>
+            </section>
+            <section class="live-slots" id="svc-slots" aria-labelledby="svc-slots-label">
+              <span class="live-slots-label" id="svc-slots-label">Holds per service</span>
+              <div class="live-slots-stepper">
+                <button type="button" class="live-slots-btn" id="svc-slots-dec" aria-label="Decrease holds per service">&minus;</button>
+                <output class="live-slots-value" id="svc-slots-value" aria-live="polite">&hellip;</output>
+                <button type="button" class="live-slots-btn" id="svc-slots-inc" aria-label="Increase holds per service">+</button>
+              </div>
+              <p class="live-slots-note">Each service holds at most this number of test slots. The gate memory checks still apply.</p>
+              <p class="live-slots-error" id="svc-slots-error" role="alert" hidden></p>
+            </section>
+          </section>
+
+          <section class="panel traffic-light-section" id="push-gate-panel" aria-label="Push gate">
+            <div class="gate-label-row">
+              <span class="gate-caption">Push Gate</span>
+              <span class="gate-caption-sub">prevents cross-session push collisions</span>
+            </div>
+            <div class="tl-body">
+              <div id="push-traffic-light" class="traffic-light idle" role="img" aria-label="Push gate light">
+                <div class="light red"></div>
+                <div class="light green"></div>
+              </div>
+              <div class="light-legend">
+                <span id="push-light-text" class="light-text">Idle</span>
+                <span id="push-slots-text" class="slots-text"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Intersection: the gate lanes as signal heads. Hidden until a road state arrives. -->
+          <section class="panel" id="road-panel" aria-labelledby="road-title" hidden>
+            <h2 id="road-title">Intersection <span class="panel-sub">build, test, push and light lanes</span></h2>
+            <div id="road-stop" class="road-stop" hidden>
+              <div class="road-octagon" role="img" aria-label="Stop sign">STOP</div>
+              <p class="road-stop-text">All-way stop: gate data is stale. Go in turn.</p>
+            </div>
+            <div id="road-heads" class="road-heads"></div>
+            <div class="road-foot">
+              <div id="road-crosswalk" class="road-crosswalk road-crosswalk--unknown"></div>
+              <div class="road-holding-box">
+                <h3 class="road-sub">Holding stack</h3>
+                <ul id="road-holding" class="road-holding"></ul>
+              </div>
+            </div>
+            <h3 class="road-sub">Flight strips</h3>
+            <ol id="road-strips" class="road-strips" aria-label="Flight strips"></ol>
+          </section>
+
+          <section class="panel" id="ai-native-header-panel">
+            <h2>AI-Native Score</h2>
+            <div id="ai-native-header-body" class="ai-native-header-body">
+              <div class="ain-score-row">
+                <span id="ain-score" class="ain-score">—</span>
+                <span id="ain-tier-badge"></span>
+                <span id="ain-latency" class="ain-latency"></span>
+              </div>
+              <div id="ain-recommendation" class="ain-recommendation"></div>
+              <div id="ain-counts" class="ain-counts"></div>
+            </div>
+          </section>
+
+          <!-- Row 2: holders, queue, signals -->
+          <section class="panel" id="holders-panel">
+            <h2>Current Holder</h2>
+            <div id="holders-list" class="card-list gate-lists scroll-cue">
+              <p class="empty-msg">Loading…</p>
+            </div>
+          </section>
+
+          <section class="panel" id="queue-panel">
+            <h2>Waiting Queue</h2>
+            <div id="queue-list" class="card-list gate-lists scroll-cue">
+              <p class="empty-msg">Loading…</p>
+            </div>
+          </section>
+
+          <section class="panel" id="ai-native-panel">
+            <h2>AI-Native Signals</h2>
+            <div id="ai-signals-list" class="ai-signals-list">
+              <p class="empty-msg">Loading…</p>
+            </div>
+          </section>
+
+          <!-- Row 3: KPI strip -->
+          <section class="panel" id="kpi-panel">
+            <h2>Analytics <span id="analytics-window-label" class="panel-sub"></span></h2>
+            <div id="analytics-kpi-grid" class="kpi-grid">
+              <div class="kpi-card" id="kpi-total-runs"><div class="kpi-val">—</div><div class="kpi-lbl">Total Runs</div></div>
+              <div class="kpi-card" id="kpi-contention"><div class="kpi-val">—</div><div class="kpi-lbl">Contention</div></div>
+              <div class="kpi-card" id="kpi-wait-p50"><div class="kpi-val">—</div><div class="kpi-lbl">Wait p50</div></div>
+              <div class="kpi-card" id="kpi-wait-p95"><div class="kpi-val">—</div><div class="kpi-lbl">Wait p95</div></div>
+              <div class="kpi-card" id="kpi-run-p50"><div class="kpi-val">—</div><div class="kpi-lbl">Run p50</div></div>
+              <div class="kpi-card" id="kpi-run-p95"><div class="kpi-val">—</div><div class="kpi-lbl">Run p95</div></div>
+              <div class="kpi-card" id="kpi-timeout"><div class="kpi-val">—</div><div class="kpi-lbl">Timeout%</div></div>
+              <div class="kpi-card" id="kpi-fail"><div class="kpi-val">—</div><div class="kpi-lbl">Fail%</div></div>
+              <div class="kpi-card" id="kpi-gate-faults"><div class="kpi-val">—</div><div class="kpi-lbl">Gate faults</div></div>
+              <div class="kpi-card" id="kpi-widened"><div class="kpi-val">—</div><div class="kpi-lbl">%Widened</div></div>
+            </div>
+          </section>
+
+          <!-- Row 4: charts -->
+          <section class="panel" id="throughput-panel">
+            <h2>Throughput <span class="panel-sub">releases / bucket</span></h2>
+            <div id="throughput-chart" class="chart-container">
+              <p class="empty-msg">No data yet.</p>
+            </div>
+          </section>
+
+          <section class="panel" id="wait-hist-panel">
+            <h2>Wait-time distribution</h2>
+            <div id="wait-hist-chart" class="chart-container">
+              <p class="empty-msg">No data yet.</p>
+            </div>
+          </section>
+
+          <section class="panel" id="dur-hist-panel">
+            <h2>Run-duration distribution</h2>
+            <div id="dur-hist-chart" class="chart-container">
+              <p class="empty-msg">No data yet.</p>
+            </div>
+          </section>
+
+          <!-- Row 5: recent runs, top commands, concurrency + push + test -->
+          <section class="panel" id="history-panel">
+            <h2>Recent Runs</h2>
+            <div id="history-table-wrap" class="table-wrap">
+              <table id="history-table">
+                <thead>
+                  <tr>
+                    <th>Result</th>
+                    <th>Label</th>
+                    <th>Waited</th>
+                    <th>Ran</th>
+                    <th>Exit</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="history-body">
+                  <tr><td colspan="6" class="empty-msg">No completed runs yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" id="top-commands-panel">
+            <h2>Top Commands <span class="panel-sub">by total run time</span></h2>
+            <div id="top-commands-wrap" class="table-wrap">
+              <table id="top-commands-table">
+                <thead>
+                  <tr>
+                    <th>Label</th>
+                    <th title="# acquire events">Runs</th>
+                    <th title="Sum of ran seconds">Total Ran</th>
+                    <th title="Average ran seconds">Avg Ran</th>
+                    <th title="Max ran seconds">Max Ran</th>
+                    <th title="Releases with rc≠0">Fails</th>
+                  </tr>
+                </thead>
+                <tbody id="top-commands-body">
+                  <tr><td colspan="6" class="empty-msg">No data yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" id="conc-push-panel">
+            <h2>Concurrency</h2>
+            <div id="concurrency-panel" class="concurrency-panel">
+              <p class="empty-msg">No data yet.</p>
+            </div>
+          </section>
+
+          <!-- Row 4b: per-service slots, one table per lane (GET /api/services, polled) -->
+          <section class="panel" id="services-panel" aria-labelledby="services-title">
+            <h2 id="services-title">Services <span class="panel-sub" id="services-meta">loading…</span></h2>
+            <p id="services-note" class="panel-sub" hidden></p>
+            <div class="services-lanes">
+              <div class="services-lane">
+                <h3 class="gate-group-label">Build gate <span class="panel-sub" id="services-build-host">host: waiting for data</span></h3>
+                <div class="table-wrap">
+                  <table id="services-build-table" aria-label="Build gate slots per service">
+                    <thead>
+                      <tr>
+                        <th scope="col">Service</th>
+                        <th scope="col">Slots in use</th>
+                        <th scope="col">Borrowed</th>
+                        <th scope="col">Queued</th>
+                        <th scope="col">Oldest wait</th>
+                        <th scope="col">State</th>
+                      </tr>
+                    </thead>
+                    <tbody id="services-build-body">
+                      <tr><td colspan="6" class="empty-msg">Loading…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="services-lane">
+                <h3 class="gate-group-label">Test gate <span class="panel-sub" id="services-test-host">host: waiting for data</span></h3>
+                <div class="table-wrap">
+                  <table id="services-test-table" aria-label="Test gate slots per service">
+                    <thead>
+                      <tr>
+                        <th scope="col">Service</th>
+                        <th scope="col">Slots in use</th>
+                        <th scope="col">Borrowed</th>
+                        <th scope="col">Queued</th>
+                        <th scope="col">Oldest wait</th>
+                        <th scope="col">State</th>
+                      </tr>
+                    </thead>
+                    <tbody id="services-test-body">
+                      <tr><td colspan="6" class="empty-msg">Loading…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="services-lane">
+                <h3 class="gate-group-label">Push gate <span class="panel-sub">one host-wide slot</span></h3>
+                <div class="table-wrap">
+                  <table id="services-push-table" aria-label="Push gate slot per service">
+                    <thead>
+                      <tr>
+                        <th scope="col">Service</th>
+                        <th scope="col">Slot</th>
+                        <th scope="col">Queued</th>
+                        <th scope="col">State</th>
+                      </tr>
+                    </thead>
+                    <tbody id="services-push-body">
+                      <tr><td colspan="4" class="empty-msg">Loading…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="cloud-panel">
+            <h2>Cloud Offloads, SJF Passes &amp; Hold Events</h2>
+            <p id="cloud-stats" class="panel-sub">cloud route share (24 h): no offloads</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>State</th><th>Label</th><th>Venue</th><th>Seat</th><th>Session</th><th>Exit</th><th>Seconds</th><th>Time</th></tr></thead>
+                <tbody id="offload-body"></tbody>
+              </table>
+            </div>
+            <div id="sjf-list" class="card-list scroll-cue"></div>
+            <div id="hold-list" class="card-list scroll-cue"></div>
+          </section>
+
+          <!-- Docker Go-test telemetry. It stays hidden until the daemon sends docker data. -->
+          <section class="panel" id="docker-panel" data-panel="docker-panel" hidden>
+            <div class="panel-head">
+              <h2>Docker Go-test Telemetry</h2>
+              <span class="panel-sub" id="docker-checked-at"></span>
+            </div>
+            <div class="docker-grid">
+              <div class="ss-card" id="docker-daemon-card">
+                <div class="card-head">
+                  <h3 class="ss-card-title">Daemon</h3>
+                  <span id="docker-daemon-badge" class="ss-badge badge-dim">unknown</span>
+                </div>
+                <div id="docker-daemon-version" class="card-meta"></div>
+              </div>
+              <div class="ss-card" id="docker-images-card">
+                <div class="card-head"><h3 class="ss-card-title">Images</h3></div>
+                <div id="docker-images-list"></div>
+              </div>
+              <div class="ss-card" id="docker-containers-card">
+                <div class="card-head"><h3 class="ss-card-title">Running Containers</h3></div>
+                <div id="docker-containers-list"></div>
+              </div>
+              <div class="ss-card" id="docker-runs-card">
+                <div class="card-head"><h3 class="ss-card-title">Recent Runs</h3></div>
+                <div id="docker-runs-table" class="table-wrap"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Sessions view -->
+        <main id="sessions-main" aria-label="Live Claude Code Sessions" hidden>
+          <!-- Vitals offline note. It shows when vitalsOnline is false. -->
+          <div class="banner" id="sessions-vitals-banner" role="status" hidden>
+            <span class="banner-mark" aria-hidden="true">!</span>
+            Session correlation unavailable — Vitals (:7914) offline
+          </div>
+          <div class="sessions-grid" id="sessions-grid">
+            <p class="empty-msg sessions-empty" id="sessions-empty-msg">No live Claude Code sessions.</p>
+          </div>
+        </main>
+
+        <!-- Bench view: gate benchmark snapshots, trend and bottlenecks (F129) -->
+        <main id="bench-main" aria-label="Gate benchmark" hidden>
+          <section class="panel bench-span-12" id="bench-head-panel" aria-labelledby="bench-head-title">
+            <h2 id="bench-head-title">Gate benchmark <span class="panel-sub" id="bench-meta">loading…</span></h2>
+            <p class="panel-sub" id="bench-note" role="status">The service takes one snapshot each hour and after each good push.</p>
+            <div class="kpi-grid bench-kpis" id="bench-kpis">
+              <div class="kpi-card" id="bench-kpi-throughput"><div class="kpi-val">—</div><div class="kpi-lbl">Admissions / hour</div></div>
+              <div class="kpi-card" id="bench-kpi-wait"><div class="kpi-val">—</div><div class="kpi-lbl">Wait p95</div></div>
+              <div class="kpi-card" id="bench-kpi-hold"><div class="kpi-val">—</div><div class="kpi-lbl">Slot hold p95</div></div>
+              <div class="kpi-card" id="bench-kpi-eff"><div class="kpi-val">—</div><div class="kpi-lbl">Effective-slot share</div></div>
+              <div class="kpi-card" id="bench-kpi-offload"><div class="kpi-val">—</div><div class="kpi-lbl">Offload won / offered</div></div>
+            </div>
+          </section>
+
+          <section class="panel bench-span-4" id="bench-throughput-panel" aria-labelledby="bench-throughput-title">
+            <h2 id="bench-throughput-title">Throughput <span class="panel-sub">admissions per hour</span></h2>
+            <div id="bench-throughput-chart" class="chart-container"><p class="empty-msg">No snapshot yet.</p></div>
+            <p class="panel-sub" id="bench-throughput-cap"></p>
+          </section>
+
+          <section class="panel bench-span-4" id="bench-wait-panel" aria-labelledby="bench-wait-title">
+            <h2 id="bench-wait-title">Wait p95 <span class="panel-sub">time in the queue</span></h2>
+            <div id="bench-wait-chart" class="chart-container"><p class="empty-msg">No snapshot yet.</p></div>
+            <p class="panel-sub" id="bench-wait-cap"></p>
+          </section>
+
+          <section class="panel bench-span-4" id="bench-eff-panel" aria-labelledby="bench-eff-title">
+            <h2 id="bench-eff-title">Effective-slot share <span class="panel-sub">of the slot ceiling</span></h2>
+            <div id="bench-eff-chart" class="chart-container"><p class="empty-msg">No snapshot yet.</p></div>
+            <p class="panel-sub" id="bench-eff-cap"></p>
+          </section>
+
+          <section class="panel bench-span-12" id="bench-bottleneck-panel" aria-labelledby="bench-bn-title">
+            <h2 id="bench-bn-title">Bottlenecks <span class="panel-sub" id="bench-bn-sub">suites by slot-hours</span></h2>
+            <div class="table-wrap bench-table-wrap">
+              <table id="bench-bottleneck-table">
+                <caption class="sr-only">Suites ranked by slot-hours, with run times, failure rate and change since the previous snapshot</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Suite</th>
+                    <th scope="col" title="Sum of the slot hold time of the suite, in hours">Slot-hours</th>
+                    <th scope="col">Runs</th>
+                    <th scope="col" title="Median run time">p50</th>
+                    <th scope="col" title="95th percentile run time">p95</th>
+                    <th scope="col" title="Share of runs with an exit code other than 0">Fail %</th>
+                    <th scope="col" title="Change of the p50 run time since the previous snapshot">Change</th>
+                  </tr>
+                </thead>
+                <tbody id="bench-bottleneck-body">
+                  <tr><td colspan="8" class="empty-msg">No snapshot yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel bench-span-12" id="bench-profile-panel" aria-labelledby="bench-profile-title">
+            <h2 id="bench-profile-title">Per-test profile <span class="panel-sub" id="bench-profile-sub">slowest tests of the latest profile</span></h2>
+            <div class="table-wrap bench-table-wrap">
+              <table id="bench-profile-table">
+                <caption class="sr-only">Tests of the latest profile, slowest first</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Test</th>
+                    <th scope="col">Seconds</th>
+                    <th scope="col">Result</th>
+                  </tr>
+                </thead>
+                <tbody id="bench-profile-body">
+                  <tr><td colspan="4" class="empty-msg">No profile yet. Run <code>bun run traffic:bench profile &lt;report-file&gt;</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+
+        <footer class="page-foot">
+          <a href="http://127.0.0.1:7914" id="vitals-link" class="vitals-link" title="Host Vitals dashboard">Host Vitals →</a>
+          <span id="vitals-badge" class="vitals-badge" hidden></span>
+          <span aria-hidden="true">·</span>
+          <span id="generated-at"></span>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+# {{.Project.Slug}} runbook
+
+This file tells the person on call what to do when something fails.
+Each section starts with a failure mode, then the symptom, the cause, and the steps.
+Run the commands from the repo root.
+
+{{if eq .Project.Kind "bun-service" -}}
+## Failure mode: the port is already in use
+
+- Symptom: the service stops at start with `EADDRINUSE`.
+- Cause: another process holds port {{.Project.Port}}, or a second copy of the service runs.
+- Steps:
+  1. Find the process that holds the port. On Linux or macOS run `lsof -i :{{.Project.Port}}`. On Windows run `netstat -ano`.
+  2. Stop that process, or set another port with `{{.Project.EnvPrefix}}_PORT`.
+  3. Start the service again and check `curl http://127.0.0.1:{{.Project.Port}}/healthz`.
+
+## Failure mode: the service does not answer /healthz
+
+- Symptom: `curl` gets no answer, or it gets a 404.
+- Cause: the process is down, the client uses a wrong port, or a change removed the route.
+- Steps:
+  1. Check that the process runs. Check the port in `{{.Project.EnvPrefix}}_PORT`.
+  2. The server binds to 127.0.0.1. A client on another host cannot reach it. Put a reverse proxy in front.
+  3. Run `bun run {{.Project.Slug}}:test`. The test `GET /healthz returns ok` fails when the route is gone.
+{{- else if eq .Project.Kind "cf-worker" -}}
+## Failure mode: the build dry run fails
+
+- Symptom: `bun run {{.Project.Slug}}:build` exits with an error from `wrangler`.
+- Cause: a syntax error in `src/index.ts`, a bad `wrangler.jsonc`, or a `wrangler` version that does not match the lockfile.
+- Steps:
+  1. Run `bun run {{.Project.Slug}}:typecheck` and fix the errors.
+  2. Check that `wrangler.jsonc` has `name`, `main`, and `compatibility_date`.
+  3. Run `bun install` again. Then run the build.
+
+## Failure mode: the worker answers 404 for /healthz
+
+- Symptom: the route returns `not found`.
+- Cause: a change removed the route, or the request uses a method other than GET.
+- Steps:
+  1. Run `bun run {{.Project.Slug}}:test`. The test `GET /healthz returns ok` fails when the route is gone.
+  2. Fix `src/index.ts`. Run the tests again.
+{{- else if eq .Project.Kind "go-cli" -}}
+## Failure mode: the Go version is too old
+
+- Symptom: `go build` says that the module needs a newer Go version.
+- Cause: `go.mod` sets `go 1.26`. An older toolchain cannot build it.
+- Steps:
+  1. Run `go version`. Install Go 1.26 or newer. The command `ssg mono doctor --install` can do this.
+  2. Run `bun run {{.Project.Slug}}:build` again.
+
+## Failure mode: the program exits with code 2
+
+- Symptom: `{{.Project.Slug}}` prints a usage message or `unknown command`.
+- Cause: the arguments do not match a command. Exit code 2 means a usage error.
+- Steps:
+  1. Run `{{.Project.Slug}} --version`. If it works, the install is good.
+  2. Use `hello [name]` or `--version`. These are the only commands.
+{{- else -}}
+## Failure mode: the plugin build fails
+
+- Symptom: `bun run {{.Project.Slug}}:build` fails with a message from `ssg plugins build`.
+- Cause: `ssg` is not on the PATH, no signing key exists, or `plugin.toml` is not valid.
+- Steps:
+  1. Run `ssg --version`. If the command is not found, install ssg.
+  2. If the message says `Run ssg keys generate`, run `ssg keys generate` once. It makes the signing key.
+  3. Check `plugin.toml`. It needs `id`, `version`, `name`, and a `[[nav]]` entry.
+  4. Run the build again.
+
+## Failure mode: the plugin is missing in the sidebar
+
+- Symptom: the dashboard shows no entry for the plugin.
+- Cause: the `path` of the `[[nav]]` entry does not start with `/plugins/{{.Project.Slug}}/`, or the plugin is not loaded.
+- Steps:
+  1. Check `plugin.toml`. Run `bun run {{.Project.Slug}}:test`. The configuration test checks the id and the path.
+  2. Build the plugin again and reload the dashboard.
+{{- end}}
+
+## Failure mode: a check fails after a change
+
+- Symptom: `bun run {{.Project.Slug}}:test` or `bun run verify` fails.
+- Cause: the change broke a behavior, or a rule of a static check.
+- Steps:
+  1. Read the first failing test. Fix the code, not the test, unless the behavior changed on purpose.
+  2. Run `bun run gate:test bun run {{.Project.Slug}}:test` again.
+
+## Failure mode: the dependency audit reports a vulnerability
+
+- Symptom: `.last-audit-result` holds `fail` after `bun run verify`.
+- Cause: a dependency has a known vulnerability.
+- Steps:
+  1. Read the report of `bun audit`. Find the package and the fixed version.
+  2. Update the package. Run `bun install` and the checks again.
+  3. Follow the time limits in `docs/cve-response-sla.md`.
+
+## Failure mode: the build output is missing or old
+
+- Symptom: `dist/` does not exist, or the certification check says the build is stale.
+- Cause: nobody ran the build, or a build failed.
+- Steps:
+  1. Run `bun run {{.Project.Slug}}:build`.
+  2. Run `bun run verify`. It writes `.last-build-result` after a good build.
+
+## Failure mode: a tool is missing
+
+- Symptom: a command fails with `command not found`.
+- Cause: the tool is not installed or not on the PATH.
+- Steps:
+  1. Run `ssg mono doctor`. It lists each missing tool.
+  2. Run `ssg mono doctor --install` to install them.
+
+## Failure mode: the result files are stale
+
+- Symptom: the certification check warns that a result is older than 7 days.
+- Cause: nobody ran `bun run verify` in the last week.
+- Steps:
+  1. Run `bun run verify {{.Project.Slug}}`.
+  2. Run `ssg mono check {{.Project.Slug}}` to see the score.

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Obfuscator>
+  <Var name="InPath" value="@OBFUSCAR_IN_PATH@" />
+  <Var name="OutPath" value="@OBFUSCAR_OUT_PATH@" />
+
+  <Var name="KeepPublicApi" value="true" />
+  <Var name="HidePrivateApi" value="true" />
+
+  <Var name="RenameFields" value="true" />
+  <Var name="RenameProperties" value="false" />
+  <Var name="RenameEvents" value="true" />
+
+  <Var name="HideStrings" value="false" />
+
+  <Var name="SkipGenerated" value="true" />
+  <Var name="SkipSpecialName" value="true" />
+
+  <Var name="UseUnicodeNames" value="false" />
+
+  <Module file="@OBFUSCAR_MODULE_FILE@">
+    @OBFUSCAR_ASSEMBLY_SEARCH_PATHS@
+
+    <SkipType name="SigmaShake.Desktop.Update.Updater/LatestInfo" />
+    <SkipType name="SigmaShake.Desktop.Update.Updater/NotifyPayload" />
+    <SkipType name="SigmaShake.Desktop.Ui.ViewBridge/RpcResponseOk" />
+    <SkipType name="SigmaShake.Desktop.Ui.ViewBridge/RpcResponseError" />
+    <SkipType name="SigmaShake.Desktop.Ui.ViewBridge/RpcPushMessage" />
+
+    <SkipNamespace name="Ssfw" />
+
+    <SkipType name="SigmaShake.Desktop.Rpc.WizardRpcHandler/&lt;&gt;c/*" skipFields="true" skipMethods="true" skipProperties="true" skipEvents="true" />
+  </Module>
+</Obfuscator>

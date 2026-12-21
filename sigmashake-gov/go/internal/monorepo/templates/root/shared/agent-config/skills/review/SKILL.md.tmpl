@@ -1,0 +1,33 @@
+---
+name: review
+description: "Review a change for bugs, security, missing tests, and scope. Read-only."
+user_invocable: true
+argument-hint: "[base-ref]"
+allowed-tools: Bash(git *), Read, Glob, Grep
+---
+
+# /review
+
+Review the change. Do not edit any file.
+
+## Steps
+
+1. Get the diff: `git diff <base-ref>...HEAD`. Use `origin/main` when no base is given.
+2. Read each changed file in full. Read the tests that cover it.
+3. Check each point below.
+4. Report the findings, most severe first.
+
+## Checks
+
+- **Correctness.** Does the code do what the task says? Look at edge cases, empty input, and error paths.
+- **Tests.** Does each new behavior have a test? Does each bug fix have a test that failed before the fix?
+- **Security.** Look for secrets, unchecked input, shell injection, and unsafe file paths.
+- **Scope.** Does the change touch only what the task needs? Flag unrelated edits.
+- **Failure and recovery.** What happens when a call fails? Can the user undo the change?
+- **Simplicity.** Can code be deleted or reused instead of added?
+
+## Report format
+
+For each finding give: the severity (blocker, major, minor), the file and line, the problem, and the fix.
+
+End with one verdict: APPROVE or BOUNCE. A blocker or a major finding means BOUNCE.

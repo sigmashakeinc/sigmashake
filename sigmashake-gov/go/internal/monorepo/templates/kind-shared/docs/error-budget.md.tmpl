@@ -1,0 +1,32 @@
+# {{.Project.Slug}} error budget policy
+
+The error budget is the part of the objective that the project may spend on failures.
+The objective is in `docs/slo.toml`.
+
+## Budget
+
+- Budget = 100 percent minus the objective.
+- Example: an objective of 99.5 percent gives a budget of 0.5 percent over 30 days.
+
+## Burn rate
+
+Burn rate is the speed at which the project spends the budget.
+A burn rate of 1 spends the whole budget in exactly one window.
+
+| Burn rate | Action |
+| --- | --- |
+| Below 1 | Normal work. |
+| 1 to 2 | Look at the cause in the next work day. |
+| Above 2 | Stop feature work. Fix the cause first. |
+| Budget spent | Freeze deploys. Allow only fixes that reduce risk. |
+
+## Freeze
+
+- A freeze ends when the project is back inside the budget.
+- The owner of the project can end a freeze early. The owner writes the reason in a postmortem.
+- Write a postmortem for each freeze. Use `docs/postmortems/_template.md`.
+
+## Review
+
+Review this policy when the project gets real users or real data.
+The starting numbers are guesses until the project has measurements.

@@ -1,0 +1,26 @@
+.ghostmux-pane-project-chip,
+.term-project-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--ss-radius-xs);
+  color: var(--ds-text-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.term-project-chip {
+  padding: 0 5px;
+  font-size: 10px;
+}
+
+.ghostmux-pane-project-chip[data-level="collision"],
+.term-project-chip[data-level="collision"] {
+  background: var(--ss-decision-ask);
+  color: var(--ss-brand-on);
+  font-weight: 700;
+}

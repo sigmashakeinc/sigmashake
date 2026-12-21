@@ -1,0 +1,113 @@
+.ws-dir-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--color-fg-1);
+}
+
+.ws-dir-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ws-dir-row label {
+  font-size: 12px;
+  color: var(--color-fg-2);
+}
+
+.ws-dir-form input,
+.ws-dir-form button {
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--color-fg-0);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line-1);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.ws-dir-form input:focus-visible,
+.ws-dir-form button:focus-visible {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 1px;
+}
+
+.ws-dir-form input[aria-invalid="true"] {
+  border-color: var(--color-decision-block);
+}
+
+.ws-dir-form button {
+  cursor: pointer;
+}
+
+.ws-dir-form button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ws-dir-combo {
+  position: relative;
+  display: flex;
+  gap: 6px;
+}
+
+.ws-dir-combo input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--ss-font-code);
+}
+
+.ws-dir-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: 200px;
+  margin: 2px 0 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+}
+
+.ws-dir-list[hidden] {
+  display: none;
+}
+
+.ws-dir-opt {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: var(--ss-font-code);
+  cursor: pointer;
+}
+
+.ws-dir-opt:hover,
+.ws-dir-opt-active {
+  background: var(--color-accent-tint);
+  color: var(--color-fg-0);
+}
+
+.ws-dir-hint {
+  margin: 0;
+  font-size: var(--ss-fs-xs);
+  color: var(--color-fg-3);
+}
+
+.ws-dir-error {
+  min-height: 1em;
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-fg-1);
+  border-left: 2px solid var(--color-decision-block);
+  padding-left: 6px;
+}
+
+.ws-dir-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

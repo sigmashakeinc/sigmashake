@@ -1,0 +1,49 @@
+{
+  "lengthM": 4.23,
+  "widthM": 1.922,
+  "heightM": 1.275,
+  "wheels": [
+    {
+      "name": "FL",
+      "x": -0.7095,
+      "y": 0.3114,
+      "z": -1.2349,
+      "radius": 0.3115
+    },
+    {
+      "name": "FR",
+      "x": 0.7095,
+      "y": 0.3114,
+      "z": -1.2348,
+      "radius": 0.3115
+    },
+    {
+      "name": "RL",
+      "x": -0.7095,
+      "y": 0.3114,
+      "z": 1.1542,
+      "radius": 0.3115
+    },
+    {
+      "name": "RR",
+      "x": 0.7095,
+      "y": 0.3114,
+      "z": 1.1542,
+      "radius": 0.3115
+    }
+  ],
+  "wheelNodes": [
+    "wheel_FL",
+    "wheel_FR",
+    "wheel_RL",
+    "wheel_RR"
+  ],
+  "bodyMaterial": "ae86_paint",
+  "smoke": {
+    "file": "ae86-smoke.webp",
+    "cols": 4,
+    "rows": 3,
+    "frames": 12,
+    "cellPx": 256
+  }
+}

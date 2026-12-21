@@ -1,0 +1,16 @@
+import { spawnSync } from "node:child_process";
+import { realpathSync } from "node:fs";
+
+function git(args: string[]): string | null {
+  const r = spawnSync("git", args, { encoding: "utf8" });
+  if (r.error || r.status !== 0) return null;
+  return String(r.stdout).trim();
+}
+
+try {
+  const top = git(["rev-parse", "--show-toplevel"]);
+  if (top && realpathSync(top) === realpathSync(process.cwd())) {
+    git(["config", "core.hooksPath", ".githooks"]);
+  }
+} catch {
+}

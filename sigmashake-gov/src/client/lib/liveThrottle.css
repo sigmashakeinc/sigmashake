@@ -1,0 +1,41 @@
+html[data-live-slow] *,
+html[data-live-slow] *::before,
+html[data-live-slow] *::after {
+	animation-play-state: paused !important;
+}
+
+html[data-live-slow] :is(
+	.chip--shake-deny,
+	.milestone-ring,
+	.record-beat,
+	.ssg-tut-catcher--dim,
+	.ssg-tut-spot,
+	.ssg-tut-card,
+	.voxtree--expanded,
+	.voxtree--expanded .voxtree-caption,
+	.voxtree-leaves,
+	.ss-sleep-overlay,
+	.ss-sleep-feed-row[data-loud="true"],
+	.ghostmux-keycast--fade,
+	.ghostmux-whichkey-popup,
+	.ghostmux-chooser-backdrop,
+	.ghostmux-chooser-card
+) {
+	animation: none !important;
+}
+
+html[data-live-slow] .home-terminal-shell-bottom-bar .host-status-road-lamp--flashing-red {
+	animation: none !important;
+}
+
+html[data-live-slow] [class*="animate-["] {
+	animation: none !important;
+}
+
+html[data-live-slow] .record-beat {
+	color: var(--ds-text-primary);
+}
+
+html[data-live-slow] .ghostmux-keycast--fade {
+	opacity: 0;
+}

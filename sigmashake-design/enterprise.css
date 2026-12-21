@@ -1,0 +1,793 @@
+/*
+ * Enterprise specimen. Tokens stay on [data-enterprise] so they do not leak into the gallery or React Bits.
+ * Color, radius, and font stacks come from /tokens.css (--ss-*). The type scale (--step-*, --type-*) is
+ * defined once in gallery.css and shared here. No hex lives in this file. Neutral steps are mixes of the
+ * sigma field and edge, and danger tones are mixes of the decision block color.
+ */
+
+#enterprise {
+  contain: inline-size;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(-120%);
+  z-index: 800;
+  background: var(--ss-brand-field);
+  color: var(--ss-brand-edge);
+  padding: 8px 16px;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-enterprise] {
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --elevation-ring: 0 0 0 2px var(--color-focus-ring);
+  --elevation-low: 0 1px 3px color-mix(in srgb, var(--ss-brand-field) 12%, transparent), 0 1px 2px color-mix(in srgb, var(--ss-brand-field) 24%, transparent);
+  --elevation-mid: 0 4px 6px -1px color-mix(in srgb, var(--ss-brand-field) 10%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--ss-brand-field) 10%, transparent);
+  --elevation-high: 0 20px 25px -5px color-mix(in srgb, var(--ss-brand-field) 10%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--ss-brand-field) 10%, transparent);
+
+  --radius-xs: var(--ss-radius-xs);
+  --radius-sm: var(--ss-radius-sm);
+  --radius-md: var(--ss-radius-md);
+  --radius-lg: var(--ss-radius-xl);
+  --radius-full: var(--ss-radius-pill);
+
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-drawer: 200;
+  --z-dropdown: 300;
+  --z-modal-backdrop: 400;
+  --z-modal: 500;
+  --z-popover: 600;
+  --z-toast: 700;
+  --z-tooltip: 800;
+
+  --font-sans: var(--ss-font-system);
+  --font-mono: var(--ss-font-mono);
+  --text-xs: var(--type-xs);
+  --text-sm: var(--type-small);
+  --text-base: var(--type-body);
+  --text-lg: var(--type-lead);
+  --text-xl: var(--step-2);
+  --text-2xl: var(--step-3);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+[data-enterprise] *,
+[data-enterprise] *::before,
+[data-enterprise] *::after {
+  box-sizing: border-box;
+}
+
+/*
+ * Primary is ink, not red: the brand mark and the decision block color are near-identical reds,
+ * so a red primary would read as a second Danger. Brand red is the focus ring. Text pairs are 4.5:1
+ * and interface pairs 3:1, asserted by TestEnterpriseContract against the mirrored tokens.
+ */
+[data-enterprise][data-theme="light"] {
+  --bg-canvas: var(--ss-brand-edge);
+  --bg-surface: color-mix(in srgb, var(--ss-brand-field) 3%, var(--ss-brand-edge));
+  --bg-subtle: color-mix(in srgb, var(--ss-brand-field) 6%, var(--ss-brand-edge));
+  --border-subtle: color-mix(in srgb, var(--ss-brand-field) 52%, var(--ss-brand-edge));
+  --border-strong: color-mix(in srgb, var(--ss-brand-field) 62%, var(--ss-brand-edge));
+  --text-primary: var(--ss-brand-field);
+  --text-secondary: color-mix(in srgb, var(--ss-brand-field) 78%, var(--ss-brand-edge));
+  --text-muted: color-mix(in srgb, var(--ss-brand-field) 66%, var(--ss-brand-edge));
+  --color-primary: var(--ss-brand-field);
+  --color-primary-hover: color-mix(in srgb, var(--ss-brand-field) 80%, var(--ss-brand-edge));
+  --color-danger: color-mix(in srgb, var(--ss-decision-block) 75%, var(--ss-brand-field));
+  --color-danger-hover: color-mix(in srgb, var(--ss-decision-block) 62%, var(--ss-brand-field));
+  --color-focus-ring: var(--ss-brand);
+  --button-primary-fg: var(--ss-brand-edge);
+  --button-danger-fg: var(--ss-brand-edge);
+}
+
+[data-enterprise][data-theme="dark"] {
+  --bg-canvas: color-mix(in srgb, var(--ss-brand-edge) 3%, var(--ss-brand-field));
+  --bg-surface: color-mix(in srgb, var(--ss-brand-edge) 7%, var(--ss-brand-field));
+  --bg-subtle: color-mix(in srgb, var(--ss-brand-edge) 12%, var(--ss-brand-field));
+  --border-subtle: color-mix(in srgb, var(--ss-brand-edge) 50%, var(--ss-brand-field));
+  --border-strong: color-mix(in srgb, var(--ss-brand-edge) 62%, var(--ss-brand-field));
+  --text-primary: var(--ss-brand-edge);
+  --text-secondary: color-mix(in srgb, var(--ss-brand-edge) 78%, var(--ss-brand-field));
+  --text-muted: color-mix(in srgb, var(--ss-brand-edge) 66%, var(--ss-brand-field));
+  --color-primary: var(--ss-brand-edge);
+  --color-primary-hover: color-mix(in srgb, var(--ss-brand-edge) 84%, var(--ss-brand-field));
+  --color-danger: var(--ss-decision-block);
+  --color-danger-hover: color-mix(in srgb, var(--ss-decision-block) 80%, var(--ss-brand-edge));
+  --color-focus-ring: var(--ss-brand);
+  --button-primary-fg: var(--ss-brand-field);
+  --button-danger-fg: var(--ss-brand-field);
+}
+
+[data-enterprise][data-theme="contrast"] {
+  --bg-canvas: var(--ss-brand-field);
+  --bg-surface: var(--ss-brand-field);
+  --bg-subtle: var(--ss-brand-field);
+  --border-subtle: var(--ss-brand-edge);
+  --border-strong: var(--ss-brand-edge);
+  --text-primary: var(--ss-brand-edge);
+  --text-secondary: var(--ss-brand-edge);
+  --text-muted: var(--ss-brand-edge);
+  --color-primary: var(--ss-brand-edge);
+  --color-primary-hover: color-mix(in srgb, var(--ss-brand-edge) 80%, var(--ss-brand-field));
+  --color-danger: var(--ss-decision-block);
+  --color-danger-hover: color-mix(in srgb, var(--ss-decision-block) 80%, var(--ss-brand-edge));
+  --color-focus-ring: var(--ss-brand-edge);
+  --button-primary-fg: var(--ss-brand-field);
+  --button-danger-fg: var(--ss-brand-field);
+}
+
+[data-enterprise][data-theme="light"],
+[data-enterprise][data-theme="dark"],
+[data-enterprise][data-theme="contrast"] {
+  --button-primary-bg: var(--color-primary);
+  --button-primary-bg-hover: var(--color-primary-hover);
+  --button-danger-bg: var(--color-danger);
+  --button-danger-bg-hover: var(--color-danger-hover);
+  --button-secondary-bg: var(--bg-surface);
+  --button-secondary-bg-hover: var(--bg-subtle);
+  --button-secondary-fg: var(--text-primary);
+  --button-outline-fg: var(--text-primary);
+  --button-ghost-fg: var(--text-primary);
+  --input-bg: var(--bg-surface);
+  --input-border: var(--border-strong);
+  --input-fg: var(--text-primary);
+  --input-border-invalid: var(--color-danger);
+  --dialog-bg: var(--bg-surface);
+}
+
+[data-enterprise] button,
+[data-enterprise] input,
+[data-enterprise] select {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+  color: var(--button-secondary-fg);
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+}
+
+[data-enterprise] .ent-sm {
+  min-height: 32px;
+  font-size: var(--text-xs);
+  padding: 0 var(--space-2);
+}
+
+[data-enterprise] .ent-lg {
+  min-height: 48px;
+  font-size: var(--text-base);
+  padding: 0 var(--space-4);
+}
+
+[data-enterprise] .ent-primary {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-fg);
+  border-color: var(--button-primary-bg);
+}
+
+[data-enterprise] .ent-danger {
+  background: var(--button-danger-bg);
+  color: var(--button-danger-fg);
+  border-color: var(--button-danger-bg);
+}
+
+[data-enterprise] .ent-outline {
+  background: var(--bg-canvas);
+  color: var(--button-outline-fg);
+  border-color: var(--border-strong);
+}
+
+[data-enterprise] .ent-ghost {
+  background: var(--bg-canvas);
+  color: var(--button-ghost-fg);
+  border-color: transparent;
+}
+
+[data-enterprise] .ent-primary:hover {
+  background: var(--button-primary-bg-hover);
+  border-color: var(--button-primary-bg-hover);
+  color: var(--button-primary-fg);
+}
+
+[data-enterprise] .ent-danger:hover {
+  background: var(--button-danger-bg-hover);
+  border-color: var(--button-danger-bg-hover);
+  color: var(--button-danger-fg);
+}
+
+[data-enterprise] button:hover {
+  background: var(--button-secondary-bg-hover);
+  border-color: var(--border-strong);
+}
+
+[data-enterprise] .ent-outline:hover,
+[data-enterprise] .ent-ghost:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+[data-enterprise] button:active:not(:disabled):not([aria-busy="true"]) {
+  transform: scale(0.98);
+}
+
+[data-enterprise] :focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+[data-enterprise] button:disabled {
+  opacity: 0.45;
+  filter: saturate(0.2);
+  pointer-events: none;
+}
+
+[data-enterprise] button[aria-busy="true"] {
+  pointer-events: none;
+  position: relative;
+  color: transparent;
+}
+
+[data-enterprise] button[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: -0.45rem 0 0 -0.45rem;
+  left: 50%;
+  top: 50%;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--text-muted);
+  border-top-color: var(--text-primary);
+  animation: ent-spin var(--duration-slow) linear infinite;
+}
+
+@keyframes ent-spin {
+  to { transform: rotate(360deg); }
+}
+
+[data-enterprise] input[aria-invalid="true"] {
+  border-color: var(--input-border-invalid);
+  background: var(--input-bg);
+  color: var(--input-fg);
+}
+
+[data-enterprise] .ent-error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  margin: var(--space-1) 0 0;
+}
+
+[data-enterprise] .ent-help {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  margin: var(--space-1) 0 0;
+}
+
+[data-enterprise] .ent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-2) 0;
+}
+
+[data-enterprise] .ent-row > div {
+  flex: 1 1 16rem;
+  min-width: min(100%, 16rem);
+  max-width: 100%;
+}
+
+[data-enterprise] .ent-row input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-enterprise] .ent-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+[data-enterprise] .ent-types {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1rem;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  overflow: auto;
+  max-height: 160px;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-enterprise] .ent-frame {
+  position: relative;
+  isolation: isolate;
+  height: 680px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  margin-top: var(--space-4);
+}
+
+[data-enterprise] .ent-scroll {
+  height: 100%;
+  overflow: auto;
+}
+
+[data-enterprise] .ent-appbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-enterprise] .ent-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+[data-enterprise] .ent-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+}
+
+[data-enterprise] .ent-search input {
+  width: min(240px, 42vw);
+  background: var(--input-bg);
+  color: var(--input-fg);
+  border-color: var(--input-border);
+}
+
+[data-enterprise] [hidden] {
+  display: none !important;
+}
+
+[data-enterprise] .ent-avatar {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: var(--radius-full);
+}
+
+[data-enterprise] .ent-menu {
+  position: absolute;
+  top: calc(100% - 8px);
+  right: var(--space-3);
+  z-index: var(--z-dropdown);
+  min-width: 160px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-low);
+  padding: var(--space-2);
+}
+
+[data-enterprise] .ent-body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 480px;
+}
+
+[data-enterprise] .ent-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--bg-subtle);
+  border-right: 1px solid var(--border-subtle);
+}
+
+[data-enterprise] .ent-nav button {
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-primary);
+}
+
+[data-enterprise] .ent-nav button[aria-current="page"] {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+[data-enterprise] .ent-nav .ent-sub {
+  padding-left: var(--space-6);
+}
+
+[data-enterprise] .ent-work {
+  padding: var(--space-3);
+  min-width: 0;
+}
+
+[data-enterprise] .ent-crumb,
+[data-enterprise] .ent-muted {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-2);
+}
+
+[data-enterprise] .ent-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+[data-enterprise] .ent-title h4 {
+  margin: 0 auto 0 0;
+  font-size: var(--text-lg);
+}
+
+[data-enterprise] .ent-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+  margin: var(--space-3) 0;
+}
+
+[data-enterprise] .ent-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 96px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+[data-enterprise] .ent-metric span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.25;
+}
+
+[data-enterprise] .ent-value {
+  display: block;
+  height: 28px;
+  line-height: 28px;
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+}
+
+[data-enterprise][data-async="loading"] .ent-value,
+[data-enterprise][data-async="loading"] .ent-table td {
+  color: transparent;
+  background-image: linear-gradient(var(--bg-subtle), var(--bg-subtle));
+  background-repeat: no-repeat;
+  background-size: 60% 0.7em;
+  background-position: 0 center;
+}
+
+[data-enterprise] .ent-tablehead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+[data-enterprise] .ent-filter {
+  position: relative;
+}
+
+[data-enterprise] .ent-list {
+  position: absolute;
+  right: 0;
+  z-index: var(--z-dropdown);
+  min-width: 140px;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1);
+  list-style: none;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-low);
+}
+
+[data-enterprise] .ent-list [role="option"] {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+[data-enterprise] .ent-list [aria-selected="true"] {
+  background: var(--bg-subtle);
+}
+
+[data-enterprise] .ent-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-enterprise] .ent-table th,
+[data-enterprise] .ent-table td {
+  height: 44px;
+  text-align: left;
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+[data-enterprise] .ent-failed {
+  color: var(--color-danger);
+}
+
+[data-enterprise] .ent-page {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+[data-enterprise] .ent-statusbar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+[data-enterprise] .ent-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ss-brand-field) 55%, transparent);
+}
+
+[data-enterprise] .ent-scrim[data-scrim="modal"] {
+  z-index: var(--z-modal-backdrop);
+}
+
+[data-enterprise] .ent-scrim[data-scrim="drawer"] {
+  z-index: calc(var(--z-drawer) - 1);
+}
+
+[data-enterprise] .ent-dialog {
+  position: absolute;
+  z-index: var(--z-modal);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100% - 32px));
+  background: var(--dialog-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-high);
+  padding: var(--space-4);
+}
+
+[data-enterprise] .ent-dialog-h,
+[data-enterprise] .ent-dialog-f {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-enterprise] .ent-dialog-h h4,
+[data-enterprise] .ent-drawer h4,
+[data-enterprise] .ent-work h4 {
+  margin: 0;
+}
+
+[data-enterprise] .ent-dialog-h h4 {
+  margin-right: auto;
+}
+
+[data-enterprise] .ent-dialog-f {
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+[data-enterprise] .ent-warn {
+  color: var(--color-danger);
+}
+
+[data-enterprise] .ent-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-drawer);
+  width: min(320px, 100%);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--elevation-mid);
+  padding: var(--space-4);
+}
+
+[data-enterprise] .ent-drawer pre {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+}
+
+[data-enterprise] .ent-toast {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(360px, calc(100% - 32px));
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-mid);
+  padding: var(--space-3);
+}
+
+[data-enterprise] .ent-toast p {
+  margin: 0;
+}
+
+[data-enterprise] .ent-telemetry {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1rem;
+  max-height: 180px;
+  overflow: auto;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-3);
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  [data-enterprise] .ent-frame {
+    height: auto;
+    overflow: visible;
+  }
+
+  [data-enterprise] .ent-scroll {
+    height: auto;
+    overflow: visible;
+  }
+
+  [data-enterprise] .ent-body,
+  [data-enterprise] .ent-metrics {
+    display: block;
+  }
+
+  [data-enterprise] .ent-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  [data-enterprise] .ent-metric {
+    margin-bottom: var(--space-2);
+  }
+
+  [data-enterprise] .ent-appbar,
+  [data-enterprise] .ent-statusbar {
+    position: static;
+    flex-wrap: wrap;
+  }
+
+  [data-enterprise] .ent-search {
+    flex: 1 1 100%;
+    margin-left: 0;
+    min-width: 0;
+  }
+
+  [data-enterprise] .ent-search input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  [data-enterprise] .ent-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  [data-enterprise] .ent-table th,
+  [data-enterprise] .ent-table td {
+    white-space: normal;
+    height: auto;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enterprise] button:active:not(:disabled):not([aria-busy="true"]) {
+    transform: none;
+    box-shadow: inset 0 2px 4px color-mix(in srgb, var(--ss-brand-field) 35%, transparent);
+  }
+
+  [data-enterprise] button[aria-busy="true"]::after {
+    animation: none;
+  }
+}

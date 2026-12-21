@@ -1,0 +1,13 @@
+{
+	"commands": {
+		"build": { "script": "build", "cwd": "sigmashake-desktop-linux" },
+		"test": { "script": "test", "cwd": "sigmashake-desktop-linux" },
+		"typecheck": { "script": "typecheck", "cwd": "sigmashake-desktop-linux" },
+		"lint": { "script": "lint", "cwd": "sigmashake-desktop-linux" }
+	},
+	"os": {
+		"linux": "required",
+		"darwin": "n/a",
+		"win32": "n/a"
+	}
+}

@@ -1,0 +1,76 @@
+.ss-app .ss-header > a,
+.ss-app .ss-header > button {
+	flex: none;
+}
+.ss-app .ss-header > a.ss-docs-link,
+.ss-app .ss-header > button.ssg-tut-launch {
+	min-width: 32px;
+	justify-content: center;
+}
+.ss-app .ss-header > a.ss-docs-link svg,
+.ss-app .ss-header > button.ssg-tut-launch svg {
+	flex-shrink: 0;
+}
+
+.ss-app .ss-header .hig-toolbar-controls {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+.ss-app[data-detail="open"] .ss-header {
+	gap: 8px;
+}
+
+.ss-app .ss-detail:focus {
+	outline: none;
+}
+.ss-app .ss-detail-header .ss-iconbtn:focus:not(:focus-visible) {
+	outline: none;
+	box-shadow: none;
+}
+
+@media (max-width: 1199px) {
+	.ss-app .ss-main > .hig-content {
+		padding-bottom: calc(20px + 56px + 16px + env(safe-area-inset-bottom));
+	}
+}
+@media (max-width: 767px) {
+	body:has(.ss-app[data-detail="open"]) .voicenav-orb,
+	body:has(.ss-app[data-detail="open"]) .voicenav-orb-hint {
+		display: none;
+	}
+}
+.voicenav .voicenav-status {
+	max-width: calc(100vw - 32px);
+	overflow-wrap: anywhere;
+}
+
+.ss-app .ss-decisions {
+	container: ss-decisions / inline-size;
+	min-width: 0;
+	max-width: 100%;
+}
+@container ss-decisions (max-width: 280px) {
+	.ss-decisions-donut {
+		width: 76px;
+		height: 76px;
+	}
+}
+
+.ss-app
+	.ss-rail-item[data-unread]:not([aria-current="page"]):not(:hover):not(:focus-visible)
+	.ss-rail-pill {
+	height: 0;
+}
+
+@media (max-width: 767px) {
+	.ss-app .ss-searchbar-box .ss-kbd {
+		display: none;
+	}
+	.ss-app .ss-header .ss-header-title {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}

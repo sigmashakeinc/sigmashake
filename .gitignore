@@ -1,0 +1,65 @@
+# Go
+*.test
+*.out
+*.prof
+/bin/
+/dist/
+coverage/
+
+# Bun and Node
+node_modules/
+.bun/
+bun-debug.log*
+npm-debug.log*
+pnpm-debug.log*
+.vite/
+.svelte-kit/
+
+# Swift and Xcode
+.build/
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# .NET
+**/bin/Debug/
+**/bin/Release/
+**/obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Compiled binaries and installers
+*.exe
+*.dll
+*.dylib
+*.so
+*.app/
+*.dmg
+*.msi
+*.AppImage
+*.deb
+*.rpm
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa
+id_ed25519
+credentials.json
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

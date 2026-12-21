@@ -1,0 +1,3878 @@
+{
+  "$schema": "./contract.schema.json",
+  "app": {
+    "id": "com.sigmashake.desktop",
+    "name": "SigmaShake Desktop",
+    "contractVersion": 1,
+    "windows": [
+      {
+        "label": "main",
+        "origins": [
+          "loopback-live-port"
+        ]
+      },
+      {
+        "label": "setup",
+        "origins": [
+          "https://app.sigmashake.local",
+          "ssgview://app",
+          "wails://wails"
+        ]
+      },
+      {
+        "label": "wizard",
+        "origins": [
+          "https://app.sigmashake.local",
+          "ssgview://app",
+          "wails://wails"
+        ]
+      }
+    ]
+  },
+  "permissions": [
+    {
+      "id": "agent-toggles:allow-get-agent-toggles",
+      "description": "Allow the getAgentToggles call."
+    },
+    {
+      "id": "agent-toggles:allow-set-agent-toggles",
+      "description": "Allow the setAgentToggles call."
+    },
+    {
+      "id": "app-menu-bar:allow-close-window",
+      "description": "Allow the close-window action."
+    },
+    {
+      "id": "app-menu-bar:allow-minimize",
+      "description": "Allow the minimize action."
+    },
+    {
+      "id": "app-menu-bar:allow-new-window",
+      "description": "Allow the new-window action."
+    },
+    {
+      "id": "app-menu-bar:allow-zoom",
+      "description": "Allow the zoom action."
+    },
+    {
+      "id": "attention-poller:allow-session-attention",
+      "description": "Allow the sessionAttention event."
+    },
+    {
+      "id": "auto-update:allow-apply-update",
+      "description": "Allow the apply-update action."
+    },
+    {
+      "id": "autostart:allow-autostart-toggle",
+      "description": "Allow the autostart-toggle action."
+    },
+    {
+      "id": "blob-download:allow-save-blob-download",
+      "description": "Allow the saveBlobDownload call."
+    },
+    {
+      "id": "daemon-supervision:allow-ssg-update-available",
+      "description": "Allow the ssgUpdateAvailable event."
+    },
+    {
+      "id": "daemon-supervision:allow-update-ssg",
+      "description": "Allow the update-ssg action."
+    },
+    {
+      "id": "desktop-host-info:allow-desktop-host-info",
+      "description": "Allow the desktopHostInfo call."
+    },
+    {
+      "id": "devtools:allow-toggle-devtools",
+      "description": "Allow the toggle-devtools action."
+    },
+    {
+      "id": "gpu-acceleration:allow-gpu-accel-toggle",
+      "description": "Allow the gpu-accel-toggle action."
+    },
+    {
+      "id": "host-lane:allow-get-host-lane",
+      "description": "Allow the getHostLane call."
+    },
+    {
+      "id": "keep-sessions-setting:allow-keep-sessions-toggle",
+      "description": "Allow the keep-sessions-toggle action."
+    },
+    {
+      "id": "native-file-dialogs:allow-get-default-project-dir",
+      "description": "Allow the getDefaultProjectDir call."
+    },
+    {
+      "id": "native-file-dialogs:allow-pick-directory",
+      "description": "Allow the pickDirectory call."
+    },
+    {
+      "id": "pending-navigation:allow-get-pending-navigation",
+      "description": "Allow the getPendingNavigation call."
+    },
+    {
+      "id": "pending-navigation:allow-navigate",
+      "description": "Allow the navigate event."
+    },
+    {
+      "id": "rollback:allow-rollback",
+      "description": "Allow the rollback action."
+    },
+    {
+      "id": "security-scoped-bookmarks:allow-change-governed-folder",
+      "description": "Allow the change-governed-folder action."
+    },
+    {
+      "id": "serve-shutdown:allow-quit-and-stop",
+      "description": "Allow the quit-and-stop action."
+    },
+    {
+      "id": "setup-wizard-views:allow-get-app-info",
+      "description": "Allow the getAppInfo call."
+    },
+    {
+      "id": "setup-wizard-views:allow-get-startup-status",
+      "description": "Allow the getStartupStatus call."
+    },
+    {
+      "id": "setup-wizard-views:allow-open-startup-log",
+      "description": "Allow the openStartupLog call."
+    },
+    {
+      "id": "setup-wizard-views:allow-retry-startup",
+      "description": "Allow the retryStartup call."
+    },
+    {
+      "id": "setup-wizard-views:allow-setup-status",
+      "description": "Allow the setupStatus event."
+    },
+    {
+      "id": "terms-acceptance:allow-set-terms-accepted",
+      "description": "Allow the setTermsAccepted call."
+    },
+    {
+      "id": "tray-common-actions:allow-about",
+      "description": "Allow the about action."
+    },
+    {
+      "id": "tray-common-actions:allow-docs",
+      "description": "Allow the docs action."
+    },
+    {
+      "id": "tray-common-actions:allow-feedback",
+      "description": "Allow the feedback action."
+    },
+    {
+      "id": "tray-common-actions:allow-logs",
+      "description": "Allow the logs action."
+    },
+    {
+      "id": "tray-common-actions:allow-open",
+      "description": "Allow the open action."
+    },
+    {
+      "id": "tray-common-actions:allow-plugins",
+      "description": "Allow the plugins action."
+    },
+    {
+      "id": "tray-common-actions:allow-quit",
+      "description": "Allow the quit action."
+    },
+    {
+      "id": "tray-common-actions:allow-reload",
+      "description": "Allow the reload action."
+    },
+    {
+      "id": "tray-common-actions:allow-site",
+      "description": "Allow the site action."
+    },
+    {
+      "id": "tray-common-actions:allow-wizard",
+      "description": "Allow the wizard action."
+    },
+    {
+      "id": "tray-common-actions:allow-workspace",
+      "description": "Allow the workspace action."
+    },
+    {
+      "id": "tray-guard-rows:allow-config-guard",
+      "description": "Allow the config-guard action."
+    },
+    {
+      "id": "tray-guard-rows:allow-config-tamper",
+      "description": "Allow the configTamper event."
+    },
+    {
+      "id": "tray-guard-rows:allow-memory-guard",
+      "description": "Allow the memory-guard action."
+    },
+    {
+      "id": "tray-guard-rows:allow-memory-tamper",
+      "description": "Allow the memoryTamper event."
+    },
+    {
+      "id": "tray-opacity-presets:allow-window-opacity-100",
+      "description": "Allow the window-opacity-100 action."
+    },
+    {
+      "id": "tray-opacity-presets:allow-window-opacity-35",
+      "description": "Allow the window-opacity-35 action."
+    },
+    {
+      "id": "tray-opacity-presets:allow-window-opacity-50",
+      "description": "Allow the window-opacity-50 action."
+    },
+    {
+      "id": "tray-opacity-presets:allow-window-opacity-65",
+      "description": "Allow the window-opacity-65 action."
+    },
+    {
+      "id": "tray-opacity-presets:allow-window-opacity-80",
+      "description": "Allow the window-opacity-80 action."
+    },
+    {
+      "id": "tray-pending-approval:allow-pending-approval",
+      "description": "Allow the pending-approval action."
+    },
+    {
+      "id": "tray-privacy-link:allow-privacy",
+      "description": "Allow the privacy action."
+    },
+    {
+      "id": "window-opacity:allow-set-window-opacity",
+      "description": "Allow the setWindowOpacity call."
+    },
+    {
+      "id": "wizard-rpc:allow-finish-wizard",
+      "description": "Allow the finishWizard call."
+    },
+    {
+      "id": "wizard-rpc:allow-finish-wizard-to-path",
+      "description": "Allow the finishWizardToPath call."
+    },
+    {
+      "id": "wizard-rpc:allow-get-init-plan",
+      "description": "Allow the getInitPlan call."
+    },
+    {
+      "id": "wizard-rpc:allow-get-wizard-state",
+      "description": "Allow the getWizardState call."
+    },
+    {
+      "id": "wizard-rpc:allow-list-agents",
+      "description": "Allow the listAgents call."
+    },
+    {
+      "id": "wizard-rpc:allow-list-hub-rulesets",
+      "description": "Allow the listHubRulesets call."
+    },
+    {
+      "id": "wizard-rpc:allow-mark-complete",
+      "description": "Allow the markComplete call."
+    },
+    {
+      "id": "wizard-rpc:allow-run-install",
+      "description": "Allow the runInstall call."
+    },
+    {
+      "id": "wizard-rpc:allow-set-agent",
+      "description": "Allow the setAgent call."
+    },
+    {
+      "id": "wizard-rpc:allow-set-profile",
+      "description": "Allow the setProfile call."
+    },
+    {
+      "id": "wizard-rpc:allow-skip-agent",
+      "description": "Allow the skipAgent call."
+    }
+  ],
+  "grants": [
+    {
+      "id": "main-default",
+      "windows": [
+        "main"
+      ],
+      "os": [
+        "mac",
+        "win",
+        "linux"
+      ],
+      "allow": [
+        "attention-poller:allow-session-attention",
+        "blob-download:allow-save-blob-download",
+        "daemon-supervision:allow-ssg-update-available",
+        "desktop-host-info:allow-desktop-host-info",
+        "host-lane:allow-get-host-lane",
+        "tray-guard-rows:allow-config-tamper",
+        "tray-guard-rows:allow-memory-tamper",
+        "window-opacity:allow-set-window-opacity"
+      ],
+      "deny": []
+    },
+    {
+      "id": "main-self-check",
+      "windows": [
+        "main"
+      ],
+      "os": [
+        "mac",
+        "win",
+        "linux"
+      ],
+      "lanes": [
+        "dev"
+      ],
+      "allow": [
+        "ssfw:self-check"
+      ],
+      "deny": []
+    },
+    {
+      "id": "setup-default",
+      "windows": [
+        "setup"
+      ],
+      "os": [
+        "mac",
+        "win",
+        "linux"
+      ],
+      "allow": [
+        "host-lane:allow-get-host-lane",
+        "pending-navigation:allow-get-pending-navigation",
+        "pending-navigation:allow-navigate",
+        "setup-wizard-views:allow-get-app-info",
+        "setup-wizard-views:allow-get-startup-status",
+        "setup-wizard-views:allow-open-startup-log",
+        "setup-wizard-views:allow-retry-startup",
+        "setup-wizard-views:allow-setup-status"
+      ],
+      "deny": []
+    },
+    {
+      "id": "wizard-default",
+      "windows": [
+        "wizard"
+      ],
+      "os": [
+        "mac",
+        "win",
+        "linux"
+      ],
+      "allow": [
+        "agent-toggles:allow-get-agent-toggles",
+        "agent-toggles:allow-set-agent-toggles",
+        "native-file-dialogs:allow-get-default-project-dir",
+        "native-file-dialogs:allow-pick-directory",
+        "pending-navigation:allow-navigate",
+        "setup-wizard-views:allow-get-app-info",
+        "terms-acceptance:allow-set-terms-accepted",
+        "wizard-rpc:allow-finish-wizard",
+        "wizard-rpc:allow-finish-wizard-to-path",
+        "wizard-rpc:allow-get-init-plan",
+        "wizard-rpc:allow-get-wizard-state",
+        "wizard-rpc:allow-list-agents",
+        "wizard-rpc:allow-list-hub-rulesets",
+        "wizard-rpc:allow-mark-complete",
+        "wizard-rpc:allow-run-install",
+        "wizard-rpc:allow-set-agent",
+        "wizard-rpc:allow-set-profile",
+        "wizard-rpc:allow-skip-agent"
+      ],
+      "deny": []
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "window-host",
+      "title": "Native window hosting the dashboard SPA",
+      "category": "window",
+      "required": true,
+      "support": {
+        "mac": {
+          "level": "full",
+          "reason": "The product has one dashboard window by design."
+        },
+        "win": {
+          "level": "full",
+          "reason": "The product has one dashboard window by design."
+        },
+        "linux": {
+          "level": "full",
+          "reason": "New Window shows the main window, as the mac shell does (showMain). Close Window hides it. Minimize and Zoom (toggle maximise) work through the app menu and the tray (appmenu.go, tray_actions.go; tests appmenu_test.go). The product has one dashboard window by design."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "setup-wizard-views",
+      "title": "Setup splash and first-run wizard views served locally",
+      "category": "window",
+      "required": true,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "retryStartup",
+          "summary": "Run the startup sequence again after a failure.",
+          "permission": "setup-wizard-views:allow-retry-startup",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "openStartupLog",
+          "summary": "Open today's desktop log in the default handler.",
+          "permission": "setup-wizard-views:allow-open-startup-log",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "getStartupStatus",
+          "summary": "Return the last startup status. hasStatus is false before the first status.",
+          "permission": "setup-wizard-views:allow-get-startup-status",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "hasStatus": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "resolving",
+                      "starting-daemon",
+                      "downloading-ssg",
+                      "ready",
+                      "error"
+                    ]
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "ssg-not-found",
+                      "daemon-spawn-failed",
+                      "daemon-failed",
+                      "window-failed"
+                    ]
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "percent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "hasStatus"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "getAppInfo",
+          "summary": "Return the application version.",
+          "permission": "setup-wizard-views:allow-get-app-info",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        }
+      ],
+      "events": [
+        {
+          "name": "setupStatus",
+          "summary": "Host pushes each startup status change to the setup view.",
+          "permission": "setup-wizard-views:allow-setup-status",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "resolving",
+                  "starting-daemon",
+                  "downloading-ssg",
+                  "ready",
+                  "error"
+                ]
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "ssg-not-found",
+                  "daemon-spawn-failed",
+                  "daemon-failed",
+                  "window-failed"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "actions": []
+    },
+    {
+      "id": "window-state",
+      "title": "Window frame persistence",
+      "category": "window",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "window-opacity",
+      "title": "Window opacity and translucency",
+      "category": "window",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "setWindowOpacity",
+          "summary": "Set the opacity of the calling window. The host clamps the value to 0..1.",
+          "permission": "window-opacity:allow-set-window-opacity",
+          "params": {
+            "type": "object",
+            "properties": {
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "opacity"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "ok",
+              "opacity"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 2000
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "tray-opacity-presets",
+      "title": "Window opacity preset rows in the tray",
+      "category": "tray-menu",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "window-opacity-100",
+          "title": "Window opacity 100 percent",
+          "permission": "tray-opacity-presets:allow-window-opacity-100"
+        },
+        {
+          "id": "window-opacity-80",
+          "title": "Window opacity 80 percent",
+          "permission": "tray-opacity-presets:allow-window-opacity-80"
+        },
+        {
+          "id": "window-opacity-65",
+          "title": "Window opacity 65 percent",
+          "permission": "tray-opacity-presets:allow-window-opacity-65"
+        },
+        {
+          "id": "window-opacity-50",
+          "title": "Window opacity 50 percent",
+          "permission": "tray-opacity-presets:allow-window-opacity-50"
+        },
+        {
+          "id": "window-opacity-35",
+          "title": "Window opacity 35 percent",
+          "permission": "tray-opacity-presets:allow-window-opacity-35"
+        }
+      ]
+    },
+    {
+      "id": "gpu-acceleration",
+      "title": "GPU acceleration toggle",
+      "category": "window",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "none",
+          "reason": "WKWebView has no API for a GPU acceleration switch. WKWebViewConfiguration and WKPreferences have no such setting.",
+          "notApplicable": true
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "gpu-accel-toggle",
+          "title": "Toggle GPU acceleration",
+          "permission": "gpu-acceleration:allow-gpu-accel-toggle"
+        }
+      ]
+    },
+    {
+      "id": "devtools",
+      "title": "Devtools toggle",
+      "category": "window",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The mac shell turns the inspector on only for a dev build or SSG_DESKTOP_DEVTOOLS=1 (DevtoolsPolicy.swift). It is never on in the MAS lane (WebViewController.swift)."
+        },
+        "win": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "DevToolsPolicy turns the inspector on only for a dev build or SSG_DESKTOP_DEVTOOLS=1. It is never on in the MSIX lane (Core/DevToolsPolicy.cs)."
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "toggle-devtools",
+          "title": "Toggle web devtools",
+          "permission": "devtools:allow-toggle-devtools"
+        }
+      ]
+    },
+    {
+      "id": "context-menu",
+      "title": "Default web context menu",
+      "category": "window",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "reason": "ShellWebView.willOpenMenu removes the Inspect Element row in the MAS lane and the Open in New Window rows in every lane."
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "external-links",
+      "title": "Navigation allowlist and external links to the system browser",
+      "category": "window",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "tray-icon",
+      "title": "System tray or menu-bar item with status badges",
+      "category": "tray-menu",
+      "required": true,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "app-menu-bar",
+      "title": "Application main menu bar",
+      "category": "tray-menu",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "new-window",
+          "title": "Show the dashboard window",
+          "permission": "app-menu-bar:allow-new-window"
+        },
+        {
+          "id": "close-window",
+          "title": "Close the window",
+          "permission": "app-menu-bar:allow-close-window"
+        },
+        {
+          "id": "minimize",
+          "title": "Minimize the window",
+          "permission": "app-menu-bar:allow-minimize"
+        },
+        {
+          "id": "zoom",
+          "title": "Zoom the window",
+          "permission": "app-menu-bar:allow-zoom"
+        }
+      ]
+    },
+    {
+      "id": "tray-common-actions",
+      "title": "Tray actions shared by every shell",
+      "category": "tray-menu",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "open",
+          "title": "Open the dashboard",
+          "permission": "tray-common-actions:allow-open"
+        },
+        {
+          "id": "workspace",
+          "title": "Open the workspace",
+          "permission": "tray-common-actions:allow-workspace"
+        },
+        {
+          "id": "plugins",
+          "title": "Open the plugins page",
+          "permission": "tray-common-actions:allow-plugins"
+        },
+        {
+          "id": "reload",
+          "title": "Reload the dashboard",
+          "permission": "tray-common-actions:allow-reload"
+        },
+        {
+          "id": "wizard",
+          "title": "Open the setup wizard",
+          "permission": "tray-common-actions:allow-wizard"
+        },
+        {
+          "id": "feedback",
+          "title": "Open the feedback page",
+          "permission": "tray-common-actions:allow-feedback"
+        },
+        {
+          "id": "logs",
+          "title": "Open the logs",
+          "permission": "tray-common-actions:allow-logs"
+        },
+        {
+          "id": "site",
+          "title": "Open the website",
+          "permission": "tray-common-actions:allow-site"
+        },
+        {
+          "id": "docs",
+          "title": "Open the documentation",
+          "permission": "tray-common-actions:allow-docs"
+        },
+        {
+          "id": "about",
+          "title": "Show the about dialog",
+          "permission": "tray-common-actions:allow-about"
+        },
+        {
+          "id": "quit",
+          "title": "Quit the application",
+          "permission": "tray-common-actions:allow-quit"
+        }
+      ]
+    },
+    {
+      "id": "tray-guard-rows",
+      "title": "Config Guard and Memory Guard status rows",
+      "category": "tray-menu",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [
+        {
+          "name": "configTamper",
+          "summary": "Host pushes a Config Guard tamper notice to the dashboard.",
+          "permission": "tray-guard-rows:allow-config-tamper",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "route": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "eventAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "body",
+              "eventAt",
+              "id",
+              "route",
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "memoryTamper",
+          "summary": "Host pushes a Memory Guard tamper notice to the dashboard.",
+          "permission": "tray-guard-rows:allow-memory-tamper",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "route": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "eventAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "body",
+              "eventAt",
+              "id",
+              "route",
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "config-guard",
+          "title": "Open the Config Guard page",
+          "permission": "tray-guard-rows:allow-config-guard"
+        },
+        {
+          "id": "memory-guard",
+          "title": "Open the Memory Guard page",
+          "permission": "tray-guard-rows:allow-memory-guard"
+        }
+      ]
+    },
+    {
+      "id": "tray-pending-approval",
+      "title": "Tray pending-approval count row",
+      "category": "tray-menu",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "pending-approval",
+          "title": "Open the pending approvals",
+          "permission": "tray-pending-approval:allow-pending-approval"
+        }
+      ]
+    },
+    {
+      "id": "tray-privacy-link",
+      "title": "Privacy link in the tray",
+      "category": "tray-menu",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "privacy",
+          "title": "Open the privacy policy",
+          "permission": "tray-privacy-link:allow-privacy"
+        }
+      ]
+    },
+    {
+      "id": "autostart",
+      "title": "Autostart at login toggle",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "autostart-toggle",
+          "title": "Toggle autostart at login",
+          "permission": "autostart:allow-autostart-toggle"
+        }
+      ]
+    },
+    {
+      "id": "dock-badge",
+      "title": "Dock badge count",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "native-notifications",
+      "title": "Native toast notifications",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "attention-poller",
+      "title": "Attention poller for pending approvals",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [
+        {
+          "name": "sessionAttention",
+          "summary": "Host pushes a pending approval notice to the dashboard.",
+          "permission": "attention-poller:allow-session-attention",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "route": {
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "body",
+              "id",
+              "route",
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "actions": []
+    },
+    {
+      "id": "terminal-exec-stream",
+      "title": "Terminal-exec event stream from the daemon",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "deep-link",
+      "title": "Deep link sigmashake:// scheme",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "rules-file-association",
+      "title": "File association for .rules files",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "single-instance",
+      "title": "Single-instance lock with activate and forward",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "graceful-shutdown",
+      "title": "Graceful shutdown on SIGTERM and SIGINT",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "child-process-lifetime",
+      "title": "Child-process lifetime binding",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "reason": "The Developer ID lane binds the ssg children to the app by default. The ChildLifetime kqueue watchdog ends them at quit (ChildLifetime.swift, ServeLifecyclePolicy.swift). The MAS lane is unchanged. The opt-in setting Keep terminal sessions after quit leaves the children detached on request (KeepSessionsTests, KeepSessionsSettingTests)."
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "read-only-volume-guard",
+      "title": "Read-only volume (DMG) guard",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "duplicate-install-detector",
+      "title": "Duplicate install detector",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "path-registration",
+      "title": "PATH registration for ssg",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The MAS lane skips it: a sandboxed store app must not edit the shell profile (PathRegistration.swift:147)."
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The shell links ssg into the home bin directory and adds it to PATH (internal/pathreg). A Flatpak sandbox has no host home bin directory, so the lane skips it (pathreg.go:18)."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "native-file-dialogs",
+      "title": "Native file dialogs for open directory and save",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "getDefaultProjectDir",
+          "summary": "Return the default install directory, the home directory, and the working directory.",
+          "permission": "native-file-dialogs:allow-get-default-project-dir",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "dir": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "home": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "cwd": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "requiresPick": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "cwd",
+              "dir",
+              "home"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "pickDirectory",
+          "summary": "Open the native folder picker. Return the chosen path or a reason.",
+          "permission": "native-file-dialogs:allow-pick-directory",
+          "params": {
+            "type": "object",
+            "properties": {
+              "startDir": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 600000
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "security-scoped-bookmarks",
+      "title": "Security-scoped folder bookmarks",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "lanes": [
+            "mas"
+          ],
+          "reason": "Only the MAS sandbox needs bookmarks. The other lanes read files directly."
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "change-governed-folder",
+          "title": "Choose a new governed folder",
+          "permission": "security-scoped-bookmarks:allow-change-governed-folder"
+        }
+      ]
+    },
+    {
+      "id": "clipboard",
+      "title": "Native clipboard API",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "none",
+          "reason": "No native clipboard API found. Gap for the framework."
+        },
+        "win": {
+          "level": "none",
+          "reason": "No native clipboard API found. Gap for the framework."
+        },
+        "linux": {
+          "level": "none",
+          "reason": "No native clipboard API found. Gap for the framework."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "global-hotkeys",
+      "title": "Global hotkeys",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "none",
+          "reason": "No global hotkey registration found."
+        },
+        "win": {
+          "level": "none",
+          "reason": "No global hotkey registration found."
+        },
+        "linux": {
+          "level": "none",
+          "reason": "No global hotkey registration found."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "os-credential-store",
+      "title": "OS credential store",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "none",
+          "reason": "The dashboard token is a file. No Keychain use."
+        },
+        "win": {
+          "level": "none",
+          "reason": "The dashboard token is a file. No DPAPI use."
+        },
+        "linux": {
+          "level": "none",
+          "reason": "The dashboard token is a file. No libsecret use."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "dashboard-token",
+      "title": "Dashboard token file read",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "mic-permission-policy",
+      "title": "Audio input permission policy",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "daemon-supervision",
+      "title": "ssg daemon and serve supervision",
+      "category": "daemon",
+      "required": true,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [
+        {
+          "name": "ssgUpdateAvailable",
+          "summary": "Host pushes a notice that a new ssg engine version exists.",
+          "permission": "daemon-supervision:allow-ssg-update-available",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "route": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "version": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "body",
+              "id",
+              "route",
+              "title",
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "update-ssg",
+          "title": "Open the ssg engine update",
+          "permission": "daemon-supervision:allow-update-ssg"
+        }
+      ]
+    },
+    {
+      "id": "version-reconcile",
+      "title": "Version reconcile and downgrade guard",
+      "category": "daemon",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "serve-shutdown",
+      "title": "Graceful serve shutdown endpoint",
+      "category": "daemon",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The row is hidden in the MAS lane (MenuBarController.swift:135-136)."
+        },
+        "win": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The direct build has a Quit and Stop SSG row. The MSIX build ends the ssg children on every quit, so it needs no row."
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "quit-and-stop",
+          "title": "Quit the application and stop ssg",
+          "permission": "serve-shutdown:allow-quit-and-stop"
+        }
+      ]
+    },
+    {
+      "id": "keep-sessions-setting",
+      "title": "Keep terminal sessions after quit setting",
+      "category": "daemon",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The menu bar row Keep terminal sessions after quit is off by default. It leaves the ssg children detached at quit on request. The row is hidden in the MAS lane (MenuBarController.swift:142-145)."
+        },
+        "win": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The tray row Keep terminal sessions after quit is off by default. It leaves the ssg children detached at quit on request (Integration/KeepSessions.cs, Daemon/DaemonManager.cs, Daemon/OwnedProcessRecord.cs; test KeepSessionsTests.cs). The row is hidden in the MSIX lane, and the setting is never active there."
+        },
+        "linux": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The tray row Keep terminal sessions after quit is off by default. It leaves the ssg children detached at quit on request (internal/daemon/keepsessions.go, internal/tray/tray.go; test keepsessions_linux_test.go). The row is hidden in the Flatpak lane, and Pdeathsig stays there."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "keep-sessions-toggle",
+          "title": "Toggle keeping the terminal sessions after quit",
+          "permission": "keep-sessions-setting:allow-keep-sessions-toggle"
+        }
+      ]
+    },
+    {
+      "id": "spawn-diagnostics",
+      "title": "Spawn preflight and diagnostics",
+      "category": "daemon",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "lifecycle-marker",
+      "title": "Lifecycle marker and PID file adopt",
+      "category": "daemon",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "auto-update",
+      "title": "Auto-updater with Ed25519 manifest verify",
+      "category": "update",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The store lane updates through the store (see update-store-lane)."
+        },
+        "win": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The store lane updates through the store (see update-store-lane)."
+        },
+        "linux": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The store lane updates through the store (see update-store-lane)."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "apply-update",
+          "title": "Apply the shell update",
+          "permission": "auto-update:allow-apply-update"
+        }
+      ]
+    },
+    {
+      "id": "update-store-lane",
+      "title": "Update disabled on the store lane",
+      "category": "update",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "rollback",
+      "title": "Rollback to the previous version",
+      "category": "update",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The MAS lane has no rollback: the store owns updates (RollbackController.swift:45)."
+        },
+        "win": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The tray row asks for a confirmation, then restores the kept binary (Rollback.cs). The MSIX lane has no rollback: the store owns updates."
+        },
+        "linux": {
+          "level": "full",
+          "lanes": [
+            "dev",
+            "direct"
+          ],
+          "reason": "The tray row restores the binary that the updater kept (tray_actions.go). The Flatpak lane shows a dialog and sends the user to Flatpak, because the store owns the files there."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": [
+        {
+          "id": "rollback",
+          "title": "Roll back to the previous version",
+          "permission": "rollback:allow-rollback"
+        }
+      ]
+    },
+    {
+      "id": "authenticode-check",
+      "title": "Authenticode presence check",
+      "category": "update",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "partial",
+          "reason": "The mac shell checks that the code signature of ssg is intact. It pins the SigmaShake Team ID and the identifier ssg for the ssg inside the app bundle and for every ssg of the MAS lane. An ssg outside the bundle (SSG_BIN, ~/.sigmashake/bin/ssg, PATH) comes from the release tarball, Homebrew, PyPI or npm. Those channels sign it ad-hoc, so no Team ID exists to pin. For that file the shell needs an intact seal and the identifier ssg only. (SsgSignatureCheck.swift)"
+        },
+        "win": {
+          "level": "partial",
+          "reason": "WinVerifyTrust checks the update installer. It checks ssg.exe only if the file is <shell dir>\\binaries\\ssg.exe and the shell has a valid signature itself (CheckBundledSsg). The publish build signs both, or fails (SSG_SIGN_REQUIRE=1). No check for an ssg outside that folder: SSG_BIN, PATH, winget, npm, PyPI, install.ps1, GitHub copy. The MSIX lane has no check, because the Store signs the package. (AuthenticodeVerifier.cs, DesktopApp.cs, desktop-build-win.sh, sign-files.ts)"
+        },
+        "linux": {
+          "level": "none",
+          "reason": "Linux has no OS API that verifies the code signature of an executable. The package manager or Flatpak checks the signature of a package.",
+          "notApplicable": true
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "headless-cli-flags",
+      "title": "Headless CLI flags",
+      "category": "cli",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "parity-selfcheck",
+      "title": "Parity self-check",
+      "category": "cli",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "wizard-rpc",
+      "title": "First-run wizard RPC for profile, agents, hub rulesets, init plan, and install",
+      "category": "wizard",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "setProfile",
+          "summary": "Save the chosen profile.",
+          "permission": "wizard-rpc:allow-set-profile",
+          "params": {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "profile"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "listAgents",
+          "summary": "List the agent cards with the detection state of this machine.",
+          "permission": "wizard-rpc:allow-list-agents",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "agents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "vendor": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "tagline": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "accent": {
+                      "type": "string",
+                      "maxLength": 32
+                    },
+                    "glyph": {
+                      "type": "string",
+                      "maxLength": 1024
+                    },
+                    "recommended": {
+                      "type": "boolean"
+                    },
+                    "detected": {
+                      "type": "boolean"
+                    },
+                    "healthy": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "accent",
+                    "detected",
+                    "displayName",
+                    "glyph",
+                    "healthy",
+                    "id",
+                    "tagline",
+                    "vendor"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 64
+              }
+            },
+            "required": [
+              "agents",
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 30000
+        },
+        {
+          "name": "setAgent",
+          "summary": "Save the chosen agent. The host rejects an unknown agent id.",
+          "permission": "wizard-rpc:allow-set-agent",
+          "params": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "agent"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "skipAgent",
+          "summary": "Clear the chosen agent.",
+          "permission": "wizard-rpc:allow-skip-agent",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "finishWizard",
+          "summary": "Mark setup complete, open the dashboard, and close the wizard.",
+          "permission": "wizard-rpc:allow-finish-wizard",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 10000
+        },
+        {
+          "name": "finishWizardToPath",
+          "summary": "Mark setup complete, open the dashboard at an absolute in-app path, and close the wizard. The host maps a path without a leading slash to /.",
+          "permission": "wizard-rpc:allow-finish-wizard-to-path",
+          "params": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 10000
+        },
+        {
+          "name": "markComplete",
+          "summary": "Mark setup complete without opening the dashboard or closing the wizard.",
+          "permission": "wizard-rpc:allow-mark-complete",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "getWizardState",
+          "summary": "Return the saved wizard state. A host omits an unset profile, agent, or authCompleted. A host does not send null.",
+          "permission": "wizard-rpc:allow-get-wizard-state",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "agent": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "authCompleted": {
+                "type": "boolean"
+              },
+              "setupCompleted": {
+                "type": "boolean"
+              },
+              "termsAccepted": {
+                "type": "boolean"
+              },
+              "termsVersion": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "termsAcceptedAt": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "dataHome": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "setupCompleted"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "listHubRulesets",
+          "summary": "Search the hub for rulesets. An empty query lists the featured rulesets.",
+          "permission": "wizard-rpc:allow-list-hub-rulesets",
+          "params": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "rulesets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "title": {
+                      "type": "string",
+                      "maxLength": 256
+                    },
+                    "author": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "technologies": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "maxItems": 64
+                    },
+                    "ruleCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "downloadCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "count",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 128
+                    }
+                  },
+                  "required": [
+                    "author",
+                    "downloadCount",
+                    "id",
+                    "ruleCount",
+                    "technologies",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 500
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 30000
+        },
+        {
+          "name": "getInitPlan",
+          "summary": "Run a dry run of ssg init and return the plan of changes.",
+          "permission": "wizard-rpc:allow-get-init-plan",
+          "params": {
+            "type": "object",
+            "properties": {
+              "projectDir": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "client": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "noSmart": {
+                "type": "boolean"
+              },
+              "noRules": {
+                "type": "boolean"
+              },
+              "noDevkit": {
+                "type": "boolean"
+              },
+              "selfProtection": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "equivalentCommand": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "plan": {
+                "type": "object",
+                "properties": {
+                  "cwd": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "maxLength": 4096
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "create",
+                            "modify"
+                          ]
+                        },
+                        "summary": {
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "detail": {
+                          "type": "string",
+                          "maxLength": 4000
+                        },
+                        "revert": {
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "contentSample": {
+                          "type": "string",
+                          "maxLength": 131072
+                        },
+                        "predictedDiff": {
+                          "type": "object",
+                          "properties": {
+                            "path": {
+                              "type": "string",
+                              "maxLength": 4096
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "create",
+                                "modify",
+                                "delete"
+                              ]
+                            },
+                            "added": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "removed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unchanged": {
+                              "type": "boolean"
+                            },
+                            "hunks": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "add",
+                                      "remove",
+                                      "context"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 4000
+                                  },
+                                  "lineNumber": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "lineNumber",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "maxItems": 2000
+                            }
+                          },
+                          "required": [
+                            "added",
+                            "hunks",
+                            "kind",
+                            "path",
+                            "removed",
+                            "unchanged"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "detail",
+                        "kind",
+                        "path",
+                        "revert",
+                        "summary"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 200
+                  },
+                  "adapters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "summary": {
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "touches": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096
+                          },
+                          "maxItems": 64
+                        },
+                        "revert": {
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "touchedPaths": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string",
+                                "maxLength": 4096
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "create",
+                                  "modify"
+                                ]
+                              },
+                              "existed": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "existed",
+                              "kind",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 64
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "revert",
+                        "summary",
+                        "touches"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 64
+                  },
+                  "smartDetection": {
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "rulesets": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "maxItems": 64
+                      },
+                      "summary": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "required": [
+                      "enabled",
+                      "rulesets",
+                      "summary"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "autostart": {
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "platform": {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "revert": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "required": [
+                      "enabled",
+                      "platform",
+                      "revert"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "docs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 32
+                  },
+                  "devkit": {
+                    "type": "object",
+                    "properties": {
+                      "skipped": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "tools": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 128
+                            },
+                            "action": {
+                              "type": "string",
+                              "maxLength": 32
+                            },
+                            "detail": {
+                              "type": "string",
+                              "maxLength": 1000
+                            }
+                          },
+                          "required": [
+                            "action",
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 64
+                      }
+                    },
+                    "required": [
+                      "tools"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rollbackCommand": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "adapters",
+                  "autostart",
+                  "cwd",
+                  "docs",
+                  "files",
+                  "rollbackCommand",
+                  "smartDetection"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 60000
+        },
+        {
+          "name": "runInstall",
+          "summary": "Run ssg init and pull the chosen hub rulesets. The host fails closed: an absent consent flag means false.",
+          "permission": "wizard-rpc:allow-run-install",
+          "params": {
+            "type": "object",
+            "properties": {
+              "projectDir": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "client": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "noSmart": {
+                "type": "boolean"
+              },
+              "noRules": {
+                "type": "boolean"
+              },
+              "noDevkit": {
+                "type": "boolean"
+              },
+              "selfProtection": {
+                "type": "boolean"
+              },
+              "hubRulesets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "maxItems": 100
+              },
+              "createShortcut": {
+                "type": "boolean"
+              },
+              "startAtLogin": {
+                "type": "boolean"
+              },
+              "acceptTerms": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "log": {
+                "type": "string",
+                "maxLength": 262144
+              },
+              "equivalentCommand": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "hubInstalled": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "maxItems": 100
+              },
+              "hubFailed": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "maxItems": 100
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 180000
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "terms-acceptance",
+      "title": "Terms acceptance step",
+      "category": "wizard",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "setTermsAccepted",
+          "summary": "Save the acceptance of the Apache-2.0 terms at a version.",
+          "permission": "terms-acceptance:allow-set-terms-accepted",
+          "params": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "agent-toggles",
+      "title": "Agent toggles",
+      "category": "wizard",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "getAgentToggles",
+          "summary": "Return the resolved hook and MCP toggles of one agent. fallbackUsed is true when the saved file is unreadable.",
+          "permission": "agent-toggles:allow-get-agent-toggles",
+          "params": {
+            "type": "object",
+            "properties": {
+              "agentId": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "agentId"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "fallbackUsed": {
+                "type": "boolean"
+              },
+              "catalog": {
+                "type": "object",
+                "properties": {
+                  "hooks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "whyNeeded": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "impact": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "metric": {
+                          "type": "string",
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "description",
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 128
+                  },
+                  "mcp": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "toolGroups": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 128
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 64
+                        },
+                        "whyNeeded": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "impact": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "metric": {
+                          "type": "string",
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "toolGroups"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 128
+                  },
+                  "hookApplicability": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "agentId": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "maxItems": 64
+                        }
+                      },
+                      "required": [
+                        "agentId",
+                        "ids"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 64
+                  },
+                  "mcpApplicability": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "agentId": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "maxItems": 64
+                        }
+                      },
+                      "required": [
+                        "agentId",
+                        "ids"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 64
+                  }
+                },
+                "required": [
+                  "hookApplicability",
+                  "hooks",
+                  "mcp",
+                  "mcpApplicability"
+                ],
+                "additionalProperties": false
+              },
+              "resolved": {
+                "type": "object",
+                "properties": {
+                  "hooks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 128
+                  },
+                  "mcp": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "toolGroups": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "maxItems": 64
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "id",
+                        "toolGroups"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 128
+                  }
+                },
+                "required": [
+                  "hooks",
+                  "mcp"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        },
+        {
+          "name": "setAgentToggles",
+          "summary": "Merge partial hook and MCP toggle changes of one agent into the saved file.",
+          "permission": "agent-toggles:allow-set-agent-toggles",
+          "params": {
+            "type": "object",
+            "properties": {
+              "agentId": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "hooks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 128
+                  },
+                  "mcp": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "toolGroups": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "maxItems": 64
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 128
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "agentId",
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "telemetry",
+      "title": "Telemetry (opt-in OTLP)",
+      "category": "observability",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "file-logging",
+      "title": "File logging",
+      "category": "observability",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "crash-capture",
+      "title": "Crash capture and unhandled exception handler",
+      "category": "observability",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "desktop-host-info",
+      "title": "Desktop host info for the SPA",
+      "category": "bridge",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "desktopHostInfo",
+          "summary": "Return the resolved Desktop Glass host contract of this window.",
+          "permission": "desktop-host-info:allow-desktop-host-info",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "platform": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "glass": {
+                "type": "boolean"
+              },
+              "reduceTransparency": {
+                "type": "boolean"
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "glass",
+              "opacity",
+              "platform",
+              "reduceTransparency"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 2000
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "host-lane",
+      "title": "Host OS and distribution lane for the SPA",
+      "category": "bridge",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "getHostLane",
+          "summary": "Return the OS and the distribution lane of this host. The values equal the os and lane that ssfwSelfCheck reports. The page uses them to hide the controls that a store lane does not allow. They grant nothing.",
+          "permission": "host-lane:allow-get-host-lane",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "os": {
+                "type": "string",
+                "enum": [
+                  "mac",
+                  "win",
+                  "linux"
+                ]
+              },
+              "lane": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "direct",
+                  "mas",
+                  "msix",
+                  "flatpak"
+                ]
+              }
+            },
+            "required": [
+              "lane",
+              "os"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 2000
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "store-sandbox",
+      "title": "Store sandbox and entitlements",
+      "category": "packaging",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full",
+          "lanes": [
+            "mas"
+          ],
+          "reason": "Only the MAS lane runs in the App Sandbox. The other lanes run outside it."
+        },
+        "win": {
+          "level": "partial",
+          "reason": "MSIX uses runFullTrust only",
+          "lanes": [
+            "msix"
+          ]
+        },
+        "linux": {
+          "level": "full",
+          "lanes": [
+            "flatpak"
+          ],
+          "reason": "The Flatpak lane runs in the Flatpak sandbox. The shell detects the sandbox. The updater stays off. Autostart uses the Background portal. The governed folder uses the Documents portal. The Flathub build (com.sigmashake.Desktop.flathub.yml.in) gives file access to the SigmaShake state folder only. The self-hosted Flatpak repo build gives home access by design. The other lanes are not store lanes."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "signed-installer-lane",
+      "title": "Signed and notarized installer lane",
+      "category": "packaging",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full",
+          "reason": "The APT repo and the Flatpak repo are GPG-signed. Both publish scripts fail closed without a signature, unless ALLOW_UNSIGNED_PUBLISH=1 is set (sigmashake-dist/apt/publish-repo.sh, sigmashake-dist/flatpak/publish-repo.sh, sigmashake-dist/test/signed-repo-publish.test.ts). Updates also carry an Ed25519 signature (sigmashake-desktop-linux/internal/update/update.go:321-342)."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "build-host",
+      "title": "Build host and runtime",
+      "category": "packaging",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "pending-navigation",
+      "title": "Pending navigation hand-off to the setup view",
+      "category": "bridge",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "getPendingNavigation",
+          "summary": "Return and clear the URL that the host queued for the setup view.",
+          "permission": "pending-navigation:allow-get-pending-navigation",
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 5000
+        }
+      ],
+      "events": [
+        {
+          "name": "navigate",
+          "summary": "Host pushes a URL for the setup view to open.",
+          "permission": "pending-navigation:allow-navigate",
+          "payload": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      ],
+      "actions": []
+    },
+    {
+      "id": "blob-download",
+      "title": "Blob download through a native save dialog",
+      "category": "bridge",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [
+        {
+          "name": "saveBlobDownload",
+          "summary": "Ask the user for a save path, then write base64 content to it. The result path is empty when the user cancels. v2 limit: 16 MiB of base64, so raw blobs above 12 MiB fail validation. A binary channel is deferred.",
+          "permission": "blob-download:allow-save-blob-download",
+          "params": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "contentB64": {
+                "type": "string",
+                "maxLength": 16777216
+              }
+            },
+            "required": [
+              "contentB64",
+              "filename"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "timeoutMs": 600000
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "tray-action-bridge",
+      "title": "Tray action call from the web page",
+      "category": "bridge",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "none",
+          "reason": "Tray actions are native and not a bridge call."
+        },
+        "win": {
+          "level": "none",
+          "reason": "Tray actions run in process and not through a bridge call."
+        },
+        "linux": {
+          "level": "none",
+          "reason": "The Linux shell does not bind handleTrayAction to the page. The tray calls it in process."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "out-of-bridge-channels",
+      "title": "Page channels outside the ssfw bridge (declared shims only)",
+      "category": "inventory",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "partial",
+          "reason": "Shim SH-1: in the MAS lane the dashboard webview still gets a static seed of window.__SSG_MAS__ and window.__SSG_MAS_PLATFORM__ (WindowManager.swift). Its only reader is the store readiness tab of sigmashake-workspace. The SPA and the setup view use getHostLane, setWindowOpacity and desktopHostInfo. The mas and ssgrpc handlers and __sigmashakeDesktop are gone."
+        },
+        "win": {
+          "level": "full",
+          "reason": "No page channel outside the bridge remains. The shell seeds no window flag and the mas web message, its page polyfill, the setWindowOpacity web message and window.__sigmashakeDesktop are gone."
+        },
+        "linux": {
+          "level": "full",
+          "reason": "No page channel outside the bridge remains. The download shim sends v1 envelopes to the ssfw handler."
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "web-content-recovery",
+      "title": "Recovery of a stopped web content process",
+      "category": "window",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "engine-floor",
+      "title": "Engine version floor and startup feature probe",
+      "category": "observability",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "wake-refresh",
+      "title": "Refresh of the view after sleep and wake",
+      "category": "os-integration",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    },
+    {
+      "id": "native-error-page",
+      "title": "Native error page for a server that is down or a page that stopped",
+      "category": "window",
+      "required": false,
+      "support": {
+        "mac": {
+          "level": "full"
+        },
+        "win": {
+          "level": "full"
+        },
+        "linux": {
+          "level": "full"
+        }
+      },
+      "methods": [],
+      "events": [],
+      "actions": []
+    }
+  ]
+}

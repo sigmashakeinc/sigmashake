@@ -1,0 +1,57 @@
+import {expect, test} from 'bun:test';
+import {readdirSync, readFileSync} from 'node:fs';
+import {join, relative} from 'node:path';
+
+const PROJECT = join(import.meta.dir, '..', '..');
+
+function sources(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(join(PROJECT, dir), {withFileTypes: true})) {
+    const rel = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (rel !== join('test', 'sast')) {
+        out.push(...sources(rel));
+      }
+    } else if (entry.name.endsWith('.ts')) {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
+const ALL = ['src', 'tools', 'test'].flatMap(sources);
+const RUNTIME = ['src', 'tools'].flatMap(sources);
+
+function hits(files: string[], pattern: RegExp): string[] {
+  return files.filter((file) => pattern.test(readFileSync(join(PROJECT, file), 'utf8')));
+}
+
+test('the scan finds the source files', () => {
+  expect(RUNTIME.length).toBeGreaterThan(2);
+  expect(ALL.map((file) => relative(PROJECT, join(PROJECT, file)))).toContain(join('src', 'index.ts'));
+});
+
+test('no runtime code runs dynamic code', () => {
+  expect(hits(RUNTIME, /\beval\s*\(|new Function\s*\(/)).toEqual([]);
+});
+
+test('no runtime code starts a process or a shell', () => {
+  expect(hits(RUNTIME, /child_process|Bun\.spawn|Bun\.\$/)).toEqual([]);
+});
+
+test('the Worker code makes no outbound request', () => {
+  expect(
+    hits(['src'].flatMap(sources), /(?:await|return)\s+fetch\s*\(|globalThis\.fetch|XMLHttpRequest|WebSocket/)
+  ).toEqual([]);
+});
+
+test('no file holds a string that looks like a secret', () => {
+  const secret = /(api[_-]?key|secret|token|password)\s*[:=]\s*["'][A-Za-z0-9_-]{16,}/i;
+  expect(hits(ALL, secret)).toEqual([]);
+});
+
+test('no file turns off the type checker', () => {
+  const off = new RegExp(['@ts-', '(ignore|expect-error|nocheck)'].join(''));
+  expect(hits(ALL, off)).toEqual([]);
+  expect(hits(ALL, new RegExp(`${['as', 'any'].join(' ')}\\b`))).toEqual([]);
+});

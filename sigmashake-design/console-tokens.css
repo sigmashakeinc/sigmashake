@@ -1,0 +1,674 @@
+/*
+ * @sigmashake/design-tokens - console skin tokens. Used by console-shell.css.
+ *
+ * The console skin is opt-in. Load tokens.css first, then this file, then console-shell.css.
+ * Set data-ss-skin="console" on the root element of the app. A product without the attribute
+ * keeps the tokens of tokens.css.
+ * Five presets: dark (default), ash, onyx, light and light-dark-sidebar. Set data-theme on the
+ * skin root or on an element inside it. data-theme="contrast" is the high-contrast theme. It is
+ * not one of the five presets. The setting of the operating system does not change the theme.
+ * The surfaces step in luminance from pane to pane. A 1px border separates each pane:
+ * border-muted inside a box, border-default between panes, border-emphasis for a control edge.
+ * The accent is a fill. Text on it is text-on-accent. accent-fg is the accent as a mark on a pane.
+ * accent-sidebar is the accent as a mark on the rail and the sidebar.
+ * Each state (success, attention, danger, done, info, neutral) has four roles: a text color, a fill
+ * for text-on-emphasis, a tint at 12% to 15% alpha, and a tint border at 40% alpha.
+ * text-faint is for timestamps and line numbers. It is 4.5:1 or more on every surface but the pressed fill.
+ * The brand, decision, radius and space tokens come from tokens.css.
+ */
+
+/* Dimensions, type, and motion. They do not change with the theme. */
+[data-ss-skin="console"] {
+  /*
+   * Dimensions. Measured on 2026-11-20 in the shipped stylesheets of a reference chat app:
+   * header 48px over a 1px border, message avatar 40px, message line height 1.375, member list 264px,
+   * popout 300px, dialog 442px / 602px / 800px, thin scrollbar 8px with a 4px thumb radius,
+   * row heights 28px / 32px / 36px for the three densities.
+   * The top bar, the rail, the sidebar and the selected pill use the product numbers below.
+   */
+  --ss-shell-topbar-h: 36px;
+  --ss-shell-rail-w: 68px;
+  --ss-shell-rail-icon: 44px;
+  --ss-shell-sidebar-w: 248px;
+  --ss-shell-sidebar-min: 200px;
+  --ss-shell-sidebar-max: 360px;
+  --ss-shell-header-h: 48px;
+  --ss-shell-tabs-h: 40px;
+  --ss-shell-search-h: 24px;
+  --ss-shell-userpanel-h: 52px;
+  --ss-shell-detail-w: 300px;
+  --ss-shell-roster-w: 264px;
+  --ss-rail-pill-unread: 8px;
+  --ss-rail-pill-hover: 20px;
+  --ss-rail-pill-active: 36px;
+  --ss-radius-squircle: 16px;
+  --ss-radius-squircle-active: 12px;
+  --ss-row-h: 32px;
+  --ss-row-radius: 6px;
+  --ss-list-row-h: 40px;
+  --ss-cell-pad-y: 8px;
+  --ss-cell-pad-x: 16px;
+  --ss-joblist-w: var(--ss-shell-sidebar-w);
+  --ss-step-row-h: var(--ss-row-h);
+  --ss-run-header-h: 64px;
+  --ss-connector-w: 2px;
+  --ss-msg-avatar: 40px;
+  --ss-msg-gutter: 72px;
+  --ss-msg-gap: 16px;
+  --ss-msg-pad: 2px;
+  --ss-modal-w-sm: 442px;
+  --ss-modal-w-md: 602px;
+  --ss-modal-w-lg: 800px;
+  --ss-popout-w: 300px;
+  --ss-scrollbar-w: 8px;
+
+  /* Type. Open fonts only. No font file ships with the tokens. */
+  --ss-font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --ss-font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --ss-fs-xs: 12px;
+  --ss-fs-sm: 14px;
+  --ss-fs-md: 16px;
+  --ss-fs-lg: 20px;
+  --ss-fs-xl: 24px;
+  --ss-fs-code: 12px;
+  --ss-lh-ui: 1.5;
+  --ss-lh-msg: 1.375;
+  --ss-section-fs: 12px;
+  --ss-section-fw: 600;
+  --ss-section-ls: 0.02em;
+
+  /* Motion. */
+  --ss-dur-fast: 100ms;
+  --ss-dur: 150ms;
+  --ss-dur-slow: 250ms;
+  --ss-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Shadows. Measured. A floating layer also has a 1px border, so the shadow is not its only edge. */
+  --ss-shadow-low: 0 1px 4px 0 rgba(0, 0, 0, 0.14);
+  --ss-shadow-medium: 0 4px 8px 0 rgba(0, 0, 0, 0.16);
+  --ss-shadow-high: 0 12px 24px 0 rgba(0, 0, 0, 0.24);
+}
+
+/*
+ * Density. Default needs no attribute. data-density="default" is the same.
+ * Compact and spacious change the row heights, the cell padding and the space between messages.
+ */
+[data-ss-skin="console"][data-density="compact"],
+[data-ss-skin="console"] [data-density="compact"] {
+  --ss-row-h: 28px;
+  --ss-list-row-h: 32px;
+  --ss-cell-pad-y: 4px;
+  --ss-cell-pad-x: 12px;
+  --ss-msg-gap: 12px;
+  --ss-msg-pad: 0px;
+}
+
+[data-ss-skin="console"][data-density="spacious"],
+[data-ss-skin="console"] [data-density="spacious"] {
+  --ss-row-h: 36px;
+  --ss-list-row-h: 48px;
+  --ss-cell-pad-y: 12px;
+  --ss-cell-pad-x: 20px;
+  --ss-msg-gap: 20px;
+  --ss-msg-pad: 4px;
+}
+
+/* Dark roles. Default. Charcoal panes with a hairline border between them. */
+[data-ss-skin="console"],
+[data-ss-skin="console"][data-theme="dark"],
+[data-ss-skin="console"] [data-theme="dark"] {
+  /* Scheme. The sidebar scheme is for the rail, the sidebar and the top bar. */
+  --ss-scheme: dark;
+  --ss-scheme-sidebar: dark;
+
+  /* Surfaces. */
+  --ss-bg-rail: #0d1117;
+  --ss-bg-sidebar: #161b22;
+  --ss-bg-main: #12161c;
+  --ss-bg-header: #12161c;
+  --ss-bg-detail: #161b22;
+  --ss-bg-elevated: #1c2128;
+  --ss-bg-floating: #0b0e14;
+  --ss-bg-input: #1c2128;
+  --ss-bg-hover: #1f242c;
+  --ss-bg-selected: #262c36;
+  --ss-bg-active: #2a303a;
+  --ss-bg-backdrop: rgba(1, 4, 9, 0.72);
+  --ss-bg-sidebar-hover: #1f242c;
+  --ss-bg-sidebar-selected: #262c36;
+  --ss-bg-sidebar-active: #2a303a;
+
+  /* Borders. border-subtle, border-strong and border-sidebar are the first names. They stay. */
+  --ss-border-default: #30363d;
+  --ss-border-muted: #21262d;
+  --ss-border-emphasis: #6e7681;
+  --ss-border-subtle: #30363d;
+  --ss-border-strong: #6e7681;
+  --ss-border-sidebar: #30363d;
+  --ss-scrollbar-thumb: #484f58;
+
+  /* Text. */
+  --ss-text-normal: #e6edf3;
+  --ss-text-muted: #9198a1;
+  --ss-text-faint: #8b949e;
+  --ss-text-header: #f0f6fc;
+  --ss-text-link: #58a6ff;
+  --ss-text-on-accent: #ffffff;
+  --ss-text-sidebar: #e6edf3;
+  --ss-text-sidebar-muted: #9198a1;
+  --ss-text-sidebar-header: #f0f6fc;
+
+  /* Interactive, the accent and the focus ring. */
+  --ss-interactive-normal: #9198a1;
+  --ss-interactive-hover: #c9d1d9;
+  --ss-interactive-active: #f0f6fc;
+  --ss-interactive-muted: #6e7681;
+  --ss-accent: #5865f2;
+  --ss-accent-hover: #4752c4;
+  --ss-accent-fg: #7983f5;
+  --ss-accent-sidebar: #7983f5;
+  --ss-accent-subtle: rgba(88, 101, 242, 0.15);
+  --ss-accent-border: rgba(88, 101, 242, 0.4);
+  --ss-focus-ring: #2f81f7;
+  --ss-border-focus: #2f81f7;
+
+  /* Presence. */
+  --ss-presence-online: #3fb950;
+  --ss-presence-idle: #d29922;
+  --ss-presence-dnd: #f85149;
+  --ss-presence-offline: #6e7681;
+
+  /* States. Each has a text color, a fill, a tint and a tint border. */
+  --ss-success: #3fb950;
+  --ss-success-emphasis: #238636;
+  --ss-success-subtle: rgba(46, 160, 67, 0.15);
+  --ss-success-border: rgba(46, 160, 67, 0.4);
+  --ss-attention: #d29922;
+  --ss-attention-emphasis: #9e6a03;
+  --ss-attention-subtle: rgba(187, 128, 9, 0.15);
+  --ss-attention-border: rgba(187, 128, 9, 0.4);
+  --ss-danger: #f96b64;
+  --ss-danger-emphasis: #da3633;
+  --ss-danger-subtle: rgba(248, 81, 73, 0.15);
+  --ss-danger-border: rgba(248, 81, 73, 0.4);
+  --ss-done: #b085f8;
+  --ss-done-emphasis: #8957e5;
+  --ss-done-subtle: rgba(163, 113, 247, 0.15);
+  --ss-done-border: rgba(163, 113, 247, 0.4);
+  --ss-info: #58a6ff;
+  --ss-info-emphasis: #1f6feb;
+  --ss-info-subtle: rgba(56, 139, 253, 0.15);
+  --ss-info-border: rgba(56, 139, 253, 0.4);
+  --ss-neutral: #6e7681;
+  --ss-neutral-emphasis: #6e7681;
+  --ss-neutral-subtle: rgba(110, 118, 129, 0.15);
+  --ss-neutral-border: rgba(110, 118, 129, 0.4);
+  --ss-text-on-emphasis: #ffffff;
+}
+
+/* Ash roles. A dimmed dark theme. Text and marks are lighter to keep their ratios on the lighter panes. */
+[data-ss-skin="console"][data-theme="ash"],
+[data-ss-skin="console"] [data-theme="ash"] {
+  /* Scheme. The sidebar scheme is for the rail, the sidebar and the top bar. */
+  --ss-scheme: dark;
+  --ss-scheme-sidebar: dark;
+
+  /* Surfaces. */
+  --ss-bg-rail: #1c2128;
+  --ss-bg-sidebar: #22272e;
+  --ss-bg-main: #2d333b;
+  --ss-bg-header: #2d333b;
+  --ss-bg-detail: #22272e;
+  --ss-bg-elevated: #373e47;
+  --ss-bg-floating: #1c2128;
+  --ss-bg-input: #373e47;
+  --ss-bg-hover: #333a43;
+  --ss-bg-selected: #3a414b;
+  --ss-bg-active: #414952;
+  --ss-bg-backdrop: rgba(28, 33, 40, 0.72);
+  --ss-bg-sidebar-hover: #2b3139;
+  --ss-bg-sidebar-selected: #323942;
+  --ss-bg-sidebar-active: #39414b;
+
+  /* Borders. border-subtle, border-strong and border-sidebar are the first names. They stay. */
+  --ss-border-default: #444c56;
+  --ss-border-muted: #373e47;
+  --ss-border-emphasis: #8b949e;
+  --ss-border-subtle: #444c56;
+  --ss-border-strong: #8b949e;
+  --ss-border-sidebar: #444c56;
+  --ss-scrollbar-thumb: #545d68;
+
+  /* Text. */
+  --ss-text-normal: #e6edf3;
+  --ss-text-muted: #b1bac4;
+  --ss-text-faint: #a8b1bb;
+  --ss-text-header: #f0f6fc;
+  --ss-text-link: #79c0ff;
+  --ss-text-on-accent: #ffffff;
+  --ss-text-sidebar: #e6edf3;
+  --ss-text-sidebar-muted: #b1bac4;
+  --ss-text-sidebar-header: #f0f6fc;
+
+  /* Interactive, the accent and the focus ring. */
+  --ss-interactive-normal: #b1bac4;
+  --ss-interactive-hover: #d0d7de;
+  --ss-interactive-active: #f0f6fc;
+  --ss-interactive-muted: #8b949e;
+  --ss-accent: #5865f2;
+  --ss-accent-hover: #4752c4;
+  --ss-accent-fg: #8c95f6;
+  --ss-accent-sidebar: #8c95f6;
+  --ss-accent-subtle: rgba(88, 101, 242, 0.15);
+  --ss-accent-border: rgba(88, 101, 242, 0.4);
+  --ss-focus-ring: #6cb6ff;
+  --ss-border-focus: #6cb6ff;
+
+  /* Presence. */
+  --ss-presence-online: #3fb950;
+  --ss-presence-idle: #d29922;
+  --ss-presence-dnd: #f85149;
+  --ss-presence-offline: #8b949e;
+
+  /* States. Each has a text color, a fill, a tint and a tint border. */
+  --ss-success: #56d364;
+  --ss-success-emphasis: #238636;
+  --ss-success-subtle: rgba(46, 160, 67, 0.15);
+  --ss-success-border: rgba(46, 160, 67, 0.4);
+  --ss-attention: #e3b341;
+  --ss-attention-emphasis: #9e6a03;
+  --ss-attention-subtle: rgba(187, 128, 9, 0.15);
+  --ss-attention-border: rgba(187, 128, 9, 0.4);
+  --ss-danger: #ffa198;
+  --ss-danger-emphasis: #da3633;
+  --ss-danger-subtle: rgba(248, 81, 73, 0.15);
+  --ss-danger-border: rgba(248, 81, 73, 0.4);
+  --ss-done: #d2a8ff;
+  --ss-done-emphasis: #8957e5;
+  --ss-done-subtle: rgba(163, 113, 247, 0.15);
+  --ss-done-border: rgba(163, 113, 247, 0.4);
+  --ss-info: #79c0ff;
+  --ss-info-emphasis: #1f6feb;
+  --ss-info-subtle: rgba(56, 139, 253, 0.15);
+  --ss-info-border: rgba(56, 139, 253, 0.4);
+  --ss-neutral: #8b949e;
+  --ss-neutral-emphasis: #6e7681;
+  --ss-neutral-subtle: rgba(110, 118, 129, 0.15);
+  --ss-neutral-border: rgba(110, 118, 129, 0.4);
+  --ss-text-on-emphasis: #ffffff;
+}
+
+/* Onyx roles. Black panes for an OLED screen. */
+[data-ss-skin="console"][data-theme="onyx"],
+[data-ss-skin="console"] [data-theme="onyx"] {
+  /* Scheme. The sidebar scheme is for the rail, the sidebar and the top bar. */
+  --ss-scheme: dark;
+  --ss-scheme-sidebar: dark;
+
+  /* Surfaces. */
+  --ss-bg-rail: #000000;
+  --ss-bg-sidebar: #0a0c10;
+  --ss-bg-main: #010409;
+  --ss-bg-header: #010409;
+  --ss-bg-detail: #0a0c10;
+  --ss-bg-elevated: #12151b;
+  --ss-bg-floating: #0a0c10;
+  --ss-bg-input: #12151b;
+  --ss-bg-hover: #161a21;
+  --ss-bg-selected: #1c2129;
+  --ss-bg-active: #222832;
+  --ss-bg-backdrop: rgba(0, 0, 0, 0.8);
+  --ss-bg-sidebar-hover: #12151b;
+  --ss-bg-sidebar-selected: #1a1e26;
+  --ss-bg-sidebar-active: #20252e;
+
+  /* Borders. border-subtle, border-strong and border-sidebar are the first names. They stay. */
+  --ss-border-default: #272b33;
+  --ss-border-muted: #1a1e25;
+  --ss-border-emphasis: #7a828e;
+  --ss-border-subtle: #272b33;
+  --ss-border-strong: #7a828e;
+  --ss-border-sidebar: #272b33;
+  --ss-scrollbar-thumb: #3d444d;
+
+  /* Text. */
+  --ss-text-normal: #e6edf3;
+  --ss-text-muted: #9198a1;
+  --ss-text-faint: #8b949e;
+  --ss-text-header: #f0f6fc;
+  --ss-text-link: #58a6ff;
+  --ss-text-on-accent: #ffffff;
+  --ss-text-sidebar: #e6edf3;
+  --ss-text-sidebar-muted: #9198a1;
+  --ss-text-sidebar-header: #f0f6fc;
+
+  /* Interactive, the accent and the focus ring. */
+  --ss-interactive-normal: #9198a1;
+  --ss-interactive-hover: #c9d1d9;
+  --ss-interactive-active: #f0f6fc;
+  --ss-interactive-muted: #6e7681;
+  --ss-accent: #5865f2;
+  --ss-accent-hover: #4752c4;
+  --ss-accent-fg: #7983f5;
+  --ss-accent-sidebar: #7983f5;
+  --ss-accent-subtle: rgba(88, 101, 242, 0.15);
+  --ss-accent-border: rgba(88, 101, 242, 0.4);
+  --ss-focus-ring: #2f81f7;
+  --ss-border-focus: #2f81f7;
+
+  /* Presence. */
+  --ss-presence-online: #3fb950;
+  --ss-presence-idle: #d29922;
+  --ss-presence-dnd: #f85149;
+  --ss-presence-offline: #6e7681;
+
+  /* States. Each has a text color, a fill, a tint and a tint border. */
+  --ss-success: #3fb950;
+  --ss-success-emphasis: #238636;
+  --ss-success-subtle: rgba(46, 160, 67, 0.15);
+  --ss-success-border: rgba(46, 160, 67, 0.4);
+  --ss-attention: #d29922;
+  --ss-attention-emphasis: #9e6a03;
+  --ss-attention-subtle: rgba(187, 128, 9, 0.15);
+  --ss-attention-border: rgba(187, 128, 9, 0.4);
+  --ss-danger: #f85a52;
+  --ss-danger-emphasis: #da3633;
+  --ss-danger-subtle: rgba(248, 81, 73, 0.15);
+  --ss-danger-border: rgba(248, 81, 73, 0.4);
+  --ss-done: #a97af7;
+  --ss-done-emphasis: #8957e5;
+  --ss-done-subtle: rgba(163, 113, 247, 0.15);
+  --ss-done-border: rgba(163, 113, 247, 0.4);
+  --ss-info: #58a6ff;
+  --ss-info-emphasis: #1f6feb;
+  --ss-info-subtle: rgba(56, 139, 253, 0.15);
+  --ss-info-border: rgba(56, 139, 253, 0.4);
+  --ss-neutral: #6e7681;
+  --ss-neutral-emphasis: #6e7681;
+  --ss-neutral-subtle: rgba(110, 118, 129, 0.15);
+  --ss-neutral-border: rgba(110, 118, 129, 0.4);
+  --ss-text-on-emphasis: #ffffff;
+}
+
+/*
+ * Light roles. The rail and the sidebar are light.
+ * The presence and state colors are darker than in the dark themes.
+ */
+[data-ss-skin="console"][data-theme="light"],
+[data-ss-skin="console"] [data-theme="light"] {
+  /* Scheme. The sidebar scheme is for the rail, the sidebar and the top bar. */
+  --ss-scheme: light;
+  --ss-scheme-sidebar: light;
+
+  /* Surfaces. */
+  --ss-bg-rail: #eaecef;
+  --ss-bg-sidebar: #f6f8fa;
+  --ss-bg-main: #ffffff;
+  --ss-bg-header: #ffffff;
+  --ss-bg-detail: #f6f8fa;
+  --ss-bg-elevated: #f6f8fa;
+  --ss-bg-floating: #ffffff;
+  --ss-bg-input: #f6f8fa;
+  --ss-bg-hover: #f3f5f7;
+  --ss-bg-selected: #eef1f4;
+  --ss-bg-active: #e6eaef;
+  --ss-bg-backdrop: rgba(31, 35, 40, 0.5);
+  --ss-bg-sidebar-hover: #eceff2;
+  --ss-bg-sidebar-selected: #e4e8ec;
+  --ss-bg-sidebar-active: #dce0e5;
+
+  /* Borders. border-subtle, border-strong and border-sidebar are the first names. They stay. */
+  --ss-border-default: #d0d7de;
+  --ss-border-muted: #d8dee4;
+  --ss-border-emphasis: #6e7781;
+  --ss-border-subtle: #d0d7de;
+  --ss-border-strong: #6e7781;
+  --ss-border-sidebar: #d0d7de;
+  --ss-scrollbar-thumb: #afb8c1;
+
+  /* Text. */
+  --ss-text-normal: #1f2328;
+  --ss-text-muted: #59636e;
+  --ss-text-faint: #656d76;
+  --ss-text-header: #1f2328;
+  --ss-text-link: #0550ae;
+  --ss-text-on-accent: #ffffff;
+  --ss-text-sidebar: #1f2328;
+  --ss-text-sidebar-muted: #59636e;
+  --ss-text-sidebar-header: #1f2328;
+
+  /* Interactive, the accent and the focus ring. */
+  --ss-interactive-normal: #59636e;
+  --ss-interactive-hover: #32383f;
+  --ss-interactive-active: #1f2328;
+  --ss-interactive-muted: #6e7781;
+  --ss-accent: #5865f2;
+  --ss-accent-hover: #4752c4;
+  --ss-accent-fg: #4752c4;
+  --ss-accent-sidebar: #4752c4;
+  --ss-accent-subtle: rgba(88, 101, 242, 0.12);
+  --ss-accent-border: rgba(88, 101, 242, 0.4);
+  --ss-focus-ring: #0969da;
+  --ss-border-focus: #0969da;
+
+  /* Presence. */
+  --ss-presence-online: #1a7f37;
+  --ss-presence-idle: #9a6700;
+  --ss-presence-dnd: #cf222e;
+  --ss-presence-offline: #6e7781;
+
+  /* States. Each has a text color, a fill, a tint and a tint border. */
+  --ss-success: #116329;
+  --ss-success-emphasis: #1f883d;
+  --ss-success-subtle: rgba(31, 136, 61, 0.12);
+  --ss-success-border: rgba(31, 136, 61, 0.4);
+  --ss-attention: #7d4e00;
+  --ss-attention-emphasis: #9a6700;
+  --ss-attention-subtle: rgba(154, 103, 0, 0.12);
+  --ss-attention-border: rgba(154, 103, 0, 0.4);
+  --ss-danger: #a40e26;
+  --ss-danger-emphasis: #cf222e;
+  --ss-danger-subtle: rgba(207, 34, 46, 0.12);
+  --ss-danger-border: rgba(207, 34, 46, 0.4);
+  --ss-done: #6639ba;
+  --ss-done-emphasis: #8250df;
+  --ss-done-subtle: rgba(130, 80, 223, 0.12);
+  --ss-done-border: rgba(130, 80, 223, 0.4);
+  --ss-info: #0550ae;
+  --ss-info-emphasis: #0969da;
+  --ss-info-subtle: rgba(9, 105, 218, 0.12);
+  --ss-info-border: rgba(9, 105, 218, 0.4);
+  --ss-neutral: #6e7781;
+  --ss-neutral-emphasis: #6e7781;
+  --ss-neutral-subtle: rgba(110, 119, 129, 0.12);
+  --ss-neutral-border: rgba(110, 119, 129, 0.4);
+  --ss-text-on-emphasis: #ffffff;
+}
+
+/* Light panes with the dark rail and sidebar. The focus ring is 3:1 or more on both. */
+[data-ss-skin="console"][data-theme="light-dark-sidebar"],
+[data-ss-skin="console"] [data-theme="light-dark-sidebar"] {
+  /* Scheme. The sidebar scheme is for the rail, the sidebar and the top bar. */
+  --ss-scheme: light;
+  --ss-scheme-sidebar: dark;
+
+  /* Surfaces. */
+  --ss-bg-rail: #161b22;
+  --ss-bg-sidebar: #161b22;
+  --ss-bg-main: #ffffff;
+  --ss-bg-header: #ffffff;
+  --ss-bg-detail: #f6f8fa;
+  --ss-bg-elevated: #f6f8fa;
+  --ss-bg-floating: #ffffff;
+  --ss-bg-input: #f6f8fa;
+  --ss-bg-hover: #f3f5f7;
+  --ss-bg-selected: #eef1f4;
+  --ss-bg-active: #e6eaef;
+  --ss-bg-backdrop: rgba(31, 35, 40, 0.5);
+  --ss-bg-sidebar-hover: #1f242c;
+  --ss-bg-sidebar-selected: #262c36;
+  --ss-bg-sidebar-active: #2a303a;
+
+  /* Borders. border-subtle, border-strong and border-sidebar are the first names. They stay. */
+  --ss-border-default: #d0d7de;
+  --ss-border-muted: #d8dee4;
+  --ss-border-emphasis: #6e7781;
+  --ss-border-subtle: #d0d7de;
+  --ss-border-strong: #6e7781;
+  --ss-border-sidebar: #30363d;
+  --ss-scrollbar-thumb: #afb8c1;
+
+  /* Text. */
+  --ss-text-normal: #1f2328;
+  --ss-text-muted: #59636e;
+  --ss-text-faint: #656d76;
+  --ss-text-header: #1f2328;
+  --ss-text-link: #0550ae;
+  --ss-text-on-accent: #ffffff;
+  --ss-text-sidebar: #e6edf3;
+  --ss-text-sidebar-muted: #9198a1;
+  --ss-text-sidebar-header: #f0f6fc;
+
+  /* Interactive, the accent and the focus ring. */
+  --ss-interactive-normal: #59636e;
+  --ss-interactive-hover: #32383f;
+  --ss-interactive-active: #1f2328;
+  --ss-interactive-muted: #6e7781;
+  --ss-accent: #5865f2;
+  --ss-accent-hover: #4752c4;
+  --ss-accent-fg: #4752c4;
+  --ss-accent-sidebar: #7983f5;
+  --ss-accent-subtle: rgba(88, 101, 242, 0.12);
+  --ss-accent-border: rgba(88, 101, 242, 0.4);
+  --ss-focus-ring: #2f81f7;
+  --ss-border-focus: #2f81f7;
+
+  /* Presence. */
+  --ss-presence-online: #1a7f37;
+  --ss-presence-idle: #9a6700;
+  --ss-presence-dnd: #cf222e;
+  --ss-presence-offline: #6e7781;
+
+  /* States. Each has a text color, a fill, a tint and a tint border. */
+  --ss-success: #116329;
+  --ss-success-emphasis: #1f883d;
+  --ss-success-subtle: rgba(31, 136, 61, 0.12);
+  --ss-success-border: rgba(31, 136, 61, 0.4);
+  --ss-attention: #7d4e00;
+  --ss-attention-emphasis: #9a6700;
+  --ss-attention-subtle: rgba(154, 103, 0, 0.12);
+  --ss-attention-border: rgba(154, 103, 0, 0.4);
+  --ss-danger: #a40e26;
+  --ss-danger-emphasis: #cf222e;
+  --ss-danger-subtle: rgba(207, 34, 46, 0.12);
+  --ss-danger-border: rgba(207, 34, 46, 0.4);
+  --ss-done: #6639ba;
+  --ss-done-emphasis: #8250df;
+  --ss-done-subtle: rgba(130, 80, 223, 0.12);
+  --ss-done-border: rgba(130, 80, 223, 0.4);
+  --ss-info: #0550ae;
+  --ss-info-emphasis: #0969da;
+  --ss-info-subtle: rgba(9, 105, 218, 0.12);
+  --ss-info-border: rgba(9, 105, 218, 0.4);
+  --ss-neutral: #6e7781;
+  --ss-neutral-emphasis: #6e7781;
+  --ss-neutral-subtle: rgba(110, 119, 129, 0.12);
+  --ss-neutral-border: rgba(110, 119, 129, 0.4);
+  --ss-text-on-emphasis: #ffffff;
+}
+
+/*
+ * Contrast roles. A high-contrast theme.
+ * Every surface is black. Every border and every text is white.
+ * The accent and the focus ring are white. Text on the accent and on a state fill is black.
+ */
+[data-ss-skin="console"][data-theme="contrast"],
+[data-ss-skin="console"] [data-theme="contrast"] {
+  /* Scheme. The sidebar scheme is for the rail, the sidebar and the top bar. */
+  --ss-scheme: dark;
+  --ss-scheme-sidebar: dark;
+
+  /* Surfaces. */
+  --ss-bg-rail: #000000;
+  --ss-bg-sidebar: #000000;
+  --ss-bg-main: #000000;
+  --ss-bg-header: #000000;
+  --ss-bg-detail: #000000;
+  --ss-bg-elevated: #000000;
+  --ss-bg-floating: #000000;
+  --ss-bg-input: #000000;
+  --ss-bg-hover: #242424;
+  --ss-bg-selected: #333333;
+  --ss-bg-active: #404040;
+  --ss-bg-backdrop: rgba(0, 0, 0, 0.85);
+  --ss-bg-sidebar-hover: #242424;
+  --ss-bg-sidebar-selected: #333333;
+  --ss-bg-sidebar-active: #404040;
+
+  /* Borders. border-subtle, border-strong and border-sidebar are the first names. They stay. */
+  --ss-border-default: #ffffff;
+  --ss-border-muted: #ffffff;
+  --ss-border-emphasis: #ffffff;
+  --ss-border-subtle: #ffffff;
+  --ss-border-strong: #ffffff;
+  --ss-border-sidebar: #ffffff;
+  --ss-scrollbar-thumb: #ffffff;
+
+  /* Text. */
+  --ss-text-normal: #ffffff;
+  --ss-text-muted: #ffffff;
+  --ss-text-faint: #ffffff;
+  --ss-text-header: #ffffff;
+  --ss-text-link: #ffffff;
+  --ss-text-on-accent: #000000;
+  --ss-text-sidebar: #ffffff;
+  --ss-text-sidebar-muted: #ffffff;
+  --ss-text-sidebar-header: #ffffff;
+
+  /* Interactive, the accent and the focus ring. */
+  --ss-interactive-normal: #ffffff;
+  --ss-interactive-hover: #ffffff;
+  --ss-interactive-active: #ffffff;
+  --ss-interactive-muted: #ffffff;
+  --ss-accent: #ffffff;
+  --ss-accent-hover: #ffffff;
+  --ss-accent-fg: #ffffff;
+  --ss-accent-sidebar: #ffffff;
+  --ss-accent-subtle: rgba(255, 255, 255, 0.2);
+  --ss-accent-border: rgba(255, 255, 255, 0.4);
+  --ss-focus-ring: #ffffff;
+  --ss-border-focus: #ffffff;
+
+  /* Presence. */
+  --ss-presence-online: #30d158;
+  --ss-presence-idle: #ff9f0a;
+  --ss-presence-dnd: #ff453a;
+  --ss-presence-offline: #ffffff;
+
+  /* States. Each has a text color, a fill, a tint and a tint border. */
+  --ss-success: #30d158;
+  --ss-success-emphasis: #30d158;
+  --ss-success-subtle: rgba(48, 209, 88, 0.2);
+  --ss-success-border: rgba(48, 209, 88, 0.4);
+  --ss-attention: #ff9f0a;
+  --ss-attention-emphasis: #ff9f0a;
+  --ss-attention-subtle: rgba(255, 159, 10, 0.2);
+  --ss-attention-border: rgba(255, 159, 10, 0.4);
+  --ss-danger: #ff8c85;
+  --ss-danger-emphasis: #ff6961;
+  --ss-danger-subtle: rgba(255, 69, 58, 0.2);
+  --ss-danger-border: rgba(255, 69, 58, 0.4);
+  --ss-done: #da8fff;
+  --ss-done-emphasis: #da8fff;
+  --ss-done-subtle: rgba(191, 90, 242, 0.2);
+  --ss-done-border: rgba(191, 90, 242, 0.4);
+  --ss-info: #64d2ff;
+  --ss-info-emphasis: #64d2ff;
+  --ss-info-subtle: rgba(100, 210, 255, 0.2);
+  --ss-info-border: rgba(100, 210, 255, 0.4);
+  --ss-neutral: #ffffff;
+  --ss-neutral-emphasis: #ffffff;
+  --ss-neutral-subtle: rgba(255, 255, 255, 0.2);
+  --ss-neutral-border: rgba(255, 255, 255, 0.4);
+  --ss-text-on-emphasis: #000000;
+}

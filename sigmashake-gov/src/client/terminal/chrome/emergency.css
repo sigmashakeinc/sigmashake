@@ -1,0 +1,123 @@
+.term-emergency-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 0 6px;
+  border-radius: var(--ss-radius-xs);
+  background: var(--ss-decision-block);
+  color: var(--ss-brand-on);
+  font-size: var(--ss-fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.term-channels .term-row[data-emergency] {
+  box-shadow: inset 3px 0 0 var(--ds-decision-block);
+}
+
+.term-channels .term-row[data-paused] .ss-channel-name {
+  font-style: italic;
+}
+
+.term-emergency-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 4px 28px;
+}
+
+.term-emergency-paused {
+  font-size: var(--ss-fs-xs);
+  color: var(--ds-text-muted);
+}
+
+.term-emergency-btn {
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--ds-decision-block);
+  border-radius: var(--ss-radius-xs);
+  background: transparent;
+  color: var(--ds-text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.term-emergency-btn:hover:not(:disabled) {
+  background: var(--ds-fill-3);
+}
+
+.term-emergency-btn:focus-visible {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 2px;
+}
+
+.term-emergency-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.term-emergency-pinned {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px;
+}
+
+.term-emergency-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--ds-decision-block);
+  border-radius: var(--ss-radius-xs);
+  background: var(--ds-fill-3);
+  color: var(--ds-text-primary);
+}
+
+.term-emergency-prompt-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.term-emergency-prompt-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.term-emergency-prompt-text {
+  margin: 0;
+  max-height: 7em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--ss-font-code);
+  font-size: 12px;
+}
+
+.term-emergency-prompt-hint,
+.term-emergency-prompt-notice,
+.term-emergency-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-text-primary);
+}
+
+.term-emergency-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.term-emergency-error {
+  margin: 6px;
+}

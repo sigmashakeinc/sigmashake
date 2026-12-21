@@ -1,0 +1,165 @@
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeSync,
+} from "node:fs";
+import { cpus, tmpdir } from "node:os";
+import { join } from "node:path";
+
+export interface GateOptions {
+  name: string;
+  slots: number;
+  command: string[];
+}
+
+export function parseArgs(
+  argv: string[],
+  env: Record<string, string | undefined>,
+  cpuCount: number,
+): GateOptions {
+  let name = "build";
+  let slots = Number.parseInt(env.MONO_GATE_SLOTS ?? "", 10);
+  if (!Number.isFinite(slots) || slots < 1) {
+    slots = Math.max(1, Math.floor(cpuCount / 8));
+  }
+  const sep = argv.indexOf("--");
+  const head = sep === -1 ? argv : argv.slice(0, sep);
+  const command = sep === -1 ? [] : argv.slice(sep + 1);
+  for (let i = 0; i < head.length; i++) {
+    const arg = head[i];
+    if (arg === "--name" && head[i + 1]) {
+      name = head[++i]!;
+    } else if (arg === "--slots" && head[i + 1]) {
+      const n = Number.parseInt(head[++i]!, 10);
+      if (!Number.isFinite(n) || n < 1) throw new Error("--slots needs a number >= 1");
+      slots = n;
+    } else {
+      throw new Error(`unknown option: ${arg}`);
+    }
+  }
+  if (!/^[A-Za-z0-9_-]+$/.test(name)) throw new Error("--name must be letters, digits, - or _");
+  if (command.length === 0) throw new Error("no command given after --");
+  return { name, slots, command };
+}
+
+export function gateDir(slug: string, name: string, base: string = tmpdir()): string {
+  return join(base, `${slug}-gate-${name}`);
+}
+
+function isAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code !== "ESRCH";
+  }
+}
+
+function isStale(file: string): boolean {
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8").trim();
+  } catch {
+    return false;
+  }
+  const pid = Number.parseInt(text, 10);
+  if (!Number.isFinite(pid) || pid < 1) {
+    try {
+      return Date.now() - statSync(file).mtimeMs > 5000;
+    } catch {
+      return false;
+    }
+  }
+  return !isAlive(pid);
+}
+
+export function tryAcquire(dir: string, slots: number): string | null {
+  mkdirSync(dir, { recursive: true });
+  for (let i = 0; i < slots; i++) {
+    const file = join(dir, `slot-${i}.lock`);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const fd = openSync(file, "wx");
+        writeSync(fd, String(process.pid));
+        closeSync(fd);
+        return file;
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+        if (attempt === 0 && isStale(file)) {
+          try {
+            unlinkSync(file);
+          } catch {
+          }
+          continue;
+        }
+        break;
+      }
+    }
+  }
+  return null;
+}
+
+export function release(file: string): void {
+  try {
+    unlinkSync(file);
+  } catch {
+  }
+}
+
+export async function acquire(
+  dir: string,
+  slots: number,
+  sleep: (ms: number) => Promise<void> = (ms) => Bun.sleep(ms),
+  maxWaitMs = Number.POSITIVE_INFINITY,
+): Promise<string> {
+  let delay = 50;
+  let waited = 0;
+  for (;;) {
+    const file = tryAcquire(dir, slots);
+    if (file) return file;
+    if (waited >= maxWaitMs) throw new Error("gate: timed out waiting for a slot");
+    await sleep(delay);
+    waited += delay;
+    delay = Math.min(delay * 2, 1000);
+  }
+}
+
+async function main(): Promise<number> {
+  let opts: GateOptions;
+  try {
+    opts = parseArgs(process.argv.slice(2), process.env, cpus().length);
+  } catch (err) {
+    console.error(`gate: ${(err as Error).message}`);
+    console.error("usage: bun scripts/gate.ts [--name <class>] [--slots N] -- <command...>");
+    return 2;
+  }
+  const dir = gateDir("{{.Repo.Slug}}", opts.name);
+  const lock = await acquire(dir, opts.slots);
+  let child: ReturnType<typeof Bun.spawn> | undefined;
+  const cleanup = (): void => release(lock);
+  process.on("exit", cleanup);
+  for (const sig of ["SIGINT", "SIGTERM"] as const) {
+    process.on(sig, () => {
+      child?.kill(sig);
+      cleanup();
+      process.exit(sig === "SIGINT" ? 130 : 143);
+    });
+  }
+  try {
+    child = Bun.spawn(opts.command, { stdio: ["inherit", "inherit", "inherit"] });
+    return await child.exited;
+  } catch (err) {
+    console.error(`gate: cannot run ${opts.command[0]}: ${(err as Error).message}`);
+    return 127;
+  } finally {
+    cleanup();
+  }
+}
+
+if (import.meta.main) {
+  process.exit(await main());
+}

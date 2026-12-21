@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-sigmashake-rules">
+    <comment>SigmaShake governance rules</comment>
+    <comment xml:lang="en">SigmaShake governance rules</comment>
+    <icon name="text-x-generic"/>
+    <generic-icon name="text-x-generic"/>
+    <glob pattern="*.rules"/>
+    <sub-class-of type="text/plain"/>
+  </mime-type>
+</mime-info>

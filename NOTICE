@@ -1,0 +1,13 @@
+SigmaShake
+Copyright 2024-2026 SigmaShake contributors
+
+This product includes software developed by the SigmaShake contributors.
+It is licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+Third-party asset
+
+The 3D model "SpaceX Starship Ship S25 & Booster 9" is used under the Creative Commons Attribution 4.0 International license (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Source: https://sketchfab.com/3d-models/spacex-starship-ship-s25-booster-9-f76be07d358f454b8396d4e8f1cc5329
+Modified: the mesh was rescaled and compressed. No triangles were removed.
+The author is credited in sigmashake-gov/src/client/assets/starship/CREDITS.md. The author does not endorse SigmaShake.
+Copies: sigmashake-gov/src/client/assets/starship/starship.glb and sigmashake-gov/go/internal/server/spa/assets/starship.glb

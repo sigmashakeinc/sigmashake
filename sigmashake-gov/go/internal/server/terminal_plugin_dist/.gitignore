@@ -1,0 +1,4 @@
+# Real plugin bundle staged by scripts/embed-terminal-plugin.sh.
+# The committed placeholder files (index.html, app.css, app.js) ensure
+# `go build` succeeds before the plugin bundle is built.
+# Real build artifacts are excluded from version control.

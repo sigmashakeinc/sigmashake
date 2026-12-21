@@ -1,0 +1,142 @@
+---
+name: mono
+description: "Plan, build, test, and land a change across the monorepo with project engineer agents. Use for any task larger than one small edit."
+user_invocable: true
+argument-hint: "<task>"
+---
+
+# /mono — the monorepo pipeline
+
+Use this skill for a task that touches more than one small file, or more than one project.
+
+You are the main loop. You keep your own context small. You send reading and writing to agents. You never write project code yourself.
+
+## Phase 0 — Set up
+
+1. Read `CLAUDE.md` and `STRUCTURE.md`.
+2. Read `shared/agent-config/team-registry.json`. Each product has a `<slug>-principal-engineer` agent.
+3. Make a worktree for the task: `wt switch -c <branch>`. Work only in that worktree.
+4. Run `agent-os context` and `messageboard digest --lines 12`. Note what other sessions edit now.
+5. Write the task in one sentence. This sentence is the user outcome.
+
+## Phase 1 — Scope
+
+Send one read-only explore agent. Give it the task and ask for:
+
+- The projects and paths that the task touches.
+- The existing code, tests, and scripts that the change must follow.
+- The risks that the agent can see.
+
+Rules for the explore agent:
+
+- It reads. It does not edit.
+- It uses `graphify query` and `agent-os context` before a broad read.
+- It returns a short report. It does not paste files.
+
+Discard the raw material. Keep only the report.
+
+## Phase 2 — One question and the FMEA
+
+Write one batched message for the user. It has two parts.
+
+### Part A — Questions
+
+Ask every open question in one list. Each question has a default answer. If the user does not answer, you use the default. Do not ask a question that you can answer from the code.
+
+### Part B — FMEA table
+
+List what can fail. Use this table.
+
+| Failure | Effect | Severity 1-5 | Likelihood 1-5 | Detection | Mitigation |
+| --- | --- | --- | --- | --- | --- |
+
+Rules for the table:
+
+- One row for each real failure. Do not add filler rows.
+- Put every row with severity 4 or 5 into the plan as a test or a guard.
+- Put data loss, security, and wrong-output rows first.
+
+If the user says to go, or the defaults are clear, continue. Do not ask again.
+
+## Phase 3 — Implement
+
+Send one `<slug>-principal-engineer` agent for each project slice.
+
+Rules for the dispatch:
+
+1. The write scopes are disjoint. Two agents never edit the same path.
+2. Each prompt has: the goal, the exact write scope, the files to read first, the tests to write, and the done criteria.
+3. Tests go in the same phase as the code. A slice without tests is not done.
+4. Each agent runs its own tests through the gate: `bun run gate:test bun run <slug>:test`.
+5. Each agent claims its paths with `messageboard claim <paths> -m "<what>"` and runs `messageboard done <id>` when it finishes.
+6. Each agent stages nothing and commits nothing. You land the work in Phase 5.
+7. Independent slices run at the same time.
+8. A slice that needs a path outside its scope stops and reports.
+
+When an agent returns, check three things:
+
+- The changed files are inside its write scope.
+- The tests ran, and the exit code is 0.
+- The report lists open questions.
+
+If a slice fails, send one fix round to the same agent with the exact failure. If it fails again, take the slice to a stronger agent.
+
+## Phase 4 — Test
+
+Run the full suite from the worktree root:
+
+```
+bun run gate:test bun run test:all
+```
+
+Then run the type checks:
+
+```
+bun run gate bun run typecheck:all
+```
+
+Rules:
+
+- Heavy commands go through `bun run gate` or `bun run gate:test`. Never run them raw.
+- A red result is a blocker. Read the first failure, not the last.
+- Do not weaken or skip a test to get green. Fix the cause.
+- If a test fails in code that you did not change, check the base first. Report it as a foreign failure. Do not hide it.
+
+## Phase 5 — Land
+
+1. Run `git status`. Read the list of changed files.
+2. Stage each file by explicit path: `git add <path> <path>`. Never stage the whole tree.
+3. Do not stage secrets, build output, or compiled binaries.
+4. Commit with a clear message. The first line says what changed. The body says why.
+5. Push the branch. Never bypass the pre-push hook. If a check fails, fix the cause and push again.
+6. Run `wt merge` or merge the branch the way this repo does.
+7. Remove the worktree with `wt remove <branch>`.
+
+## Phase 6 — Follow-up loop
+
+After the land, list every open item:
+
+- Open questions from the agents.
+- Foreign failures that you found.
+- Work that you moved out of scope.
+- Risks from the FMEA that have no test.
+
+For each item, do one of three things:
+
+1. Fix it now, with Phases 3 to 5 again.
+2. Write it as a follow-up with an owner and a next step.
+3. Close it with a reason.
+
+Repeat until no open item is left. Then report to the user:
+
+- What changed, in three lines or less.
+- The commands that you ran, with their exit codes.
+- The follow-ups that remain.
+
+## Limits
+
+- Do not ask the user a question outside Phase 2, unless a command fails or a path is missing.
+- Do not make a new project folder by hand. Use `ssg mono add <kind> <name>`.
+- Do not edit `.sigmashake/rules/` by hand. Use `ssg` to apply a rule.
+- Do not edit the skill mirrors. Edit `shared/agent-config/skills/` and run `bun run sync:agents`.
+- Keep your own context small. Ask agents to read. Ask them to return short reports.

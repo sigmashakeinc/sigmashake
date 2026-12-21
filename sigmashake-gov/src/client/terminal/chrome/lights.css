@@ -1,0 +1,157 @@
+.term-lights,
+.term-lights--reserved {
+  --term-dot: 10px;
+  --term-lamp-gap: 2px;
+  --term-letter-w: 7px;
+  --term-lights-gap: 4px;
+}
+
+.term-lights {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--term-lights-gap);
+  font-size: 10px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.term-lights--reserved {
+  min-width: calc(3 * (var(--term-dot) + var(--term-lamp-gap) + var(--term-letter-w)) + 2 * var(--term-lights-gap));
+}
+
+.term-lights--stale {
+  opacity: 0.55;
+}
+
+.term-lights-stale {
+  font-style: italic;
+  margin-left: 2px;
+}
+
+.term-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--term-lamp-gap);
+  color: var(--ds-text-muted);
+}
+
+.term-lamp-dot {
+  width: var(--term-dot);
+  height: var(--term-dot);
+  flex: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--ds-text-muted);
+  background: transparent;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.term-lamp[data-state="idle"] .term-lamp-dot {
+  opacity: 0.5;
+}
+
+.term-lamp[data-state="queued"] .term-lamp-dot {
+  border-color: var(--ds-decision-ask);
+  border-style: dashed;
+}
+
+.term-lamp[data-state="running"] .term-lamp-dot {
+  border-color: var(--ds-decision-allow);
+  background: var(--ds-decision-allow);
+}
+
+.term-lamp[data-state="done"] .term-lamp-dot {
+  border-color: var(--ds-decision-allow);
+}
+
+.term-lamp[data-state="failed"] .term-lamp-dot {
+  border-color: var(--ds-decision-block);
+}
+
+.term-lamp[data-state="running"],
+.term-lamp[data-state="failed"],
+.term-lamp[data-state="done"],
+.term-lamp[data-state="queued"] {
+  color: inherit;
+}
+
+.term-lamp-letter {
+  width: var(--term-letter-w);
+  font-weight: 600;
+  text-align: center;
+}
+
+.term-lamp-time {
+  min-width: 2.6ch;
+}
+
+.term-eng {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.term-eng-text {
+  min-width: 0;
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.term-eng-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+
+.term-eng[data-engine="needs-you"] .term-eng-dot {
+  background: var(--ds-decision-block);
+}
+
+.term-eng[data-engine="judging"] .term-eng-dot {
+  border: 2px solid color-mix(in oklab, currentColor 35%, transparent);
+  border-top-color: currentColor;
+  animation: term-eng-spin 0.9s linear infinite;
+}
+
+.term-eng[data-engine="answered"] .term-eng-dot {
+  background: var(--ds-decision-allow);
+}
+
+.term-brain-mark {
+  flex: none;
+  padding: 0 5px;
+  border-radius: var(--ss-radius-xs);
+  background: var(--ds-fill-3);
+  color: var(--ds-text-muted);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+@keyframes term-eng-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-eng[data-engine="judging"] .term-eng-dot {
+    animation: none;
+  }
+}

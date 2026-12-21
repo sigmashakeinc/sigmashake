@@ -1,0 +1,56 @@
+.ss-brand-logo {
+	display: block;
+	flex: none;
+	object-fit: contain;
+}
+
+.ss-topbar-logo {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	border-radius: var(--ss-radius-sm);
+}
+.ss-topbar-logo:focus-visible {
+	outline: 2px solid var(--ss-focus-ring);
+	outline-offset: 2px;
+}
+
+.ss-brain-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--ss-text-sidebar);
+	font-size: var(--ss-fs-sm);
+	white-space: nowrap;
+}
+.ss-brain-spinner {
+	width: 12px;
+	height: 12px;
+	flex: none;
+	border: 2px solid var(--ss-text-sidebar-muted);
+	border-top-color: var(--ss-text-sidebar);
+	border-radius: 50%;
+	animation: ss-brain-spin 0.9s linear infinite;
+}
+@keyframes ss-brain-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ss-brain-spinner {
+		animation: none;
+	}
+}
+
+@media (max-width: 900px) {
+	.ss-brain-chip {
+		min-width: 0;
+	}
+	.ss-brain-chip-text {
+		min-width: 0;
+		max-width: min(180px, 30vw);
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}

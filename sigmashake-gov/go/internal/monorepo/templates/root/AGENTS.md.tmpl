@@ -1,0 +1,15 @@
+# {{.Repo.Name}} — Codex Guide
+
+This file is the guide for Codex and other agents that read `AGENTS.md`.
+
+Follow the rules in `CLAUDE.md`. They apply to every agent. In short:
+
+- Stage files by explicit path. Never run `git add -A` or `git add .`.
+- Run heavy builds and tests through `bun run gate` or `bun run gate:test`.
+- Use one worktree for each task: `wt switch -c <branch>`.
+- Claim paths with `messageboard claim` before you edit. Run `messageboard done` after.
+- Governance rules live in `.sigmashake/rules/` and run through `ssg`.
+
+Skills live in `.agents/skills/`. They are copies of `shared/agent-config/skills/`. Run `bun run sync:agents` to refresh them.
+
+The project map is in `STRUCTURE.md`. The team registry is in `shared/agent-config/team-registry.json`.

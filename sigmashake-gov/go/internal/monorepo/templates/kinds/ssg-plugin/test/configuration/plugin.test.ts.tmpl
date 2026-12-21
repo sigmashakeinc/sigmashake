@@ -1,0 +1,68 @@
+import {afterEach, expect, test} from 'bun:test';
+import {existsSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {loadPage, resetPage} from '../support/page.ts';
+
+const PROJECT = join(import.meta.dir, '..', '..');
+const read = (rel: string): string => readFileSync(join(PROJECT, rel), 'utf8');
+
+interface Manifest {
+  id: string;
+  version: string;
+  name: string;
+  entry: string;
+  nav: {label: string; path: string}[];
+}
+
+const manifest = Bun.TOML.parse(read('plugin.toml')) as unknown as Manifest;
+
+afterEach(resetPage);
+
+test('plugin.toml has the id of the project and a semver version', () => {
+  expect(manifest.id).toBe('{{.Project.Slug}}');
+  expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(manifest.name.length).toBeGreaterThan(0);
+});
+
+test('every sidebar path starts with /plugins/<id>/', () => {
+  expect(manifest.nav.length).toBeGreaterThan(0);
+  for (const entry of manifest.nav) {
+    expect(entry.path.startsWith('/plugins/{{.Project.Slug}}/')).toBe(true);
+  }
+});
+
+test('the entry page exists and loads files that exist', () => {
+  expect(existsSync(join(PROJECT, 'src', manifest.entry))).toBe(true);
+  const html = read(`src/${manifest.entry}`);
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const target = match[1] ?? '';
+    if (!/^(https?:|#|\/)/.test(target)) {
+      expect(existsSync(join(PROJECT, 'src', target))).toBe(true);
+    }
+  }
+});
+
+test('every element id that the script reads exists in the page', async () => {
+  const html = read(`src/${manifest.entry}`);
+  const config = {origin: 'http://127.0.0.1:7777', token: 'tkn-for-tests'};
+  const page = await loadPage(config, () => Promise.resolve({json: () => Promise.resolve({})}));
+  const ids = [...page.nodes.keys()];
+  expect(ids.length).toBeGreaterThan(0);
+  for (const id of ids) {
+    expect(html).toContain(`id="${id}"`);
+  }
+});
+
+test('package.json has the four scripts that the root scripts call', () => {
+  const scripts = JSON.parse(read('package.json')).scripts as Record<string, string>;
+  for (const name of ['test', 'build', 'dev', 'typecheck']) {
+    expect(scripts[name]).toBeString();
+  }
+  expect(scripts.build).toContain('ssg plugins build');
+});
+
+test('biome.json turns the linter and the formatter on', () => {
+  const biome = JSON.parse(read('biome.json'));
+  expect(biome.linter.enabled).toBe(true);
+  expect(biome.formatter.enabled).toBe(true);
+});

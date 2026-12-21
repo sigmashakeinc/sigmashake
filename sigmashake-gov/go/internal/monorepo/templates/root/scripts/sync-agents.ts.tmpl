@@ -1,0 +1,45 @@
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
+
+export const CANONICAL = join("shared", "agent-config", "skills");
+export const MIRRORS = [join(".claude", "skills"), join(".agents", "skills")];
+
+function skillDirs(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+}
+
+export interface SyncResult {
+  copied: string[];
+  removed: string[];
+}
+
+export function syncAgents(root: string): SyncResult {
+  const names = skillDirs(join(root, CANONICAL));
+  const result: SyncResult = { copied: [], removed: [] };
+  for (const mirror of MIRRORS) {
+    const mirrorDir = join(root, mirror);
+    mkdirSync(mirrorDir, { recursive: true });
+    for (const name of names) {
+      const target = join(mirrorDir, name);
+      rmSync(target, { recursive: true, force: true });
+      cpSync(join(root, CANONICAL, name), target, { recursive: true, dereference: true });
+      result.copied.push(join(mirror, name));
+    }
+    for (const stale of skillDirs(mirrorDir)) {
+      if (!names.includes(stale)) {
+        rmSync(join(mirrorDir, stale), { recursive: true, force: true });
+        result.removed.push(join(mirror, stale));
+      }
+    }
+  }
+  return result;
+}
+
+if (import.meta.main) {
+  const r = syncAgents(process.cwd());
+  console.log(`sync-agents: ${r.copied.length} copied, ${r.removed.length} removed`);
+}

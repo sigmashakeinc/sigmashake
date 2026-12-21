@@ -1,0 +1,66 @@
+# {{.Project.Name}}
+
+{{.Project.Title}}: a Bun HTTP service that listens on 127.0.0.1.
+It is one project of the {{.Repo.Name}} monorepo. Read the root `CLAUDE.md` for the repo rules.
+
+## Layout
+
+- `src/index.ts` starts the server. It calls `portFromEnv` and `Bun.serve`.
+- `src/server.ts` holds `handle(req)`. It maps a request to a `Response`. It has no side effects.
+  It also holds `portFromEnv(env)`. This function reads `{{.Project.EnvPrefix}}_PORT` from `env`.
+- `test/server.test.ts` tests the routes. `test/tools.test.ts` tests the CLI and the MCP server.
+- `tools/{{.Project.Slug}}-cli.ts` is the read-only CLI for agents.
+- `tools/{{.Project.Slug}}-mcp.ts` is the read-only MCP server for agents.
+- `.claude/agents/{{.Project.Slug}}-principal-engineer.md` is the agent that owns this folder.
+- `package.json` has the scripts `dev`, `build`, `test`, and `typecheck`. It also has `format`, `lint`, and `coverage`.
+- `tsconfig.json` extends the root `tsconfig.json`. `biome.json` sets the format and lint rules.
+- `test/<kind>/` holds the tests by kind: `api`, `integration`, `e2e`, `regression`, `chaos`, `configuration`, `sast`, `dependencies`.
+- `docs/`, `RUNBOOK.md`, `.security.toml`, `sbom.spdx.json`, and `openapi.yaml` are the certification documents.
+
+## Commands
+
+Run these from the repo root. Run the test through the gate on a shared box.
+
+- `bun run {{.Project.Slug}}:dev` runs the service with file watching.
+- `bun run {{.Project.Slug}}:test` runs the tests.
+- `bun run {{.Project.Slug}}:typecheck` runs the type check.
+- `bun run {{.Project.Slug}}:build` builds `dist/`.
+- `bun run gate:test bun run {{.Project.Slug}}:test` runs the tests through the gate.
+
+## HTTP API
+
+The service answers JSON. It has one route now.
+
+- `GET /healthz` returns `{"ok":true,"service":"{{.Project.Slug}}"}` with status 200.
+- Any other path returns the text `not found` with status 404.
+
+Check it with `curl http://127.0.0.1:{{.Project.Port}}/healthz`.
+Set the port with `{{.Project.EnvPrefix}}_PORT`. The default is {{.Project.Port}}.
+
+## Agent tools
+
+An agent reads this project with the CLI or with the MCP server. Both are read-only.
+
+- CLI: `bun {{.Project.Slug}}/tools/{{.Project.Slug}}-cli.ts info --json` prints the slug, the kind, the scripts, and the docs.
+  The commands are `info`, `scripts`, `doc`, and `help`.
+- MCP: `claude mcp add {{.Project.Slug}} -- bun {{.Project.Slug}}/tools/{{.Project.Slug}}-mcp.ts` registers the server.
+  The tools are `project_info`, `list_scripts`, and `read_doc`.
+  `read_doc` accepts only `CLAUDE.md` and `README.md`.
+
+## Checks and certification
+
+- `bun run verify {{.Project.Slug}}` runs format, lint, typecheck, tests with coverage, the chaos tests, the dependency audit, and the build.
+  It writes one `.last-*-result` file for each check. Git ignores these files. Run it at least once each week, because a result goes stale after 7 days.
+- `ssg mono check {{.Project.Slug}}` scores the project as an AI-native project and as a certified project. The target is native and gold.
+- The coverage floor is 90 percent for lines and functions.
+- Two results stay unknown on purpose: the last deploy (nothing is deployed yet) and the sync with `origin/main` (a new repo has no remote).
+- The first verify run sets `last_review` in `.security.toml`. A later run changes that line and `sbom.spdx.json` only when the dependencies changed or the date is old. Commit these two files after such a run, because a dirty tree lowers the source score.
+- Do not edit a `.last-*-result` file by hand. A hand-written result is false evidence.
+
+## Rules for agents
+
+- Keep `handle` in `src/server.ts` free of side effects. Put startup code in `src/index.ts`.
+- Add a test in `test/` for each new route. Add the route to the HTTP API section above.
+- Add no runtime npm dependency without a reason.
+- Edit only files in this folder. Do not touch other projects.
+- Run `bun run {{.Project.Slug}}:typecheck` and the tests before you report done.

@@ -1,0 +1,266 @@
+{
+  "_comment": "Canonical hand-maintained corpus. No generator writes this file. expected = result of the real Zig libssg_eval engine. To add a case after a regex.zig change, edit this file by hand and update count. See PARITY-NOTES.md.",
+  "count": 52,
+  "cases": [
+    {
+      "pattern": "chmod\\s+(-R\\s+)?(777|666|a\\+w|o\\+w)\\s+/",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "chmod\\s+(-R\\s+)?(777|666|a\\+w|o\\+w)\\s+/",
+      "haystack": "gcloud auth list",
+      "expected": false
+    },
+    {
+      "pattern": "chmod\\s+(-R\\s+)?(777|666|a\\+w|o\\+w)\\s+/",
+      "haystack": "git status",
+      "expected": false
+    },
+    {
+      "pattern": "chmod\\s+(-R\\s+)?(777|666|a\\+w|o\\+w)\\s+/",
+      "haystack": "ls -la",
+      "expected": false
+    },
+    {
+      "pattern": "chmod\\s+(-R\\s+)?(777|666|a\\+w|o\\+w)\\s+/",
+      "haystack": "sqlite3 ~/.sigmashake/rules.db",
+      "expected": false
+    },
+    {
+      "pattern": "chmod\\s+(-R\\s+)?(777|666|a\\+w|o\\+w)\\s+/",
+      "haystack": "chmod 777 /etc",
+      "expected": true
+    },
+    {
+      "pattern": "chmod\\s+(-R\\s+)?(777|666|a\\+w|o\\+w)\\s+/",
+      "haystack": "chmod -R 666 /var",
+      "expected": true
+    },
+    {
+      "pattern": "chmod\\s+(-R\\s+)?(777|666|a\\+w|o\\+w)\\s+/",
+      "haystack": "chmod a+w /tmp",
+      "expected": true
+    },
+    {
+      "pattern": "rm\\s+(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-rf|-fr)\\s+(--no-preserve-root\\s+)?/(\\s|$|\\*)",
+      "haystack": "gcloud --version",
+      "expected": false
+    },
+    {
+      "pattern": "rm\\s+(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-rf|-fr)\\s+(--no-preserve-root\\s+)?/(\\s|$|\\*)",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "rm\\s+(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-rf|-fr)\\s+(--no-preserve-root\\s+)?/(\\s|$|\\*)",
+      "haystack": "rm /tmp/x",
+      "expected": false
+    },
+    {
+      "pattern": "rm\\s+(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-rf|-fr)\\s+(--no-preserve-root\\s+)?/(\\s|$|\\*)",
+      "haystack": "rm -rf /",
+      "expected": true
+    },
+    {
+      "pattern": "rm\\s+(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-rf|-fr)\\s+(--no-preserve-root\\s+)?/(\\s|$|\\*)",
+      "haystack": "rm -rf /*",
+      "expected": true
+    },
+    {
+      "pattern": "rm\\s+(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-rf|-fr)\\s+(--no-preserve-root\\s+)?/(\\s|$|\\*)",
+      "haystack": "rm -rf --no-preserve-root /",
+      "expected": true
+    },
+    {
+      "pattern": "curl\\s+([^|]+\\s+)?\\|\\s*(sh|bash)",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "curl\\s+([^|]+\\s+)?\\|\\s*(sh|bash)",
+      "haystack": "gcloud auth list",
+      "expected": false
+    },
+    {
+      "pattern": "curl\\s+([^|]+\\s+)?\\|\\s*(sh|bash)",
+      "haystack": "curl https://x | bash",
+      "expected": true
+    },
+    {
+      "pattern": "curl\\s+([^|]+\\s+)?\\|\\s*(sh|bash)",
+      "haystack": "curl -fsSL https://x | sh",
+      "expected": true
+    },
+    {
+      "pattern": "a(b\\s+)?c",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "a(b\\s+)?c",
+      "haystack": "ac",
+      "expected": true
+    },
+    {
+      "pattern": "a(b\\s+)?c",
+      "haystack": "abx c",
+      "expected": false
+    },
+    {
+      "pattern": "(b\\s+)?c",
+      "haystack": "echo hello",
+      "expected": true
+    },
+    {
+      "pattern": "(b\\s+)?c",
+      "haystack": "cool",
+      "expected": true
+    },
+    {
+      "pattern": "x(y+)?z",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "x(y+)?z",
+      "haystack": "xyz",
+      "expected": true
+    },
+    {
+      "pattern": "x(y+)?z",
+      "haystack": "xyyz",
+      "expected": true
+    },
+    {
+      "pattern": "x(y+)?z",
+      "haystack": "xz",
+      "expected": true
+    },
+    {
+      "pattern": "x(y\\+)?z",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "x(y\\+)?z",
+      "haystack": "xy+z",
+      "expected": true
+    },
+    {
+      "pattern": "x(y\\+)?z",
+      "haystack": "xz",
+      "expected": true
+    },
+    {
+      "pattern": "x(y)+z",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "x(y)+z",
+      "haystack": "xyz",
+      "expected": true
+    },
+    {
+      "pattern": "x(y)+z",
+      "haystack": "xyyyz",
+      "expected": true
+    },
+    {
+      "pattern": "a(b{2,5})?c",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "a(b{2,5})?c",
+      "haystack": "ac",
+      "expected": true
+    },
+    {
+      "pattern": "a(b{2,5})?c",
+      "haystack": "abbc",
+      "expected": true
+    },
+    {
+      "pattern": "a(b{2,5})?c",
+      "haystack": "abbbbbc",
+      "expected": true
+    },
+    {
+      "pattern": "^chmod\\b",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "^chmod\\b",
+      "haystack": "chmod 777 /tmp",
+      "expected": true
+    },
+    {
+      "pattern": "echo\\s+(-n\\s+)?hello$",
+      "haystack": "echo hello",
+      "expected": true
+    },
+    {
+      "pattern": "echo\\s+(-n\\s+)?hello$",
+      "haystack": "echo -n hello",
+      "expected": true
+    },
+    {
+      "pattern": "echo\\s+(-n\\s+)?hello$",
+      "haystack": "gcloud auth list",
+      "expected": false
+    },
+    {
+      "pattern": "[a-z]+\\s+(-[a-z]+\\s+)?[0-9]+",
+      "haystack": "echo 1",
+      "expected": true
+    },
+    {
+      "pattern": "[a-z]+\\s+(-[a-z]+\\s+)?[0-9]+",
+      "haystack": "echo -n 1",
+      "expected": true
+    },
+    {
+      "pattern": "[a-z]+\\s+(-[a-z]+\\s+)?[0-9]+",
+      "haystack": "echo abc",
+      "expected": false
+    },
+    {
+      "pattern": "gcloud auth list",
+      "haystack": "gcloud auth list",
+      "expected": true
+    },
+    {
+      "pattern": "gcloud auth list",
+      "haystack": "echo hello",
+      "expected": false
+    },
+    {
+      "pattern": "/etc/passwd",
+      "haystack": "cat /etc/passwd",
+      "expected": true
+    },
+    {
+      "pattern": "/etc/passwd",
+      "haystack": "gcloud auth list",
+      "expected": false
+    },
+    {
+      "pattern": "(echo|cat|ls)",
+      "haystack": "echo hello",
+      "expected": true
+    },
+    {
+      "pattern": "(echo|cat|ls)",
+      "haystack": "rm -rf /",
+      "expected": false
+    },
+    {
+      "pattern": "(echo|cat|ls)",
+      "haystack": "gcloud auth list",
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+	"cwd": "/Users/user/tmp/work/proj-1",
+	"files": [
+		{
+			"path": ".sigmashake/config.toml",
+			"kind": "create",
+			"summary": "SSG config file.",
+			"detail": "Top-level config for the dashboard port, eval timeout, and per-agent toggles. Safe to edit by hand.",
+			"revert": "delete .sigmashake/config.toml",
+			"contentSample": "[project]\nname = \"my-project\"\n\n[api]\nurl = \"\"\n\n[dashboard]\nport = 5599\nbind = \"127.0.0.1\"\n\n[eval]\nask_timeout_ms = 60000\nverbose = false\n\n[hook]\nask_fallback = \"deny\"\n\n[guardrails]\nlevel = \"balanced\"\n\n[agents]\nclaude = false\n\n[terminal]\n"
+		},
+		{
+			"path": ".sigmashake/rules/self-preservation.rules",
+			"kind": "create",
+			"summary": "Self-protection — stops AI agents from uninstalling SigmaShake.",
+			"detail": "Denies agent commands that remove the ssg CLI, wipe ~/.sigmashake, or uninstall the SigmaShake Desktop app. Stays on even with zero other rules — you (a human) can still uninstall from a terminal. Toggle it from the dashboard shield button, the wizard, or pass --no-self-protection.",
+			"revert": "delete .sigmashake/rules/self-preservation.rules",
+			"contentSample": "rule ssg_self_preservation_cli {\n  enabled true\n  priority 96\n  severity error\n  CATEGORY destructive-ops\n  TAGS self-preservation, attack.t1562, attack.ta0005\n  DENY execution\n  IF command CONTAINS \"ssg uninstall\"\n  OR command REGEX \"(npm|pnpm|yarn|bun|brew) +(uninstall|remove|rm|unlink) +.*sigmashake\"\n  OR command REGEX \"(npm|pnpm|yarn|bun) +(uninstall|remove|rm|un) +.*@sigmashake/ssg\"\n  MESSAGE \"BLOCKED: removing the SigmaShake (ssg) CLI disables governance on this machine. Self-protection is ON. A human can uninstall from a real terminal; to let the agent do it, turn self-protection off (dashboard shield button) or run 'ssg rule disable ssg_self_preservation_cli'.\"\n}\n\nrule ssg_self_preservation_state {\n  enabled true\n  priority 96\n  severity error\n  CATEGORY destructive-ops\n  TAGS self-preservation, attack.t1485, attack.ta0040\n  DENY execution\n  IF command REGEX \"(^|[^a-zA-Z])([rR][mM]|[uU][nN][lL][iI][nN][kK]|[rR][mM][dD][iI][rR]|[dD][eE][lL]|[eE][rR][aA][sS][eE]|[rR][eE][mM][oO][vV][eE]-[iI][tT][eE][mM]) +.*[.][sS][iI][gG][mM][aA][sS][hH][aA][kK][eE]\"\n  OR command REGEX \"(^|[^a-zA-Z])([rR][mM]|[uU][nN][lL][iI][nN][kK]|[rR][mM][dD][iI][rR]|[dD][eE][lL]|[eE][rR][aA][sS][eE]|[rR][eE][mM][oO][vV][eE]-[iI][tT][eE][mM]) +.*([^a-zA-Z0-9_. -][sS][sS][gG]|[sS][sS][gG][.][eE][xX][eE])([^a-zA-Z0-9_./-]|$)\"\n  MESSAGE \"BLOCKED: deleting the ssg binary or the ~/.sigmashake state dir disables governance and destroys license/keys/audit. Self-protection is ON. Turn it off from the dashboard shield button if this is intentional.\"\n}\n\nrule ssg_self_preservation_desktop {\n  enabled true\n  priority 96\n  severity error\n  CATEGORY destructive-ops\n  TAGS self-preservation, attack.t1562\n  DENY execution\n  IF command REGEX \"(brew +(uninstall|remove)|apt(-get)? +(remove|purge)|dpkg +-r|flatpak +uninstall) +.*sigmashake\"\n  OR command REGEX \"(^|[^a-zA-Z])([rR][mM]|[uU][nN][lL][iI][nN][kK]|[dD][eE][lL]|[eE][rR][aA][sS][eE]|[rR][eE][mM][oO][vV][eE]-[iI][tT][eE][mM]) +.*[sS]igma[sS]hake.*[.]([aA]pp|AppImage|[eE][xX][eE])\"\n  MESSAGE \"BLOCKED: removing the SigmaShake Desktop app takes the governance UI and supervisor offline. Self-protection is ON. Turn it off from the dashboard shield button if this is intentional.\"\n}\n"
+		},
+		{
+			"path": ".sigmashake/presets/minimal.rules",
+			"kind": "create",
+			"summary": "Preset: bare-minimum guardrails.",
+			"detail": "A near-empty starter ruleset. Useful if you want full manual control. Presets are not active by default.",
+			"revert": "delete .sigmashake/presets/minimal.rules",
+			"contentSample": "rule no-destructive-ops {\n  enabled true\n  priority 100\n  severity error\n  DENY execution\n  IF command CONTAINS \"rm -rf\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  MESSAGE \"Destructive command blocked.\"\n}\n"
+		},
+		{
+			"path": ".sigmashake/presets/strict.rules",
+			"kind": "create",
+			"summary": "Preset: stricter rules with deploy approval.",
+			"detail": "Adds approval gates for deployment commands and blocks drop-table SQL. Activate later with `ssg setup` if you want the extra checks.",
+			"revert": "delete .sigmashake/presets/strict.rules",
+			"contentSample": "rule no-destructive-ops {\n  enabled true\n  priority 100\n  severity error\n  DENY execution\n  IF command CONTAINS \"rm -rf\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  AND command NOT REGEX \"^rm -rf (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/? (?:\\./)?(?:node_modules|dist|build|\\.cache|coverage|target|out|\\.next|__pycache__)/?$\"\n  OR command CONTAINS \"git push --force\"\n  OR command CONTAINS \"drop table\"\n  MESSAGE \"Destructive command blocked.\"\n}\n\nrule no-secrets {\n  enabled true\n  priority 95\n  severity error\n  DENY read\n  IF path CONTAINS \".env\"\n  OR path CONTAINS \"credentials\"\n  MESSAGE \"Secret file access blocked.\"\n}\n\nrule require-approval-deploy {\n  enabled true\n  priority 90\n  severity error\n  CATEGORY supply-chain\n  TAGS attack.ta0042\n  ASK execution\n  IF command CONTAINS \"deploy\"\n  MESSAGE \"Deployment detected.\"\n  PROMPT \"Allow deployment?\"\n}\n"
+		},
+		{
+			"path": ".gitignore",
+			"kind": "modify",
+			"summary": "Add one line so auto-generated rules stay out of commits.",
+			"detail": "Appends `.sigmashake/rules/autopilot.rules` to .gitignore. Idempotent — re-running `ssg init` will not duplicate it. Remove the line if you want auto-generated rules in version control.",
+			"revert": "edit .gitignore and delete the .sigmashake/rules/autopilot.rules line"
+		},
+		{
+			"path": "CLAUDE.md",
+			"kind": "create",
+			"summary": "Agent starter pack: system-prompt.",
+			"detail": "Added only when the file is missing. An existing file is never changed, also not with --force. Skip it with --no-agentkit.",
+			"revert": "delete CLAUDE.md"
+		},
+		{
+			"path": ".claude/skills/mono/SKILL.md",
+			"kind": "create",
+			"summary": "Agent starter pack: skill:mono.",
+			"detail": "Added only when the file is missing. An existing file is never changed, also not with --force. Skip it with --no-agentkit.",
+			"revert": "delete .claude/skills/mono/SKILL.md"
+		},
+		{
+			"path": "/Users/user/.claude/projects/-Users-user-tmp-work-proj-1/memory/MEMORY.md",
+			"kind": "create",
+			"summary": "Agent starter pack: memory.",
+			"detail": "Added only when the file is missing. An existing file is never changed, also not with --force. Skip it with --no-agentkit.",
+			"revert": "delete ~/.claude/projects/-Users-user-tmp-work-proj-1/memory/MEMORY.md"
+		}
+	],
+	"adapters": [
+		{
+			"name": "claude-code",
+			"summary": "Detected — wire SSG into Claude Code.",
+			"touches": ["claude-code settings/permissions file (see docs)"],
+			"revert": "ssg init --client=claude-code --uninstall",
+			"touchedPaths": [
+				{
+					"path": "/Users/user/.claude/settings.json",
+					"kind": "modify",
+					"existed": true
+				}
+			]
+		},
+		{
+			"name": "codex",
+			"summary": "Detected — wire SSG into ChatGPT (Codex).",
+			"touches": ["codex settings/permissions file (see docs)"],
+			"revert": "ssg init --client=codex --uninstall",
+			"touchedPaths": [
+				{
+					"path": "/Users/user/.codex/config.toml",
+					"kind": "modify",
+					"existed": true
+				},
+				{
+					"path": "/Users/user/tmp/work/proj-1/.codex/mcp.json",
+					"kind": "create",
+					"existed": false
+				}
+			]
+		},
+		{
+			"name": "codex-desktop",
+			"summary": "Detected — wire SSG into ChatGPT (Codex).",
+			"touches": ["codex-desktop settings/permissions file (see docs)"],
+			"revert": "ssg init --client=codex-desktop --uninstall",
+			"touchedPaths": [
+				{
+					"path": "/Users/user/.codex/config.toml",
+					"kind": "modify",
+					"existed": true
+				},
+				{
+					"path": "/Users/user/tmp/work/proj-1/.codex/mcp.json",
+					"kind": "create",
+					"existed": false
+				}
+			]
+		},
+		{
+			"name": "cursor",
+			"summary": "Detected — wire SSG into Cursor.",
+			"touches": ["cursor settings/permissions file (see docs)"],
+			"revert": "ssg init --client=cursor --uninstall"
+		},
+		{
+			"name": "grok",
+			"summary": "Detected — wire SSG into Grok Build.",
+			"touches": ["grok settings/permissions file (see docs)"],
+			"revert": "ssg init --client=grok --uninstall",
+			"touchedPaths": [
+				{
+					"path": "/Users/user/tmp/work/proj-1/.grok/hooks/ssg-governance.json",
+					"kind": "create",
+					"existed": false
+				},
+				{
+					"path": "/Users/user/tmp/work/proj-1/.grok/config.toml",
+					"kind": "create",
+					"existed": false
+				},
+				{
+					"path": "/Users/user/.grok/hooks/ssg-governance.json",
+					"kind": "modify",
+					"existed": true
+				},
+				{
+					"path": "/Users/user/.grok/config.toml",
+					"kind": "modify",
+					"existed": true
+				}
+			]
+		},
+		{
+			"name": "grok-bot",
+			"summary": "Detected — wire SSG into Grok Bot.",
+			"touches": ["grok-bot settings/permissions file (see docs)"],
+			"revert": "ssg init --client=grok-bot --uninstall",
+			"touchedPaths": [
+				{
+					"path": "/Users/user/tmp/work/proj-1/.cursor/hooks.json",
+					"kind": "create",
+					"existed": false
+				},
+				{
+					"path": "/Users/user/tmp/work/proj-1/.cursor/mcp.json",
+					"kind": "create",
+					"existed": false
+				},
+				{
+					"path": "/Users/user/tmp/work/proj-1/.cursor/rules/ssg-grok-bot.mdc",
+					"kind": "create",
+					"existed": false
+				},
+				{
+					"path": "/Users/user/tmp/work/proj-1/AGENTS.md",
+					"kind": "create",
+					"existed": false
+				},
+				{
+					"path": "/Users/user/.cursor/mcp.json",
+					"kind": "modify",
+					"existed": true
+				}
+			]
+		},
+		{
+			"name": "opencode",
+			"summary": "Detected — wire SSG into OpenCode.",
+			"touches": ["opencode settings/permissions file (see docs)"],
+			"revert": "ssg init --client=opencode --uninstall",
+			"touchedPaths": [
+				{
+					"path": "/Users/user/.config/opencode/opencode.jsonc",
+					"kind": "modify",
+					"existed": true
+				},
+				{
+					"path": "/Users/user/.config/opencode/plugins/ssg-governance.js",
+					"kind": "modify",
+					"existed": true
+				},
+				{
+					"path": "/Users/user/.config/opencode/plugin/ssg-governance.js",
+					"kind": "modify",
+					"existed": true
+				},
+				{
+					"path": "/Users/user/tmp/work/proj-1/AGENTS.md",
+					"kind": "create",
+					"existed": false
+				}
+			]
+		}
+	],
+	"smartDetection": {
+		"enabled": false,
+		"rulesets": [],
+		"summary": "Disabled (--no-smart was passed)."
+	},
+	"autostart": {
+		"enabled": false,
+		"platform": "darwin",
+		"revert": "ssg autostart disable  (or remove ~/Library/LaunchAgents/com.sigmashake.daemon.plist)"
+	},
+	"docs": [
+		{
+			"label": "Getting started",
+			"url": "https://docs.sigmashake.com/getting-started"
+		},
+		{
+			"label": "Rule syntax",
+			"url": "https://docs.sigmashake.com/rule-syntax"
+		},
+		{
+			"label": "Uninstall",
+			"url": "https://docs.sigmashake.com/uninstall"
+		}
+	],
+	"devkit": {
+		"tools": [
+			{
+				"id": "node",
+				"name": "Node.js",
+				"action": "none",
+				"detail": "26.8.1 /opt/homebrew/bin/node"
+			},
+			{
+				"id": "bun",
+				"name": "Bun",
+				"action": "none",
+				"detail": "1.4.0 /opt/homebrew/bin/bun"
+			},
+			{
+				"id": "gh",
+				"name": "GitHub CLI",
+				"action": "none",
+				"detail": "2.98.0 /opt/homebrew/bin/gh"
+			},
+			{
+				"id": "wrangler",
+				"name": "Wrangler",
+				"action": "install"
+			},
+			{
+				"id": "playwright",
+				"name": "Playwright",
+				"action": "install"
+			},
+			{
+				"id": "chromium",
+				"name": "Playwright Chromium",
+				"action": "install"
+			},
+			{
+				"id": "playwright-mcp",
+				"name": "Playwright MCP server",
+				"action": "none",
+				"detail": "0.0.83 /opt/homebrew/bin/npx"
+			},
+			{
+				"id": "claude-plugin",
+				"name": "Claude Code plugin sigmashake-devkit",
+				"action": "install"
+			},
+			{
+				"id": "claude-chrome",
+				"name": "Claude in Chrome",
+				"action": "guide"
+			},
+			{
+				"id": "stk",
+				"name": "stk",
+				"action": "install"
+			},
+			{
+				"id": "headroom",
+				"name": "headroom",
+				"action": "install"
+			},
+			{
+				"id": "wt",
+				"name": "wt",
+				"action": "install"
+			}
+		]
+	},
+	"rollbackCommand": "delete the .sigmashake/ directory, then run `ssg autostart disable`"
+}

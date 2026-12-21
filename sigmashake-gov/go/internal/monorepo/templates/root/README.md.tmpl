@@ -1,0 +1,33 @@
+# {{.Repo.Name}}
+
+A monorepo with agent governance, gated builds, and a multi-agent workflow.
+
+## Get started
+
+1. Install the tools: `ssg mono doctor --install`
+2. Add a project: `ssg mono add bun-service api`
+3. Install packages: `bun install`
+4. Run all tests: `bun run test:all`
+5. Open your AI client in this folder and run `/mono` to plan and ship work.
+
+## Layout
+
+- `<slug>/` holds one project each. See `STRUCTURE.md`.
+- `scripts/` holds the root tooling: `run-all.ts`, `gate.ts`, `sync-agents.ts`.
+- `.sigmashake/rules/` holds the governance rules that `ssg` enforces.
+- `shared/agent-config/` holds the team registry and the canonical skills.
+- `.claude/` and `.agents/` hold agent files and skill mirrors.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `bun run test:all` | Run the `test` script of every project. |
+| `bun run typecheck:all` | Run the `typecheck` script of every project. |
+| `bun run build:all` | Run the `build` script of every project. |
+| `bun run gate <cmd>` | Run a heavy command through the job gate. |
+| `bun run gate:test <cmd>` | Run a test command through the test gate. |
+| `bun run sync:agents` | Copy canonical skills to the agent mirrors. |
+
+Set `MONO_JOBS` to change how many projects run at the same time.
+Set `MONO_GATE_SLOTS` to change how many gated jobs run at the same time.

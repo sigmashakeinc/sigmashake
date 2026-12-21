@@ -1,0 +1,41 @@
+package app
+
+import (
+	"bytes"
+	"testing"
+)
+
+func run(args ...string) (int, string, string) {
+	var out, errb bytes.Buffer
+	code := Run(args, &out, &errb)
+	return code, out.String(), errb.String()
+}
+
+func TestVersion(t *testing.T) {
+	code, out, _ := run("--version")
+	if code != 0 || out != "{{.Project.Slug}} "+Version+"\n" {
+		t.Fatalf("got %d %q", code, out)
+	}
+}
+
+func TestHello(t *testing.T) {
+	code, out, _ := run("hello", "sigma")
+	if code != 0 || out != "hello, sigma\n" {
+		t.Fatalf("got %d %q", code, out)
+	}
+}
+
+func TestHelloDefault(t *testing.T) {
+	if _, out, _ := run("hello"); out != "hello, world\n" {
+		t.Fatalf("got %q", out)
+	}
+}
+
+func TestUnknownAndEmpty(t *testing.T) {
+	if code, _, _ := run("nope"); code != 2 {
+		t.Fatalf("unknown: got %d", code)
+	}
+	if code, _, _ := run(); code != 2 {
+		t.Fatalf("empty: got %d", code)
+	}
+}

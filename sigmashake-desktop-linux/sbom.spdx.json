@@ -1,0 +1,686 @@
+{
+	"spdxVersion": "SPDX-2.3",
+	"dataLicense": "CC0-1.0",
+	"SPDXID": "SPDXRef-DOCUMENT",
+	"name": "sigmashake-desktop-linux",
+	"documentNamespace": "https://sigmashake-desktop-linux.sigmashake.com/sbom/2026-12-20",
+	"creationInfo": {
+		"created": "2026-12-20T03:41:58.453Z",
+		"creators": ["Tool: generate-sbom.ts", "Organization: SigmaShake"],
+		"comment": "Generated from the actual lockfile dependency tree — shared/agent-config/scripts/generate-sbom.ts."
+	},
+	"packages": [
+		{
+			"SPDXID": "SPDXRef-Package-sigmashake-desktop-linux",
+			"name": "sigmashake-desktop-linux",
+			"versionInfo": "1.0.15",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "Apache-2.0",
+			"licenseDeclared": "Apache-2.0",
+			"supplier": "Organization: SigmaShake",
+			"comment": "bun ecosystem — 40 dependency(ies) resolved from bun.lock"
+		},
+		{
+			"SPDXID": "SPDXRef-Package--types-node",
+			"name": "@types/node",
+			"versionInfo": "26.6.5",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "MIT",
+			"licenseDeclared": "MIT",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "b8ccecbfdb2d0dda1f219071e141a1e19f598179c60bdb1e443b1c8a505c4c701e38593aecc660fe4f5b5957cef9b938a99986fa5e768519cbc14887d8b9c94e"
+				}
+			]
+		},
+		{
+			"SPDXID": "SPDXRef-Package--types-whatwg-mimetype",
+			"name": "@types/whatwg-mimetype",
+			"versionInfo": "3.0.2",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "MIT",
+			"licenseDeclared": "MIT",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "73600abc34fc4e8c4b20e525379d604e21d77e5b1f2058ac4b8a4eee90cfa0aa2e242112921667132eb6de0c0ff65682cb99672c3030d6f033bb6bccd982ceac"
+				}
+			]
+		},
+		{
+			"SPDXID": "SPDXRef-Package--types-ws",
+			"name": "@types/ws",
+			"versionInfo": "8.18.2",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "MIT",
+			"licenseDeclared": "MIT",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "ebb31097e7e958a5534f53587679a8dd4e2c73fc4fa3fcd00677159c8ef8aa641ad33fdbfb583a898a8d98608f6f13becf3d9a9256f4f1ad281df7a0895774ff"
+				}
+			]
+		},
+		{
+			"SPDXID": "SPDXRef-Package-buffer-image-size",
+			"name": "buffer-image-size",
+			"versionInfo": "0.6.4",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "MIT",
+			"licenseDeclared": "MIT",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "9c487e91938f635c3e81c08ca1b67a113529f567e26e7767a2c6e9c01d62264ffc1ade591766e14baf81e9b3d8cf8db82adc2c47a45f95cded0b3d7f8215f675"
+				}
+			]
+		},
+		{
+			"SPDXID": "SPDXRef-Package-entities",
+			"name": "entities",
+			"versionInfo": "7.0.1",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "BSD-2-Clause",
+			"licenseDeclared": "BSD-2-Clause",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "4d6ae02ce1544131fdf78614ca5d724f8bb26af6399cd0799ae7dff91b566aa3550802b8d3c6f96679db34050458b4c2a6e9bdc3a6ab4fbd22d57750e1478e3c"
+				}
+			]
+		},
+		{
+			"SPDXID": "SPDXRef-Package-fyne.io-systray",
+			"name": "fyne.io/systray",
+			"versionInfo": "v1.12.2",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-git.sr.ht--jackmordaunt-go-toast-v2",
+			"name": "git.sr.ht/~jackmordaunt/go-toast/v2",
+			"versionInfo": "v2.0.3",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-bep-debounce",
+			"name": "github.com/bep/debounce",
+			"versionInfo": "v1.2.1",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-go-ole-go-ole",
+			"name": "github.com/go-ole/go-ole",
+			"versionInfo": "v1.3.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-godbus-dbus-v5",
+			"name": "github.com/godbus/dbus/v5",
+			"versionInfo": "v5.1.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-google-uuid",
+			"name": "github.com/google/uuid",
+			"versionInfo": "v1.6.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-gorilla-websocket",
+			"name": "github.com/gorilla/websocket",
+			"versionInfo": "v1.5.3",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-jchv-go-winloader",
+			"name": "github.com/jchv/go-winloader",
+			"versionInfo": "v0.0.0-20210711035445-715c2860da7e",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-labstack-echo-v4",
+			"name": "github.com/labstack/echo/v4",
+			"versionInfo": "v4.13.3",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-labstack-gommon",
+			"name": "github.com/labstack/gommon",
+			"versionInfo": "v0.4.2",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-leaanthony-go-ansi-parser",
+			"name": "github.com/leaanthony/go-ansi-parser",
+			"versionInfo": "v1.6.1",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-leaanthony-gosod",
+			"name": "github.com/leaanthony/gosod",
+			"versionInfo": "v1.0.4",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-leaanthony-slicer",
+			"name": "github.com/leaanthony/slicer",
+			"versionInfo": "v1.6.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-leaanthony-u",
+			"name": "github.com/leaanthony/u",
+			"versionInfo": "v1.1.1",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-mattn-go-colorable",
+			"name": "github.com/mattn/go-colorable",
+			"versionInfo": "v0.1.13",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-mattn-go-isatty",
+			"name": "github.com/mattn/go-isatty",
+			"versionInfo": "v0.0.20",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-pkg-browser",
+			"name": "github.com/pkg/browser",
+			"versionInfo": "v0.0.0-20240102092130-5ac0b6a4141c",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-pkg-errors",
+			"name": "github.com/pkg/errors",
+			"versionInfo": "v0.9.1",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-rivo-uniseg",
+			"name": "github.com/rivo/uniseg",
+			"versionInfo": "v0.4.7",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-samber-lo",
+			"name": "github.com/samber/lo",
+			"versionInfo": "v1.49.1",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-tkrajina-go-reflector",
+			"name": "github.com/tkrajina/go-reflector",
+			"versionInfo": "v0.5.8",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-valyala-bytebufferpool",
+			"name": "github.com/valyala/bytebufferpool",
+			"versionInfo": "v1.0.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-valyala-fasttemplate",
+			"name": "github.com/valyala/fasttemplate",
+			"versionInfo": "v1.2.2",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-wailsapp-go-webview2",
+			"name": "github.com/wailsapp/go-webview2",
+			"versionInfo": "v1.0.22",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-wailsapp-mimetype",
+			"name": "github.com/wailsapp/mimetype",
+			"versionInfo": "v1.4.1",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-github.com-wailsapp-wails-v2",
+			"name": "github.com/wailsapp/wails/v2",
+			"versionInfo": "v2.13.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-golang.org-x-crypto",
+			"name": "golang.org/x/crypto",
+			"versionInfo": "v0.58.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-golang.org-x-net",
+			"name": "golang.org/x/net",
+			"versionInfo": "v0.62.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-golang.org-x-sys",
+			"name": "golang.org/x/sys",
+			"versionInfo": "v0.49.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-golang.org-x-text",
+			"name": "golang.org/x/text",
+			"versionInfo": "v0.43.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-happy-dom",
+			"name": "happy-dom",
+			"versionInfo": "21.0.4",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "MIT",
+			"licenseDeclared": "MIT",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "b459be19a2c1828ea8d1ac079ef1da368ada568dbba89fb6b5912d67e7086b4f215db7a2b6bc4025a8cb234e61b14cbfdbf61329c523418cc77b998272b68b07"
+				}
+			]
+		},
+		{
+			"SPDXID": "SPDXRef-Package-sigmashake.com-ssfw-generated",
+			"name": "sigmashake.com/ssfw/generated",
+			"versionInfo": "v0.0.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "NOASSERTION",
+			"licenseDeclared": "NOASSERTION",
+			"supplier": "NOASSERTION"
+		},
+		{
+			"SPDXID": "SPDXRef-Package-undici-types",
+			"name": "undici-types",
+			"versionInfo": "8.9.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "MIT",
+			"licenseDeclared": "MIT",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "2930f2453617f2c5a629702290f1c74b273adc244f11331cb728ca16ea5c0ba3812d74f7c6c3747bd685ee6fa6217bad156a545ee79db68c06ee22cece9d2442"
+				}
+			]
+		},
+		{
+			"SPDXID": "SPDXRef-Package-whatwg-mimetype",
+			"name": "whatwg-mimetype",
+			"versionInfo": "3.0.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "MIT",
+			"licenseDeclared": "MIT",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "9edf8dd9dcc8bad551c40471d678213ca1afd711e2914ec729d7da7ca90b34b8a77663d4fdc877537d4d38218603f7663dc99bd559687ced2f9ca01cb26d28fd"
+				}
+			]
+		},
+		{
+			"SPDXID": "SPDXRef-Package-ws",
+			"name": "ws",
+			"versionInfo": "8.22.0",
+			"downloadLocation": "NOASSERTION",
+			"filesAnalyzed": false,
+			"licenseConcluded": "MIT",
+			"licenseDeclared": "MIT",
+			"supplier": "NOASSERTION",
+			"checksums": [
+				{
+					"algorithm": "SHA512",
+					"checksumValue": "61d82073df3bf913b40275ad67fed6abd16d36f72b2f56ff44ed2e77d9968d43e00ebb00030412179d6c9b6866d57a1f6d4ff88e4a4612c2c5b1967153ed433a"
+				}
+			]
+		}
+	],
+	"relationships": [
+		{
+			"spdxElementId": "SPDXRef-DOCUMENT",
+			"relationshipType": "DESCRIBES",
+			"relatedSpdxElement": "SPDXRef-Package-sigmashake-desktop-linux"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package--types-node"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package--types-whatwg-mimetype"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package--types-ws"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-buffer-image-size"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-entities"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-fyne.io-systray"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-git.sr.ht--jackmordaunt-go-toast-v2"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-bep-debounce"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-go-ole-go-ole"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-godbus-dbus-v5"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-google-uuid"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-gorilla-websocket"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-jchv-go-winloader"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-labstack-echo-v4"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-labstack-gommon"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-leaanthony-go-ansi-parser"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-leaanthony-gosod"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-leaanthony-slicer"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-leaanthony-u"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-mattn-go-colorable"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-mattn-go-isatty"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-pkg-browser"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-pkg-errors"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-rivo-uniseg"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-samber-lo"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-tkrajina-go-reflector"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-valyala-bytebufferpool"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-valyala-fasttemplate"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-wailsapp-go-webview2"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-wailsapp-mimetype"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-github.com-wailsapp-wails-v2"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-golang.org-x-crypto"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-golang.org-x-net"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-golang.org-x-sys"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-golang.org-x-text"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-happy-dom"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-sigmashake.com-ssfw-generated"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-undici-types"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-whatwg-mimetype"
+		},
+		{
+			"spdxElementId": "SPDXRef-Package-sigmashake-desktop-linux",
+			"relationshipType": "DEPENDS_ON",
+			"relatedSpdxElement": "SPDXRef-Package-ws"
+		}
+	]
+}

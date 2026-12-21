@@ -1,0 +1,67 @@
+import {afterEach, expect, test} from 'bun:test';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {type Config, loadPage, resetPage} from '../support/page.ts';
+
+const CONFIG: Config = {origin: 'http://127.0.0.1:7777', token: 'tkn-for-tests'};
+const answer = () => Promise.resolve({json: () => Promise.resolve({marker: 'from-the-daemon'})});
+
+afterEach(resetPage);
+
+test('the page calls the daemon at the origin of its boot config', async () => {
+  const page = await loadPage(CONFIG, answer);
+  expect(page.calls.length).toBeGreaterThan(0);
+  for (const call of page.calls) {
+    expect(call.url.startsWith(`${CONFIG.origin}/`)).toBe(true);
+  }
+});
+
+test('the page calls only JSON routes of the daemon', async () => {
+  const page = await loadPage(CONFIG, answer);
+  expect(page.calls.length).toBeGreaterThan(0);
+  for (const call of page.calls) {
+    expect(new URL(call.url).pathname.startsWith('/api/json/')).toBe(true);
+  }
+});
+
+test('the page sends the token in the Authorization header', async () => {
+  const page = await loadPage(CONFIG, answer);
+  expect(page.calls.length).toBeGreaterThan(0);
+  for (const call of page.calls) {
+    expect(call.headers.Authorization).toBe(`Bearer ${CONFIG.token}`);
+  }
+});
+
+test('the page never puts the token in a URL', async () => {
+  const page = await loadPage(CONFIG, answer);
+  expect(page.calls.length).toBeGreaterThan(0);
+  for (const call of page.calls) {
+    expect(call.url).not.toContain(CONFIG.token);
+  }
+});
+
+test('the page sends no Authorization header when the daemon gives no token', async () => {
+  const page = await loadPage({origin: CONFIG.origin, token: ''}, answer);
+  expect(page.calls.length).toBeGreaterThan(0);
+  for (const call of page.calls) {
+    expect(call.headers.Authorization).toBeUndefined();
+  }
+});
+
+test('the page shows the answer of the daemon as text', async () => {
+  const page = await loadPage(CONFIG, answer);
+  const shown = [...page.nodes.values()].map((node) => node.textContent);
+  expect(shown.some((text) => text.includes('from-the-daemon'))).toBe(true);
+});
+
+test('the page calls the daemon again when the reload button is clicked', async () => {
+  const page = await loadPage(CONFIG, answer);
+  const before = page.calls.length;
+  await page.click('reload');
+  expect(page.calls.length).toBeGreaterThan(before);
+});
+
+test('the page source names no fixed outside address', () => {
+  const app = readFileSync(join(import.meta.dir, '..', '..', 'src', 'app.js'), 'utf8');
+  expect(app).not.toMatch(/https?:\/\//);
+});

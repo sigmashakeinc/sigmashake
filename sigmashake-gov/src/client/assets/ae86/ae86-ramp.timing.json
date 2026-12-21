@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "source": "ae86-ramp.mp3",
+  "durationS": 20.506,
+  "analyzer": "sigmashake-gov/scripts/ae86-listen.ts",
+  "cues": {
+    "riseS": 4.737,
+    "detachS": 9.381,
+    "roarStartS": 9.481,
+    "touchdownS": 15.256
+  },
+  "cueSource": {
+    "riseS": "detected",
+    "detachS": "detected",
+    "roarStartS": "detected",
+    "touchdownS": "detected"
+  },
+  "phases": {
+    "bottom": {
+      "startS": 0,
+      "endS": 4.737
+    },
+    "climb": {
+      "startS": 4.737,
+      "endS": 7.988
+    },
+    "ceiling": {
+      "startS": 7.988,
+      "endS": 9.381
+    },
+    "fall": {
+      "startS": 9.381,
+      "endS": 10.556
+    },
+    "boost": {
+      "startS": 10.556,
+      "endS": 15.256
+    },
+    "exit": {
+      "startS": 15.256,
+      "endS": 20.506
+    }
+  }
+}

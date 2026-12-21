@@ -1,0 +1,23 @@
+{
+  "name": "{{.Repo.Slug}}",
+  "private": true,
+  "type": "module",
+  "workspaces": [],
+  "trustedDependencies": [],
+  "scripts": {
+    "test:all": "bun scripts/run-all.ts test",
+    "typecheck:all": "bun scripts/run-all.ts typecheck",
+    "build:all": "bun scripts/run-all.ts build",
+    "verify": "bun scripts/verify.ts",
+    "gate": "bun scripts/gate.ts --",
+    "gate:test": "bun scripts/gate.ts --name test --",
+    "sync:agents": "bun scripts/sync-agents.ts",
+    "prepare": "bun scripts/install-hooks.ts",
+    "test": "bun test scripts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.15",
+    "@types/bun": "1.4.3",
+    "typescript": "6.0.2"
+  }
+}

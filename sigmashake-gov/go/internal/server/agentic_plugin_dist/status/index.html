@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plugin status</title><link rel="stylesheet" href="status.css"></head>
+<body><main>
+<header><h1 id="name">Plugin</h1><span id="state" class="pill muted">checking</span></header>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+<section aria-labelledby="h-status"><h2 id="h-status">Status</h2>
+<p id="summary">Checking this plugin.</p>
+<p id="reason" class="muted" hidden></p>
+<p id="next" class="muted" hidden></p>
+</section>
+<section aria-labelledby="h-about"><h2 id="h-about">About this page</h2>
+<p class="muted">This page shows if the daemon of this plugin can run on this OS, and if it runs now. The SigmaShake Desktop app starts the daemons that need no extra runtime. It stops them when you quit the app.</p>
+</section>
+</main>
+<script type="module" src="status.js"></script></body></html>

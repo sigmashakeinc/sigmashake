@@ -1,0 +1,101 @@
+package configuration
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"{{.Project.Module}}/internal/app"
+)
+
+const root = "../.."
+
+func run(args ...string) (code int, stdout, stderr string) {
+	var out, errb bytes.Buffer
+	code = app.Run(args, &out, &errb)
+	return code, out.String(), errb.String()
+}
+
+func TestVersionFlagReportsTheVersionConstant(t *testing.T) {
+	code, out, _ := run("--version")
+	if want := "{{.Project.Slug}} " + app.Version + "\n"; code != 0 || out != want {
+		t.Fatalf("exit %d, stdout %q, want %q", code, out, want)
+	}
+}
+
+func TestHelloArgumentChangesTheOutput(t *testing.T) {
+	_, first, _ := run("hello", "one")
+	_, second, _ := run("hello", "two")
+	if first != "hello, one\n" || second != "hello, two\n" {
+		t.Fatalf("outputs %q and %q do not follow the argument", first, second)
+	}
+	if _, fallback, _ := run("hello"); fallback != "hello, world\n" {
+		t.Fatalf("output without an argument is %q", fallback)
+	}
+}
+
+func read(t *testing.T, rel string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestGoModNamesTheModuleAndTheGoVersion(t *testing.T) {
+	mod := read(t, "go.mod")
+	if !strings.Contains(mod, "module {{.Project.Module}}\n") {
+		t.Errorf("go.mod does not declare the module {{.Project.Module}}:\n%s", mod)
+	}
+	if !regexp.MustCompile(`(?m)^go \d+\.\d+(\.\d+)?$`).MatchString(mod) {
+		t.Errorf("go.mod has no go directive:\n%s", mod)
+	}
+}
+
+func TestEntryPointFolderHasTheNameOfTheProject(t *testing.T) {
+	if _, err := os.Stat(filepath.Join(root, "cmd", "{{.Project.Slug}}", "main.go")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPackageJSONHasTheFourScripts(t *testing.T) {
+	var pkg struct {
+		Scripts map[string]string `json:"scripts"`
+	}
+	if err := json.Unmarshal([]byte(read(t, "package.json")), &pkg); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"test", "build", "dev", "typecheck"} {
+		if pkg.Scripts[name] == "" {
+			t.Errorf("package.json has no %q script", name)
+		}
+	}
+}
+
+func TestBuildScriptWritesToDist(t *testing.T) {
+	var pkg struct {
+		Scripts map[string]string `json:"scripts"`
+	}
+	if err := json.Unmarshal([]byte(read(t, "package.json")), &pkg); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(pkg.Scripts["build"], "dist/") {
+		t.Errorf("the build script %q does not write to dist/, which git ignores", pkg.Scripts["build"])
+	}
+}
+
+func TestVersionInCodeIsDocumented(t *testing.T) {
+	code := read(t, "internal/app/app.go")
+	m := regexp.MustCompile(`const Version = "([^"]+)"`).FindStringSubmatch(code)
+	if m == nil {
+		t.Fatal("internal/app/app.go has no Version constant")
+	}
+	if !strings.Contains(read(t, "CLAUDE.md"), "--version") {
+		t.Error("CLAUDE.md does not document the --version flag")
+	}
+}

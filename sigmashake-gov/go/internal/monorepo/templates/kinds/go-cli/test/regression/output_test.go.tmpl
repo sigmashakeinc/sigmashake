@@ -1,0 +1,43 @@
+package regression
+
+import (
+	"bytes"
+	"testing"
+
+	"{{.Project.Module}}/internal/app"
+)
+
+func run(args ...string) (int, string, string) {
+	var out, errb bytes.Buffer
+	code := app.Run(args, &out, &errb)
+	return code, out.String(), errb.String()
+}
+
+func TestExactOutput(t *testing.T) {
+	cases := []struct {
+		name   string
+		args   []string
+		code   int
+		stdout string
+		stderr string
+	}{
+		{"version", []string{"--version"}, 0, "{{.Project.Slug}} " + app.Version + "\n", ""},
+		{"hello default", []string{"hello"}, 0, "hello, world\n", ""},
+		{"hello name", []string{"hello", "sigma"}, 0, "hello, sigma\n", ""},
+		{"hello empty name", []string{"hello", ""}, 0, "hello, \n", ""},
+		{"no arguments", nil, 2, "", "usage: {{.Project.Slug}} [--version] hello [name]\n"},
+		{"unknown command", []string{"nope"}, 2, "", "unknown command: nope\n"},
+	}
+	for _, c := range cases {
+		code, stdout, stderr := run(c.args...)
+		if code != c.code || stdout != c.stdout || stderr != c.stderr {
+			t.Errorf("%s: got (%d, %q, %q), want (%d, %q, %q)", c.name, code, stdout, stderr, c.code, c.stdout, c.stderr)
+		}
+	}
+}
+
+func TestVersionIsTheStartingVersion(t *testing.T) {
+	if app.Version != "0.1.0" {
+		t.Fatalf("Version is %q. Update this test when you release a new version.", app.Version)
+	}
+}
