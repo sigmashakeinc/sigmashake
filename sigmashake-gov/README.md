@@ -299,5 +299,5 @@ Local rule evaluation, local dashboard usage, and local audit inspection work **
 Apache License 2.0. See [`LICENSE`](./LICENSE) for the full text and [`NOTICE`](./NOTICE) for attribution. Contributions are welcome at [github.com/sigmashakeinc/sigmashake](https://github.com/sigmashakeinc/sigmashake).
 
 <p align="center">
-  <sub>Copyright 2024-2026 SigmaShake contributors · <a href="https://sigmashake.com">sigmashake.com</a> · <a href="https://docs.sigmashake.com/policies/privacy-policy">Privacy</a></sub>
+  <sub>Copyright 2024-2026 SigmaShake · <a href="https://sigmashake.com">sigmashake.com</a> · <a href="https://docs.sigmashake.com/policies/privacy-policy">Privacy</a></sub>
 </p>

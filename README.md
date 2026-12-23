@@ -43,4 +43,6 @@ For help, write to support@sigmashake.com. To report a security issue, write to 
 
 ## License
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Copyright 2024-2026 SigmaShake. SigmaShake is the original author of ssg and SigmaShake Desktop.
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). If you distribute this software or a derivative work, keep the copyright and attribution notices, as section 4 of the license requires.

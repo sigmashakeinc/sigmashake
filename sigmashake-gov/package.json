@@ -2,6 +2,7 @@
   "name": "@sigmashake/ssg",
   "version": "1.3.0",
   "description": "AI Agent Governance CLI — evaluate tool calls against rules, block dangerous operations, and surface blocked commands",
+  "author": "SigmaShake",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
