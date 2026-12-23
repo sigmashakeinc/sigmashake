@@ -25,6 +25,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/sigmashakeinc/ssg-desktop/internal/daemon"
 )
 
 const UPDATE_SIGNING_PUBKEY = "302a300506032b65700321009b793c03ec6af9c64fcd5c1c6bb8423a0a343e2935a289e41848cc9629c3de65"
@@ -563,6 +565,10 @@ func (u *Updater) fetchUpdateManifest() (manifest *UpdateManifest, available boo
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxManifestBytes)).Decode(&m); err != nil {
 		return nil, false, fmt.Errorf("malformed update manifest: %w", err)
 	}
+	if daemon.IsDevBuildVersion(u.currentVersion) {
+		log.Printf("[update] dev build %q does not self-update to published %s", u.currentVersion, m.Version)
+		return &m, false, nil
+	}
 	if u.currentVersion != "" && !IsDowngrade(u.currentVersion, m.Version) {
 		return &m, false, nil
 	}
@@ -586,6 +592,10 @@ func (u *Updater) stagedTarPath(hash string) string {
 }
 
 func (u *Updater) ApplyUpdate() error {
+	if daemon.IsDevBuildVersion(u.currentVersion) {
+		log.Printf("[update] dev build %q refuses to apply a published update", u.currentVersion)
+		return fmt.Errorf("dev builds do not apply published updates")
+	}
 	if inFlatpak() {
 		return nil
 	}
@@ -606,6 +616,12 @@ func ApplyStagedUpdateIfReady(currentVersion string) (bool, error) {
 	cleanupOldBinary()
 	st, err := readUpdateState()
 	if err != nil || st == nil {
+		return false, nil
+	}
+	if daemon.IsDevBuildVersion(currentVersion) {
+		log.Printf("[update] dev build %q discards staged update %s", currentVersion, st.Version)
+		_ = os.Remove(st.Tarball)
+		clearUpdateState()
 		return false, nil
 	}
 	if v := strings.TrimSpace(currentVersion); v != "" && !IsDowngrade(v, st.Version) {

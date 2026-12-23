@@ -9,7 +9,7 @@ const PricingAsOf = "2026-10-08"
 
 const PricingSourceURL = "https://platform.claude.com/docs/en/about-claude/pricing"
 
-const pricingRevision = "2026-10-08.1"
+const pricingRevision = "2026-12-21.1"
 
 type Price struct {
 	Input        float64
@@ -26,6 +26,7 @@ var haiku55Long = Price{Input: 0.50, Output: 2.50, CacheWrite5m: 0.625, CacheWri
 
 var priceTable = map[string]Price{
 	"claude-opus-5-5":   {Input: 4, Output: 20, CacheWrite5m: 5, CacheWrite1h: 8, CacheRead: 0.20, Verified: true},
+	"claude-opus-5-6":   {Input: 4, Output: 20, CacheWrite5m: 5, CacheWrite1h: 8, CacheRead: 0.20, Verified: true},
 	"claude-sonnet-5-5": {Input: 2, Output: 10, CacheWrite5m: 2.50, CacheWrite1h: 4, CacheRead: 0.10, Verified: true},
 	"claude-haiku-5-5": {
 		Input: 0.10, Output: 0.50, CacheWrite5m: 0.125, CacheWrite1h: 0.20, CacheRead: 0.01, Verified: true,

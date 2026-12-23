@@ -89,10 +89,10 @@ fi
 
 _default_version_for() {
   case "$1" in
-    linux-x64)    echo "1.3.0" ;;
-    linux-arm64)  echo "1.3.0" ;;
-    darwin-x64)   echo "1.3.0" ;;
-    darwin-arm64) echo "1.3.0" ;;
+    linux-x64)    echo "1.3.1" ;;
+    linux-arm64)  echo "1.3.1" ;;
+    darwin-x64)   echo "1.3.1" ;;
+    darwin-arm64) echo "1.3.1" ;;
     *)            echo "" ;;
   esac
 }
@@ -296,10 +296,10 @@ fi
 # fail SHA verification at install time.
 _sha256_for() {
   case "$1" in
-    linux-x64)    echo "40501e21f7f85d7ca4a7536e85adea8fdaf2c27c37d3b696268718afaad91e91" ;;
-    linux-arm64)  echo "8e02a2bd902118091d439858d73d45a2c8e779c092b6a403f870e326a6a0639c" ;;
-    darwin-x64)   echo "1a913814ddb47e3a86ae767176e1c1f5f7ab78c2e023ed4bafd3a0f4643060a4" ;;
-    darwin-arm64) echo "e3927a7b01ceb51cf4bf7d075c61f2d5b013f127a4b4804bb3138203ed0cddfc" ;;
+    linux-x64)    echo "544112da19c10785a64416fb92c365a0988fa97f8525e84a77df426b4e3ed049" ;;
+    linux-arm64)  echo "5da032e35dbe6c4596f075988da26923e503da97e5fc75488c3c81f53a2c942f" ;;
+    darwin-x64)   echo "a8e2f8ab61f341a43041ba1d1c98b9b696abe07b4ff01cb7e7ed08404e426b57" ;;
+    darwin-arm64) echo "489be9877058efcce1d0a30ddfd0b6ff68e5b2ff2edae6ad151e2bac4191c2a8" ;;
     *)            echo "" ;;
   esac
 }

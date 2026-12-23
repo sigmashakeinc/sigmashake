@@ -25,13 +25,13 @@ All commands run from the root of this repository. The shells use relative paths
 
 | Tool | Version |
 |---|---|
-| Go | 1.26 (the `go.mod` toolchain line is `go1.26.11`) |
+| Go | 1.26 (the `go.mod` toolchain line is `go1.26.12`) |
 | Wails CLI | v2.13.0 |
 | C compiler and `pkg-config` | any current version |
 | GTK 3 and WebKitGTK 4.1 development packages | `libgtk-3-dev`, `libwebkit2gtk-4.1-dev` |
 | Bun | 1.x, only to bundle the views again |
 
-The Wails build needs the Go toolchain 1.26.11. Wails v2.13.0 fails in its binding step on Go 1.27. Set `GOTOOLCHAIN=go1.26.11` for every Go command when your Go is newer.
+The Wails build needs the Go toolchain 1.26.12. Wails v2.13.0 fails in its binding step on Go 1.27. Set `GOTOOLCHAIN=go1.26.12` for every Go command when your Go is newer.
 
 Install the packages on Debian or Ubuntu:
 
@@ -42,18 +42,19 @@ sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
 Install the Wails CLI:
 
 ```sh
-GOTOOLCHAIN=go1.26.11 go install github.com/wailsapp/wails/v2/cmd/wails@v2.13.0
+GOTOOLCHAIN=go1.26.12 go install github.com/wailsapp/wails/v2/cmd/wails@v2.13.0
 ```
 
 ### Build
 
 ```sh
 cd sigmashake-desktop-linux
-GOTOOLCHAIN=go1.26.11 wails build -platform linux/amd64 -clean -nosyncgomod -trimpath \
+GOTOOLCHAIN=go1.26.12 wails build -platform linux/amd64 -clean -nosyncgomod -trimpath \
   -tags webkit2_41 -ldflags "-s -w"
 ```
 
 The binary is `build/bin/SigmaShakeDesktop`.
+This build has the version `dev`. A `dev` build does not update itself to a published release.
 
 Do not use `scripts/build-publish-linux.sh` for a local build. It is the release script of the maintainers.
 
@@ -75,7 +76,7 @@ SSG_BIN=/path/to/ssg ./build/bin/SigmaShakeDesktop
 This snapshot holds no Go test files for the Linux shell. The build and the vet check are the checks:
 
 ```sh
-GOTOOLCHAIN=go1.26.11 go vet -tags webkit2_41 ./...
+GOTOOLCHAIN=go1.26.12 go vet -tags webkit2_41 ./...
 ```
 
 ### Bundle the views again

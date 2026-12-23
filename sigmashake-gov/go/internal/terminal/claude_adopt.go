@@ -283,7 +283,7 @@ func (s *Session) applyClaudeProbe(p claudeProbe, now time.Time) bool {
 		probedAccount, probedErr = claudeAccountForProbe(p.configDir)
 		bound = s.ClaudeAccountSnapshot()
 		rebindable = claudeProbeRebindable(bound, probedAccount)
-		transcriptOK = rebindable && claudeProbeTranscriptPresent(p)
+		transcriptOK = rebindable && claudeProbeTranscriptPresent(p, bound)
 	}
 	changed, exited := s.applyClaudeProbeState(p, now, probedAccount, probedErr, bound, rebindable, transcriptOK)
 	if exited {
@@ -329,12 +329,20 @@ func (s *Session) abortOpenShellInput() {
 	sleepFunc(claudeInterruptSpacing)
 }
 
-func claudeProbeTranscriptPresent(p claudeProbe) bool {
-	dir := p.configDir
-	if dir == "" {
-		dir = ActiveClaudeAccountStore().claudeHome
+func claudeProbeTranscriptPresent(p claudeProbe, bound string) bool {
+	store := ActiveClaudeAccountStore()
+	dirs := make([]string, 0, 3)
+	add := func(d string) {
+		if d != "" && !slices.Contains(dirs, d) {
+			dirs = append(dirs, d)
+		}
 	}
-	return dir != "" && claudeTranscriptPresentIn([]string{dir}, p.sessionID)
+	add(p.configDir)
+	if bound != "" && bound != DefaultClaudeAccountID && ValidClaudeAccountID(bound) {
+		add(filepath.Join(store.accountsRoot, bound))
+	}
+	add(store.claudeHome)
+	return claudeTranscriptPresentIn(dirs, p.sessionID)
 }
 
 func claudeProbeRebindable(bound, probed string) bool {

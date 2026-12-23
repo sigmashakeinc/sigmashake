@@ -1,6 +1,6 @@
 {
   "name": "sigmashake-desktop-linux",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "private": true,
   "description": "Native Linux desktop shell (Go + Wails v2) for SigmaShake Desktop. This package.json is the authoritative version source orch reads for the linux desktop release leg (runGuards / readDesktopVersion); the app itself is built with `wails build`.",
   "author": "SigmaShake",

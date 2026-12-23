@@ -8,7 +8,7 @@ $NoProxy = $false
 $NoModifyPath = $false
 $NoServe = $false
 [string]$InstallDir = ""
-[string]$Version = "1.3.0"
+[string]$Version = "1.3.1"
 $DryRun = $false
 # Testability override: point the installer at a local fixture CDN in tests.
 # Default is GitHub Releases. Default behavior is byte-identical when unset.
@@ -92,9 +92,9 @@ try {
 } catch { }
 
 # !! SHA256 ALLOWLIST !!
-# Hash of ssg.exe inside the archive ssg-win32-x64.zip @ 1.3.0 on GitHub Releases.
+# Hash of ssg.exe inside the archive ssg-win32-x64.zip @ 1.3.1 on GitHub Releases.
 $Sha256Map = @{
-  'win32-x64' = '9cd8a4420f96fc734a8093cb5ccbf8d91dd7895d225585430322461a15e715a0'
+  'win32-x64' = '048994e89ce9b6e0c34e0b9dba18a844534fe69bdd16c152870723cdeb93ef69'
 }
 # !! END SHA256 ALLOWLIST !!
 

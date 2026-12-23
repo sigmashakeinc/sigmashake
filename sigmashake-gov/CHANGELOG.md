@@ -6,6 +6,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 SigmaShake is now open source (Apache-2.0) and free. No license or subscription is needed.
 Source and releases: https://github.com/sigmashakeinc/sigmashake
 
+## [1.3.1] - 2026-12-23
+
+### Security
+- The release binaries use Go 1.26.12. It fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052 in the Go standard library (`net/http`).
+
+### Fixed
+- Tamper protect no longer stops a `sed -i` substitution, or a `grep` or `rg` command, only because a file name looks like a credential store name (for example `.security.toml`).
+- A terminal pane that is bound again to a Claude session keeps its confirmed state when the transcript is only in the bound account directory.
+
+### Changed
+- The "Pin model aliases" default for Opus is `claude-opus-5-6`. Token costs use the price row of that model.
+
 ## [Unreleased] — 2026-11-27
 
 ### Removed

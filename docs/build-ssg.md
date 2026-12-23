@@ -8,7 +8,7 @@ Run each command from the repository root unless the step gives a directory.
 
 | Tool | Version used | Note |
 |---|---|---|
-| Go | 1.26.11 | `sigmashake-gov/go/go.mod` pins this toolchain. Go 1.21 or later downloads it automatically. |
+| Go | 1.26.12 | `sigmashake-gov/go/go.mod` pins this toolchain. Go 1.21 or later downloads it automatically. |
 | Bun | 1.4.4 | The minimum is 1.3.11. Bun installs the packages and runs the SPA build. |
 | Node.js | 22 | The `postinstall` step of `bun install` runs one Node.js script. |
 | bash | 5 | The embed scripts are bash scripts. |

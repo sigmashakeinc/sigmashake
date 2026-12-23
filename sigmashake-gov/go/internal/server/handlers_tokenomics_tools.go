@@ -192,7 +192,7 @@ func tokToolsEnvKeys(id string) [][2]string {
 		return [][2]string{{"CLAUDE_CODE_SUBAGENT_MODEL", "sonnet"}}
 	case "claude-model-pins":
 		return [][2]string{
-			{"ANTHROPIC_DEFAULT_OPUS_MODEL", "claude-opus-5-5"},
+			{"ANTHROPIC_DEFAULT_OPUS_MODEL", "claude-opus-5-6"},
 			{"ANTHROPIC_DEFAULT_SONNET_MODEL", "claude-sonnet-5-5"},
 			{"ANTHROPIC_DEFAULT_HAIKU_MODEL", "claude-haiku-5-5"},
 		}
@@ -368,13 +368,13 @@ func (d tokToolsDeps) roster() []tokToolRow {
 		Status: st, Detail: de,
 		Why: "Pins the opus, sonnet, and haiku aliases to known model versions, so cost stays predictable.",
 		Commands: tokToolCommands{
-			Linux: "export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5\n" +
+			Linux: "export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-6\n" +
 				"export ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-5\n" +
 				"export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5",
-			Darwin: "export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5\n" +
+			Darwin: "export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-6\n" +
 				"export ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-5\n" +
 				"export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5",
-			Windows: "setx ANTHROPIC_DEFAULT_OPUS_MODEL claude-opus-5-5\n" +
+			Windows: "setx ANTHROPIC_DEFAULT_OPUS_MODEL claude-opus-5-6\n" +
 				"setx ANTHROPIC_DEFAULT_SONNET_MODEL claude-sonnet-5-5\n" +
 				"setx ANTHROPIC_DEFAULT_HAIKU_MODEL claude-haiku-5-5",
 		},

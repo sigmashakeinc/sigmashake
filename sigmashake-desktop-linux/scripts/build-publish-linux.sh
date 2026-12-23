@@ -10,6 +10,8 @@ source "$HERE/lib/ssgbundled-check.sh"
 source "$HERE/lib/ssg-stage.sh"
 # shellcheck source=lib/vulngate.sh
 source "$HERE/lib/vulngate.sh"
+# shellcheck source=lib/go-toolchain.sh
+source "$HERE/lib/go-toolchain.sh"
 
 CHANNEL="${SSG_DESKTOP_CHANNEL:-stable}"
 PLATFORM="linux"; ARCH="x64"
@@ -100,6 +102,9 @@ do_build() {
     power_gate
   fi
   command -v go >/dev/null || { echo "ERROR: go not found"; exit 2; }
+  GOTOOLCHAIN="${GOTOOLCHAIN:-$(pinned_go_toolchain "$WAILS_DIR/go.mod")}"
+  export GOTOOLCHAIN
+  echo "== go toolchain: $(go env GOVERSION) (GOTOOLCHAIN=${GOTOOLCHAIN:-default}) =="
 
   local wails_tool_dir="$WAILS_DIR/build/toolchain/wails-${WAILS_PIN}"
   WAILS="$wails_tool_dir/wails"

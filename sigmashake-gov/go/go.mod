@@ -2,7 +2,7 @@ module github.com/sigmashakeinc/ssg-go
 
 go 1.26
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	github.com/sigmashakeinc/diskd v0.0.0

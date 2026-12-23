@@ -1166,7 +1166,36 @@ func secretLooseBlocks(parsed []shWord, cmds []listCommand, heads []int, written
 			return true
 		}
 	}
+	if !redir && secretAllMentionSafe(cmds, heads) {
+		return false
+	}
 	return runsLaterWordsIn(runsLaterSeen{noBin: true}, parsed)
+}
+
+func secretAllMentionSafe(cmds []listCommand, heads []int) bool {
+	for ci, cm := range cmds {
+		h := heads[ci]
+		if h < 0 || !secretMentionSafe(cm.words, h) {
+			return false
+		}
+		name := secretHeadName(cm.words[h])
+		piped := cm.before == "|" || cm.before == "|&"
+		if !secretSearchName(name) && !(piped && secretReadSink(name)) {
+			return false
+		}
+		if name == "uniq" && secretUniqMayWrite(cm.words[h+1:]) {
+			return false
+		}
+	}
+	return len(cmds) > 0
+}
+
+func secretSearchName(name string) bool {
+	switch name {
+	case "grep", "egrep", "fgrep", "rg", "ag", "ack", "cd":
+		return true
+	}
+	return false
 }
 
 func secretNameByte(c byte) bool {
@@ -1213,28 +1242,35 @@ func secretSinksRead(cmds []listCommand, heads []int, ci int) bool {
 		if h < 0 || !secretReadSink(secretHeadName(cmds[k+1].words[h])) || secretOutRedirect(cmds[k+1].words) {
 			return false
 		}
-		if secretHeadName(cmds[k+1].words[h]) == "uniq" && secretOperands(cmds[k+1].words[h+1:]) > 1 {
+		if secretHeadName(cmds[k+1].words[h]) == "uniq" && secretUniqMayWrite(cmds[k+1].words[h+1:]) {
 			return false
 		}
 	}
 	return true
 }
 
-func secretOperands(args []shWord) int {
-	n, ops := 0, false
+func secretUniqMayWrite(args []shWord) bool {
+	operand, optsEnded, optValue := false, false, false
 	for _, w := range args {
 		if w.rop != "" || w.fd {
 			continue
 		}
+		if operand || secretNonLit(w) || strings.ContainsAny(w.text, "{*?[$`") {
+			return true
+		}
 		a := dequoteShellWord(w.text)
 		switch {
-		case ops, a == "-", !strings.HasPrefix(a, "-"):
-			n++
+		case optValue:
+			optValue = false
+		case optsEnded || a == "-" || !strings.HasPrefix(a, "-"):
+			operand = true
 		case a == "--":
-			ops = true
+			optsEnded = true
+		default:
+			optValue = inSet(a, "-f", "-s", "-w", "--skip-fields", "--skip-chars", "--check-chars")
 		}
 	}
-	return n
+	return false
 }
 
 func secretOutRedirect(words []shWord) bool {
@@ -2009,7 +2045,7 @@ func secretRunnerByName(words []shWord, h int, name string, strong bool) (runs, 
 	args := words[h+1:]
 	switch name {
 	case "sed", "gsed":
-		return !(strong && secretSedReadOnly(args) && !secretOutRedirect(words)), true
+		return !(strong && (secretSedReadOnly(args) || secretSedInPlaceSubst(args)) && !secretOutRedirect(words)), true
 	case "awk", "gawk", "mawk", "nawk":
 		return true, true
 	case "pwsh", "powershell", "cmd", "busybox", "osascript",

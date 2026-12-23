@@ -2,7 +2,7 @@ module github.com/sigmashakeinc/ssg-desktop
 
 go 1.26.0
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	fyne.io/systray v1.12.2

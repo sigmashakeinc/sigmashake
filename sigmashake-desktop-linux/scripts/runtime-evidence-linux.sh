@@ -56,7 +56,7 @@ status=0
 env -u WAYLAND_DISPLAY GDK_BACKEND=x11 \
   xvfb-run -a -s '-screen 0 1280x800x24' \
   dbus-run-session -- \
-  go test -C "$app_dir" -p 1 -tags webkit2_41,ssgrtev,desktop,production -count=1 -run '^TestRTEV' -v ./internal/webview/ . \
+  go test -C "$app_dir" -p 1 -tags webkit2_41,ssgrtev,desktop,production -count=1 -run '^TestRTEV' -v ./internal/webview/ ./internal/ssfwview/ . \
   2>&1 | tee "$log" || status=1
 
 echo

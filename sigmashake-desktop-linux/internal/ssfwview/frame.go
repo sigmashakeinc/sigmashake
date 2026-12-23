@@ -54,6 +54,7 @@ const ssfwWrapperTemplate = `(function(){try{
 var mh=window.webkit&&window.webkit.messageHandlers;
 var h=mh&&mh.ssfw;
 if(!h||typeof h.postMessage!=="function")return;
+if(!Object.getOwnPropertyDescriptor(window,"sigmashakeSsfwGuard"))Object.defineProperty(window,"sigmashakeSsfwGuard",{value:Object.freeze([mh,h])});
 if(Object.getOwnPropertyDescriptor(h,"postMessage"))return;
 var post=h.postMessage.bind(h);
 var tag="@TAG@";
@@ -64,6 +65,7 @@ const externalWrapperTemplate = `(function(){try{
 var mh=window.webkit&&window.webkit.messageHandlers;
 var h=mh&&mh.external;
 if(!h||typeof h.postMessage!=="function")return;
+if(!Object.getOwnPropertyDescriptor(window,"sigmashakeExternalGuard"))Object.defineProperty(window,"sigmashakeExternalGuard",{value:Object.freeze([mh,h])});
 if(Object.getOwnPropertyDescriptor(h,"postMessage"))return;
 var post=h.postMessage.bind(h);
 var tag="@TAG@";
